@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-orbyte-client="legal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="What Orbyte stores and processes to provide accounts, chats, communities, maps, clips, Wrapped, and safety features.">
+  <link rel="canonical" href="https://orbyte.fun/privacy">
+  <link rel="stylesheet" href="/orbyte-ui-system.css?v=20261130r3">
+  <title>Privacy Policy · Orbyte</title>
+</head>
+<body>
+  <header class="top">
+    <div class="topin">
+      <a class="brand" href="/">Orbyte</a><span class="spacer"></span>
+      <nav class="nav" aria-label="Policies">
+        <a href="/terms">Terms</a><a href="/guidelines">Guidelines</a><a href="/privacy" aria-current="page">Privacy</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>ORBYTE POLICIES</div>
+      <h1>Privacy Policy</h1>
+      <p>A plain-language account of the information Orbyte handles to run the features you choose to use.</p>
+      <div class="version"><time datetime="2026-11-30">Effective November 30, 2026</time> · Version 2026-11-30-r1</div>
+    </section>
+    <article class="policy">
+      <h2>1. Who this covers</h2>
+      <p>This policy covers Orbyte accounts and the web, desktop, iOS, Android, and notification-helper clients that connect to Orbyte services. Some features are available only in particular client versions. External sites and integrations linked from Orbyte have their own privacy policies.</p>
+
+      <h2>2. Information tied to your account</h2>
+      <ul>
+        <li><strong>Account and profile:</strong> account ID, username, display name, profile text, avatar and banner references, settings, account creation time, and an email address and verification status if you choose to add one. Passwords are processed for sign-in and stored as a salted password hash, not as the password you entered.</li>
+        <li><strong>Age safety:</strong> signup asks for a birthday. The API calculates an age band and, where needed, age milestone timestamps. It does not write the submitted full birthday to the ordinary user account record. If you later submit a minimum-age birth claim or appeal, the review may store the full date, age evidence, guardian email, private ID image, and payment reference/email that you submit. A pending ID image can be withdrawn through the appeal controls.</li>
+        <li><strong>External sign-in:</strong> if you choose Discord, Google, Telegram, or Apple sign-in, Orbyte receives the provider identity and profile fields needed to connect or create your account, such as a provider account ID, name, email, or avatar when supplied.</li>
+        <li><strong>Social and community activity:</strong> friend and block relationships, server membership and roles, channel and DM activity, reactions, follows, posts, comments, stories, event RSVPs, and other settings needed to show the features you use.</li>
+      </ul>
+
+      <h2>3. Messages, files, calls, and clips</h2>
+      <p>Orbyte stores messages and other content you submit, including direct messages, server and thread messages, attachments, profile and feed media, polls, event information, soundboard uploads, and clips. People with access to the relevant conversation, server, profile, or event can see content you share there. Server moderators and authorized Orbyte staff may access content when their permissions allow it or when needed to review a report or protect the service.</p>
+      <p>Voice and video features process call signaling, participant state, and live media so a call can connect. Current call setup uses Cloudflare and Google STUN servers, and Cloudflare TURN when configured. In peer-to-peer connections, network address candidates may be shared with call participants. Orbyte does not automatically record calls. Where the Clips control is available, a user can manually save a short segment of supported live media; see the clip limits below. Orbyte stores clip metadata such as title, media type, size, duration, and creation time with the private clip file. Clips are limited to 30 seconds; the current allowance is one saved clip for a free account and 25 for an active Plus account.</p>
+
+      <h2>4. Device, session, and security information</h2>
+      <p>Orbyte and its hosting provider receive ordinary request and network information, including IP address, to deliver requests and help limit abuse. The API uses the connecting IP in some signup, login, and support rate limits. Active sessions are represented by hashed session tokens and expiry times. When account sessions are viewed, Orbyte stores a device label and browser user-agent string (up to 500 characters) with the session record.</p>
+      <p>If you enable push notifications, Orbyte stores the push token, client platform, device label, notification setting, and update times needed to register and deliver notifications. Web and Android push delivery uses Firebase Cloud Messaging; the iPhone Home Screen helper uses web push. Firebase receives the notification title, body, and routing data needed for delivery. For new-login notices, Cloudflare’s country metadata may be included in the system message sent to your account. You can turn notifications off or remove a registered device from account settings where those controls are available.</p>
+      <p>If you add a passkey, Orbyte stores its credential ID, public key, transport and authenticator metadata, display name, and registration or last-use timestamps. The passkey’s private key and the device’s Face ID, Touch ID, or screen-lock check stay with your authenticator; Orbyte does not receive biometric data.</p>
+      <p>The web clients keep the sign-in token in browser storage so you stay signed in. The desktop client also stores a cross-tab sync snapshot in browser storage; it can contain messages, profiles, and server or channel data already loaded by that client. The local copy can remain until the client replaces or removes it, or you clear browser storage. Clearing it does not delete the server’s records. Native clients use the platform’s secure credential storage. Theme and other client preferences may also be stored on the device.</p>
+
+      <h2>5. Maps and location</h2>
+      <p>Loading maps connects your device to OpenStreetMap tile servers, which receive your device’s network request. Place searches are sent to the Nominatim geocoder through Orbyte’s API; Nominatim receives the search request from Orbyte’s service, while Orbyte processes the place text and optional map coordinates used to narrow the results.</p>
+      <p>When you search or browse GIFs in a client that offers the GIF picker, your search text or trending-GIF request is sent directly from your device to GIPHY. GIPHY also receives the network request and serves the GIF preview and media. GIFs are sent to a conversation only after you choose one.</p>
+      <p>Orbyte stores a place name, place ID, coordinates, and timestamps when you deliberately save a map suggestion, check-in, or place photo. Live location is a separate opt-in feature: if you enable it, Orbyte stores your coordinates and update/expiry time, plus the audience and recipients you select. You can stop sharing; the feature does not continuously collect background location when it is off.</p>
+
+      <h2>6. Byte, feed summaries, and Wrapped</h2>
+      <p>If you use Byte, your prompt and the conversation context needed for that request are sent through Orbyte to Cloudflare Workers AI. When the feed-summary feature is available, Orbyte may send up to 120 recent text messages from channels you can view (up to 500 characters per message and 24,000 transcript characters total) to Workers AI. Orbyte stores the resulting short summary per user and server so it can show that feed item. These summaries are not a complete archive of the underlying messages.</p>
+      <p>Wrapped totals are calculated from account creation, server membership, and message records. Opening Wrapped computes the recap; choosing to share sends its summary to the direct message or channel you select. Orbyte may also send a Wrapped announcement by system DM and, if your account has a verified email, by email.</p>
+
+      <h2>7. Siri and Shortcuts</h2>
+      <p>Some iOS versions expose shortcuts that open Orbyte or its Messages and Compose screens. When you invoke one, iOS opens an Orbyte link that identifies the requested screen; the app then uses your normal Orbyte session. Orbyte does not receive Siri audio. Apple processes Siri requests under Apple’s own privacy terms and settings.</p>
+
+      <h2>8. Support, moderation, and service logs</h2>
+      <p>If you contact support, Orbyte stores the request and messages you submit, along with status and assignment details. Reports, account-standing decisions, server audit entries, and service activity logs may include the acting account, affected account or resource IDs, action, timestamp, and details needed to investigate and administer the service. Access is limited by staff and server permissions.</p>
+
+      <h2>9. Service providers and recipients</h2>
+      <p>Orbyte runs on Cloudflare services, including Workers, D1 database, R2 object storage, and (when configured and used) Workers AI. Depending on the feature, information is also sent to Firebase/Google for push delivery, Google and Cloudflare for call connectivity, Resend or a configured email relay for transactional email, Whop for hosted payments and membership status, GIPHY for GIF searches and media, and the sign-in provider you select. Map tiles and place searches use OpenStreetMap and Nominatim. People in a conversation or community, server operators, and authorized support or safety staff receive the information required for their roles. Bots and integrations you choose to use may receive the content you direct to them.</p>
+      <p>These providers process information under their own service terms. They may process it in countries other than where you live. Orbyte does not receive your hosted checkout card number through the normal Whop checkout flow; it receives payment and membership references and status needed to grant or manage the purchased feature.</p>
+
+      <h2>10. Why information is used</h2>
+      <p>Orbyte uses the information above to provide the features you request, authenticate accounts, sync devices, deliver messages and notifications, run payments and subscriptions, personalize settings, produce requested AI summaries, support users, investigate reports, prevent spam and account abuse, maintain service reliability, and meet legal obligations.</p>
+      <p>Where data-protection law requires a legal basis, processing is based on providing the requested service, your consent for optional features where consent is required, legitimate interests in securing and operating Orbyte, or legal obligations. You can withdraw consent for an optional feature from its settings; that does not undo processing that already occurred.</p>
+
+      <h2>11. Retention and account deletion</h2>
+      <p>Orbyte does not publish one fixed retention period covering every record. Account data is kept while needed to provide the account and its features; security, support, payment, moderation, and audit records may need separate handling. The current account-deletion flow removes some linked records and anonymizes the account profile, but it does not guarantee that every message, shared item, audit record, or provider record is erased at the same time. Some content may remain visible to recipients or be retained where needed for safety, accounting, or legal reasons. Contact Support for a request about data that the in-app controls do not address.</p>
+
+      <h2>12. Your choices and rights</h2>
+      <ul>
+        <li>Review or change profile, privacy, security, session, push, and location settings available in your client.</li>
+        <li>Delete clips you saved, remove passkeys or sessions, and stop optional location sharing.</li>
+        <li>Request access, correction, deletion, restriction, portability, or object to processing where applicable by contacting the Support Center. You may also complain to your local data-protection authority.</li>
+      </ul>
+
+      <h2>13. Contact</h2>
+      <p>For privacy questions or requests, use the <a href="https://support.orbyte.fun" target="_blank" rel="noopener">Orbyte Support Center</a>. This repository does not identify a legal controller name, registered address, or data-protection representative. Those details must be confirmed by the service operator and added here before this page is treated as a complete legal notice in jurisdictions that require them.</p>
+    </article>
+    <p class="foot">This page describes the data paths visible in the Orbyte application and API source as of November 30, 2026. A feature’s availability and provider can depend on client version and service configuration.</p>
+  </main>
+</body>
+</html>

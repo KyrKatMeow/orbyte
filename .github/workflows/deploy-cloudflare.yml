@@ -1,0 +1,67 @@
+name: Deploy Orbyte Pages
+
+on:
+  push:
+    branches: [beta]
+    paths:
+      - 'pages/**'
+      - 'workspace-site/**'
+      - 'Scripts/stage-pages-deploy.mjs'
+      - '.github/workflows/deploy-cloudflare.yml'
+      - 'AGENTS.md'
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths:
+      - 'pages/**'
+      - 'workspace-site/**'
+      - 'Scripts/stage-pages-deploy.mjs'
+      - '.github/workflows/deploy-cloudflare.yml'
+      - 'AGENTS.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbyte-pages-${{ github.event_name == 'push' && 'beta' || 'production' }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Stage Pages assets
+        run: node Scripts/stage-pages-deploy.mjs .pages-deploy-staging
+
+      - name: Note missing Cloudflare deployment secrets
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "Cloudflare deploy skipped. Configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository Actions secrets."
+
+      - name: Deploy Orbyte Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-deploy-staging --project-name orbytechat --branch ${{ github.event_name == 'push' && 'beta' || 'main' }}
+
+      - name: Deploy Orbyte Workspace
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy workspace-site --project-name orbyte-workspace --branch ${{ github.event_name == 'push' && 'beta' || 'main' }}

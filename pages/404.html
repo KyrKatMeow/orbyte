@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Server — Orbyte</title>
+<meta name="description" content="Public Orbyte server page.">
+<style id="orbyte-inline-server-pages-css">
+/* Orbyte Server Pages v1 */
+:root{--osp-accent:#22c55e;--osp-bg:#0b1016;--osp-surface:#121922;--osp-text:#f7f8fb;--osp-muted:#aab3c2;--osp-radius:18px;--osp-bg-image:none}
+.osp-public-body{margin:0;min-height:100vh;background:#081018;color:#f7f8fb;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.osp-public-topbar{height:64px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:0 max(20px,calc((100vw - 1480px)/2));background:rgba(8,13,19,.96);border-bottom:1px solid rgba(255,255,255,.08)}
+.osp-public-brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:19px;color:#fff;text-decoration:none}.osp-public-brand-mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#5865f2;color:white;font-weight:950}
+.osp-public-topbar .spacer{flex:1}.osp-public-topbar a.osp-top-btn{padding:10px 16px;border-radius:11px;text-decoration:none;color:#fff;font-weight:760;background:#202832}.osp-public-topbar a.osp-top-btn.primary{background:#5865f2}
+.osp-root{min-height:100%;background:var(--osp-bg);color:var(--osp-text);background-image:linear-gradient(rgba(7,10,15,.38),rgba(7,10,15,.38)),var(--osp-bg-image);background-size:cover;background-position:center;background-attachment:fixed}
+.osp-page-shell{width:min(1480px,100%);margin:0 auto;padding:26px 28px 50px}.osp-page-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.osp-hero{grid-column:1/-1;min-height:310px;border-radius:calc(var(--osp-radius) + 6px);overflow:hidden;position:relative;background:linear-gradient(135deg,#1d3d32,#121a24);background-image:var(--osp-hero,none);background-size:cover;background-position:center;box-shadow:0 18px 60px rgba(0,0,0,.22)}
+.osp-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,13,.92) 0%,rgba(5,9,13,.58) 40%,rgba(5,9,13,.12) 78%),linear-gradient(0deg,rgba(5,9,13,.78),transparent 58%)}
+.osp-hero-copy{position:absolute;inset:auto 34px 30px;display:flex;align-items:flex-end;gap:24px}.osp-server-icon{width:136px;height:136px;object-fit:cover;border-radius:34px;border:5px solid var(--osp-accent);background:#111820;box-shadow:0 12px 40px rgba(0,0,0,.34)}.osp-avatar-fallback{display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--osp-accent),#5865f2);color:white}.osp-hero-text{min-width:0}.osp-hero h1{margin:0;font-size:clamp(34px,4vw,58px);line-height:1.02;letter-spacing:-.035em;text-shadow:0 4px 22px rgba(0,0,0,.45)}.osp-hero p{margin:10px 0 18px;font-size:17px;color:#eef3f8;text-shadow:0 2px 12px rgba(0,0,0,.45)}.osp-hero-actions{display:flex;gap:10px;flex-wrap:wrap}.osp-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 17px;border-radius:12px;background:rgba(17,24,32,.88);border:1px solid rgba(255,255,255,.16);color:white;text-decoration:none;font-weight:800}.osp-btn.primary{background:var(--osp-accent);border-color:transparent;color:#fff}
+.osp-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.osp-stat{min-height:82px;display:flex;align-items:center;gap:14px;padding:15px 18px;border-radius:var(--osp-radius);background:color-mix(in srgb,var(--osp-surface) 94%,white 6%);border:1px solid rgba(255,255,255,.07)}.osp-stat>span:first-child{font-size:25px;line-height:1}.osp-stat .osp-dot{width:16px;height:16px;border-radius:999px;background:var(--osp-accent);box-shadow:0 0 18px color-mix(in srgb,var(--osp-accent) 50%,transparent)}.osp-stat strong{display:block;font-size:22px}.osp-stat small{display:block;color:var(--osp-muted);margin-top:2px}
+.osp-card{padding:18px;border-radius:var(--osp-radius);background:color-mix(in srgb,var(--osp-surface) 96%,white 4%);border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 30px rgba(0,0,0,.08)}.osp-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.osp-card-title strong{font-size:16px}.osp-card-title span{font-size:12px;color:var(--osp-accent)}.osp-richtext{margin:0;color:color-mix(in srgb,var(--osp-text) 88%,var(--osp-muted) 12%);line-height:1.63}.osp-empty{padding:18px;border-radius:13px;background:rgba(255,255,255,.035);color:var(--osp-muted);font-size:13px;text-align:center}
+.osp-about{grid-column:span 4}.osp-featured{grid-column:span 4}.osp-announcements{grid-column:span 5}.osp-events{grid-column:span 3}.osp-staff{grid-column:span 4}.osp-gallery{grid-column:1/-1}.osp-custom-text,.osp-custom-image,.osp-custom-gallery,.osp-custom-links,.osp-custom-music{grid-column:1/-1}.osp-spacer,.osp-divider{grid-column:1/-1}
+.osp-channel-list{display:grid;gap:6px}.osp-channel{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px}.osp-channel:hover{background:rgba(255,255,255,.04)}.osp-channel>span{width:24px;text-align:center;color:var(--osp-accent);font-weight:900}.osp-channel strong,.osp-channel small{display:block}.osp-channel small{color:var(--osp-muted);font-size:11px;margin-top:2px}
+.osp-announcement-list{display:grid;gap:8px}.osp-announcement-list article{display:flex;gap:14px;justify-content:space-between;padding:12px;border-radius:12px;background:rgba(255,255,255,.035)}.osp-announcement-main{min-width:0}.osp-announcement-main strong{font-size:12px;color:var(--osp-accent)}.osp-announcement-main p{margin:5px 0 0;color:var(--osp-text);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.osp-announcement-list time{flex:0 0 auto;color:var(--osp-muted);font-size:10px}
+.osp-event-list{display:grid;gap:9px}.osp-event-list article{display:flex;gap:12px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--osp-accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--osp-accent) 18%,transparent)}.osp-event-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.06);font-size:20px}.osp-event-list p{margin:4px 0;color:var(--osp-muted);font-size:11px}.osp-event-list small{font-size:10px;color:var(--osp-muted)}
+.osp-staff-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.osp-staff-list article{text-align:center;min-width:0}.osp-avatar{width:58px;height:58px;display:grid;place-items:center;object-fit:cover;border-radius:15px;margin:0 auto 7px;border:2px solid color-mix(in srgb,var(--osp-accent) 50%,transparent)}.osp-staff-list strong,.osp-staff-list small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.osp-staff-list small{font-size:10px;margin-top:2px}
+.osp-gallery-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:2px}.osp-gallery-strip figure,.osp-custom-grid figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#06090d}.osp-gallery-strip img{display:block;width:100%;height:150px;object-fit:cover;scroll-snap-align:start}.osp-gallery-strip figcaption{position:absolute;left:8px;bottom:8px;padding:4px 7px;border-radius:7px;background:rgba(0,0,0,.56);color:white;font-size:9px}
+.osp-custom-image img{width:100%;max-height:620px;border-radius:14px;background:#070a0f}.osp-custom-image p{color:var(--osp-muted)}.osp-custom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.osp-custom-grid img{display:block;width:100%;height:190px;object-fit:cover}.osp-custom-grid figcaption{padding:8px;color:var(--osp-muted);font-size:11px}.osp-link-list{display:flex;gap:10px;flex-wrap:wrap}.osp-link-list a{padding:10px 13px;border-radius:10px;background:color-mix(in srgb,var(--osp-accent) 12%,transparent);color:var(--osp-text);text-decoration:none;border:1px solid color-mix(in srgb,var(--osp-accent) 25%,transparent)}.osp-divider{border:0;border-top:1px solid rgba(255,255,255,.12);width:100%;margin:8px 0}.osp-custom-music audio{width:100%;margin-top:10px}.osp-music-dock{position:fixed;right:22px;bottom:22px;z-index:15;display:flex;align-items:center;gap:9px;padding:9px 13px;border-radius:999px;background:#111820e8;border:1px solid rgba(255,255,255,.1);box-shadow:0 12px 40px rgba(0,0,0,.3);color:#fff}.osp-music-dock button{border:0;width:32px;height:32px;border-radius:999px;background:var(--osp-accent);color:white;font-weight:900;cursor:pointer}.osp-music-dock span{font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osp-public-error{width:min(620px,calc(100% - 32px));margin:90px auto;padding:26px;border-radius:20px;background:#121922;border:1px solid rgba(255,255,255,.08);text-align:center}.osp-public-error strong{font-size:23px}.osp-public-error p{color:#aab3c2}.osp-public-error a{color:#8ea1ff}
+/* Discovery */
+.osp-discovery-wrap{width:min(1280px,calc(100% - 40px));margin:0 auto;padding:64px 0}.osp-discovery-hero{text-align:center;margin-bottom:32px}.osp-discovery-hero h1{font-size:clamp(38px,5vw,66px);margin:0;letter-spacing:-.04em}.osp-discovery-hero p{color:#aab3c2;font-size:17px}.osp-discovery-search{width:min(680px,100%);margin:24px auto 0;display:flex;align-items:center;gap:10px;padding:0 15px;border-radius:14px;background:#141a22;border:1px solid rgba(255,255,255,.09)}.osp-discovery-search input{width:100%;height:50px;border:0;outline:0;background:transparent;color:#fff;font:inherit}.osp-discovery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}.osp-discovery-card{display:block;text-decoration:none;color:#f7f8fb;border-radius:18px;overflow:hidden;background:#121922;border:1px solid rgba(255,255,255,.07);transition:transform .16s ease,border-color .16s ease}.osp-discovery-card:hover{transform:translateY(-3px);border-color:rgba(88,101,242,.5)}.osp-discovery-banner{height:124px;background:linear-gradient(135deg,#25463d,#24304b);background-size:cover;background-position:center}.osp-discovery-main{display:flex;gap:12px;padding:15px}.osp-discovery-icon{width:52px;height:52px;flex:0 0 52px;border-radius:15px;object-fit:cover}.osp-discovery-main strong{font-size:17px}.osp-discovery-main p{height:38px;margin:5px 0 7px;color:#aab3c2;font-size:12px;line-height:1.4;overflow:hidden}.osp-discovery-main small{color:#7f8998;font-size:10px}.osp-discovery-empty{grid-column:1/-1;padding:40px;text-align:center;color:#aab3c2}
+/* Builder */
+.osp-new-pill{margin-left:7px;padding:2px 5px;border-radius:6px;background:#5865f2;color:white;font-size:8px;font-weight:900}.osp-builder-page{height:100%;overflow:hidden!important}.osp-builder-shell{height:100%;display:flex;flex-direction:column;min-height:0}.osp-builder-topbar{display:grid;grid-template-columns:minmax(230px,1fr) minmax(260px,420px) auto;align-items:center;gap:14px;padding:4px 2px 13px;border-bottom:1px solid var(--line)}.osp-builder-topbar h3{margin:0}.osp-builder-topbar p{margin:4px 0 0;color:var(--muted);font-size:12px}.osp-builder-address{display:flex;align-items:center;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg-1);overflow:hidden}.osp-builder-address span{padding-left:10px;color:var(--muted);font-size:11px;white-space:nowrap}.osp-builder-address input{min-width:80px;width:100%;height:38px;border:0;outline:0;background:transparent;color:var(--text);font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}.osp-builder-actions{display:flex;gap:7px}.osp-builder-status{height:28px;display:flex;align-items:center;color:var(--muted);font-size:11px}.osp-builder-workspace{min-height:0;flex:1;display:grid;grid-template-columns:230px minmax(420px,1fr) 290px;gap:10px}.osp-builder-left,.osp-builder-inspector{min-height:0;overflow:auto;padding:11px;background:var(--bg-1);border:1px solid var(--line);border-radius:13px}.osp-builder-preview{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#0a0e14}.osp-preview-toolbar{height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 11px;background:var(--bg-1);border-bottom:1px solid var(--line);font-size:10px;color:var(--muted)}#ospPreviewCanvas{flex:1;min-height:0;overflow:auto}.osp-preview-root{min-height:100%;font-size:11px}.osp-preview-root .osp-page-shell{padding:12px}.osp-preview-root .osp-page-grid{gap:8px}.osp-preview-root .osp-hero{min-height:185px}.osp-preview-root .osp-hero-copy{inset:auto 18px 16px;gap:12px}.osp-preview-root .osp-server-icon{width:74px;height:74px;border-radius:20px;border-width:3px}.osp-preview-root .osp-hero h1{font-size:28px}.osp-preview-root .osp-hero p{font-size:11px;margin:5px 0 10px}.osp-preview-root .osp-btn{padding:7px 10px;font-size:10px}.osp-preview-root .osp-stat{min-height:55px;padding:9px}.osp-preview-root .osp-stat strong{font-size:15px}.osp-preview-root .osp-card{padding:10px}.osp-preview-root .osp-card-title{margin-bottom:8px}.osp-preview-root .osp-gallery-strip img{height:90px}.osp-preview-root .osp-music-dock{position:absolute;right:10px;bottom:10px;transform:scale(.8);transform-origin:right bottom}.osp-builder-subtitle{margin:14px 4px 7px;color:var(--muted);font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.osp-style-button{width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);cursor:pointer;text-align:left}.osp-style-button.active{background:var(--hover);border-color:var(--line)}.osp-block-list{display:grid;gap:4px}.osp-block-row{display:grid;grid-template-columns:18px 1fr 24px 24px;align-items:center;gap:3px;padding:4px;border-radius:9px;border:1px solid transparent}.osp-block-row.active{background:var(--hover);border-color:var(--line)}.osp-block-row.drag-over{box-shadow:0 -2px 0 #5865f2 inset}.osp-drag{color:var(--muted);cursor:grab}.osp-block-row>button[data-select-block]{min-width:0;display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--text);padding:6px;cursor:pointer;text-align:left}.osp-block-row>button strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.osp-block-row label{display:grid;place-items:center}.osp-delete-block{border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}.osp-palette{display:grid;grid-template-columns:1fr 1fr;gap:5px}.osp-palette button{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);color:var(--text);font-size:10px;cursor:pointer}.osp-palette button:hover{background:var(--hover)}.osp-builder-inspector h4{margin:2px 0 12px}.osp-inspector-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.osp-inspector-heading>div{display:flex;align-items:center;gap:8px}.osp-inspector-heading h4{margin:0}.osp-inspector-heading label{font-size:10px;color:var(--muted)}.osp-inspector-field{display:grid;gap:6px;margin:0 0 11px}.osp-inspector-field>span{font-size:10px;font-weight:800;color:var(--muted)}.osp-inspector-field input[type=color]{width:100%;height:38px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2)}.osp-inspector-field input[type=range]{width:100%}.osp-inspector-field small,.osp-inspector-help{font-size:9px;line-height:1.4;color:var(--muted)}.osp-textarea{min-height:90px;resize:vertical}.osp-textarea.tall{min-height:160px}.osp-upload-inline{margin-top:5px}.osp-check-row{display:flex;align-items:center;gap:8px;padding:7px 5px;color:var(--text);font-size:10px}.osp-check-row input{accent-color:#5865f2}.osp-empty-small{padding:10px;color:var(--muted);font-size:10px}.osp-repeat-row{display:grid;grid-template-columns:1fr 1fr 28px;gap:5px;margin-bottom:6px}.osp-repeat-row button{border:0;border-radius:7px;background:var(--danger-bg,#3a2025);color:#ffb4b4;cursor:pointer}.osp-builder-loading,.osp-builder-error{padding:28px;color:var(--muted)}
+@media(max-width:1100px){.osp-about,.osp-featured,.osp-staff{grid-column:span 6}.osp-announcements,.osp-events{grid-column:span 6}.osp-builder-workspace{grid-template-columns:190px minmax(360px,1fr)}.osp-builder-inspector{position:absolute;right:18px;width:300px;height:calc(100% - 120px);z-index:4;box-shadow:0 12px 40px rgba(0,0,0,.25)}.osp-builder-topbar{grid-template-columns:1fr auto}.osp-builder-address{grid-column:1/-1;grid-row:2}}
+@media(max-width:760px){.osp-public-topbar{height:58px;padding:0 14px}.osp-page-shell{padding:14px 12px 38px}.osp-page-grid{gap:10px}.osp-hero{min-height:300px}.osp-hero-copy{inset:auto 18px 20px;display:block}.osp-server-icon{width:88px;height:88px;border-radius:23px;margin-bottom:12px}.osp-hero h1{font-size:31px}.osp-stats{grid-template-columns:1fr 1fr}.osp-about,.osp-featured,.osp-announcements,.osp-events,.osp-staff,.osp-gallery{grid-column:1/-1}.osp-staff-list{grid-template-columns:repeat(3,1fr)}.osp-gallery-strip{grid-auto-columns:72%}.osp-music-dock{right:12px;bottom:12px}.osp-discovery-wrap{width:min(100% - 24px,1280px);padding-top:38px}.osp-discovery-grid{grid-template-columns:1fr}.osp-public-topbar .osp-top-btn:not(.primary){display:none}}
+.osp-preview-root a,.osp-preview-root audio,.osp-preview-root .osp-music-dock{pointer-events:none}
+
+
+/* Orbyte v24 performance mode: animations/transitions intentionally disabled. */
+*,*::before,*::after{
+  animation:none !important;
+  animation-duration:0s !important;
+  animation-delay:0s !important;
+  transition:none !important;
+  transition-duration:0s !important;
+  transition-delay:0s !important;
+  scroll-behavior:auto !important;
+}
+html,body{scroll-behavior:auto !important;}
+/* Blur is one of the costliest effects on lower-end/mobile GPUs. */
+.app-shell,.modal,.modal-card,.context-menu,.settings-overlay,.profile-popout,.profile-modal,
+.osp-builder-shell,.osp-builder-panel,.osp-public-topbar{
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+
+</style>
+</head>
+<body class="osp-public-body">
+<header class="osp-public-topbar" id="ospPublicTopbar">
+  <a class="osp-public-brand" href="https://orbytechat.pages.dev/"><span class="osp-public-brand-mark">O</span><span>Orbyte</span></a>
+  <span class="spacer"></span>
+  <a class="osp-top-btn" href="https://orbytechat.pages.dev/servers">Explore</a>
+  <a class="osp-top-btn primary" data-open-orbyte href="https://orbytechat.pages.dev/">Open Orbyte</a>
+</header>
+<main data-orbyte-server-public><div class="osp-public-error">Loading server page…</div></main>
+<script id="orbyte-inline-server-pages-js">
+/* Orbyte Server Pages v1 — public renderer + visual server-page builder */
+(() => {
+  'use strict';
+  if (window.__orbyteServerPagesV1) return;
+  window.__orbyteServerPagesV1 = true;
+
+  const API_BASE = 'https://chat.kyrylo89.workers.dev';
+  const WEB_ROOT = 'https://orbytechat.pages.dev';
+  const q = (s, r=document) => r.querySelector(s);
+  const qa = (s, r=document) => [...r.querySelectorAll(s)];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tr = (id, fallback, vars=[]) => window.OrbyteI18n?.t?.(id, vars) || fallback;
+  const media = value => {
+    const v = String(value || '').trim();
+    if (!v) return '';
+    if (/^(?:https?:|data:|blob:)/i.test(v)) return v;
+    if (v.startsWith('/media/')) return `${API_BASE}${v}`;
+    if (v.startsWith('/')) return `${WEB_ROOT}${v}`;
+    return `${WEB_ROOT}/${v.replace(/^\/+/, '')}`;
+  };
+  const uid = prefix => `${prefix}_${crypto.randomUUID().slice(0,8)}`;
+
+  function defaultLayout(){
+    return {
+      version: 1,
+      theme: {accent:'#22c55e',background:'#0b1016',surface:'#121922',text:'#f7f8fb',muted:'#aab3c2',radius:18,backgroundImageUrl:''},
+      backgroundMusic:{enabled:false,url:'',title:'',volume:.35},
+      blocks:[
+        {id:'hero',type:'hero',enabled:true,config:{subtitle:'',showJoin:true,inviteCode:''}},
+        {id:'stats',type:'stats',enabled:true,config:{}},
+        {id:'about',type:'about',enabled:true,config:{title:'About Us',useDiscoveryDescription:true,text:''}},
+        {id:'featured',type:'featured_channels',enabled:true,config:{title:'Featured Channels',channelIds:[]}},
+        {id:'announcements',type:'announcements',enabled:true,config:{title:'Latest Announcements',channelIds:[]}},
+        {id:'events',type:'events',enabled:true,config:{title:'Upcoming Events'}},
+        {id:'staff',type:'staff',enabled:true,config:{title:'Staff',roleIds:[]}},
+        {id:'gallery',type:'gallery',enabled:true,config:{title:'From Our World',channelIds:[]}},
+      ]
+    };
+  }
+  function clone(v){ return JSON.parse(JSON.stringify(v)); }
+  function iconForChannel(type){
+    return type === 'voice' ? '🔊' : type === 'calendar' ? '📅' : type === 'forum' ? '💬' : type === 'stage' ? '🎙️' : '#';
+  }
+  function dateText(ms){
+    if (!ms) return '';
+    try { return new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:new Date(ms).getFullYear()!==new Date().getFullYear()?'numeric':undefined}).format(new Date(ms)); }
+    catch { return new Date(ms).toLocaleDateString(); }
+  }
+  function timeText(ms){
+    try { return new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(new Date(ms)); }
+    catch { return ''; }
+  }
+  function initials(name){ return String(name||'?').split(/\s+/).filter(Boolean).map(x=>x[0]).join('').slice(0,2).toUpperCase() || '?'; }
+  function imageOrInitial(url,name,cls='osp-avatar'){
+    const src=media(url);
+    return src ? `<img class="${cls}" src="${esc(src)}" alt="">` : `<span class="${cls} osp-avatar-fallback">${esc(initials(name))}</span>`;
+  }
+  function titleRow(title, action=''){
+    return `<div class="osp-card-title"><strong>${esc(title||'')}</strong>${action?`<span>${esc(action)}</span>`:''}</div>`;
+  }
+
+  function applyTheme(root, layout){
+    const t = layout?.theme || defaultLayout().theme;
+    root.style.setProperty('--osp-accent',t.accent||'#22c55e');
+    root.style.setProperty('--osp-bg',t.background||'#0b1016');
+    root.style.setProperty('--osp-surface',t.surface||'#121922');
+    root.style.setProperty('--osp-text',t.text||'#f7f8fb');
+    root.style.setProperty('--osp-muted',t.muted||'#aab3c2');
+    root.style.setProperty('--osp-radius',`${Number(t.radius||18)}px`);
+    root.style.setProperty('--osp-bg-image',t.backgroundImageUrl?`url("${media(t.backgroundImageUrl).replace(/"/g,'\\"')}")`:'none');
+  }
+
+  function renderHero(block,payload){
+    const s=payload.server||{}, cfg=block.config||{}, banner=media(s.banner_url||payload.page?.layout?.theme?.backgroundImageUrl);
+    const subtitle=cfg.subtitle || (Array.isArray(s.tags)&&s.tags.length?s.tags.map(x=>String(x).replace(/^./,c=>c.toUpperCase())).join('  •  '):'Community on Orbyte');
+    const joinLabel=tr('serverPageJoinServer','Join Server');
+    const openLabel=tr('serverPageOpenOrbyte','Open in Orbyte');
+    return `<section class="osp-hero" ${banner?`style="--osp-hero:url('${esc(banner)}')"`:''}>
+      <div class="osp-hero-shade"></div>
+      <div class="osp-hero-copy">
+        ${imageOrInitial(s.icon_url,s.name,'osp-server-icon')}
+        <div class="osp-hero-text"><h1>${esc(s.name||'Server')}</h1><p>${esc(subtitle)}</p>
+          <div class="osp-hero-actions">
+            ${cfg.showJoin!==false?`<a class="osp-btn primary" href="${esc(s.join_url||s.open_url||'#')}">🎮 ${joinLabel}</a>`:''}
+            <a class="osp-btn" href="${esc(s.open_url||WEB_ROOT)}">↗ ${openLabel}</a>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+  function renderStats(payload){
+    const s=payload.server||{}, events=payload.live?.events||[];
+    return `<section class="osp-stats">
+      <div class="osp-stat"><span>👥</span><div><strong>${Number(s.member_count||0).toLocaleString()}</strong><small>${tr('serverPageMembers','members')}</small></div></div>
+      <div class="osp-stat"><span class="osp-dot"></span><div><strong>${Number(s.online_count||0).toLocaleString()}</strong><small>${tr('serverPageOnline','online')}</small></div></div>
+      <div class="osp-stat"><span>📅</span><div><strong>${events.length?tr('serverPageUpcomingEvents','Upcoming events'):tr('serverPageEvents','Events')}</strong><small>${events.length?`${events.length} ${tr('serverPageScheduled','scheduled')}`:tr('serverPageStayTuned','stay tuned')}</small></div></div>
+      <div class="osp-stat"><span>🎙️</span><div><strong>${Number(s.active_voice_count||0)}</strong><small>${tr('serverPageActiveVoice','active voice chats')}</small></div></div>
+    </section>`;
+  }
+  function renderAbout(block,payload){
+    const cfg=block.config||{}, s=payload.server||{};
+    const text=cfg.useDiscoveryDescription!==false?(s.description||cfg.text||''):cfg.text;
+    return `<section class="osp-card osp-about">${titleRow(cfg.title||tr('serverPageAboutUs','About Us'))}<p class="osp-richtext">${esc(text||tr('serverPageWelcomeFallback','Welcome to our community on Orbyte!')).replace(/\n/g,'<br>')}</p></section>`;
+  }
+  function renderFeatured(block,payload){
+    const items=payload.live?.featured_channels||[], title=block.config?.title||tr('serverPageFeaturedChannels','Featured Channels');
+    return `<section class="osp-card osp-featured">${titleRow(title)}<div class="osp-channel-list">${items.length?items.map(c=>`<div class="osp-channel"><span>${iconForChannel(c.type)}</span><div><strong>${esc(c.name)}</strong><small>${esc(c.category_name||c.kind||c.type||'')}</small></div></div>`).join(''):`<div class="osp-empty">${tr('serverPageNoFeaturedChannels','No featured channels selected yet.')}</div>`}</div></section>`;
+  }
+  function renderAnnouncements(block,payload){
+    const items=payload.live?.announcements||[], title=block.config?.title||tr('serverPageLatestAnnouncements','Latest Announcements');
+    return `<section class="osp-card osp-announcements">${titleRow(title)}<div class="osp-announcement-list">${items.length?items.map(a=>`<article><div class="osp-announcement-main"><strong>${esc(a.channel_name?`#${a.channel_name}`:tr('serverPageAnnouncement','Announcement'))}</strong><p>${esc(a.content||'').replace(/\n/g,' ')}</p></div><time>${esc(dateText(a.created_at))}</time></article>`).join(''):`<div class="osp-empty">${tr('serverPageNoAnnouncements','New announcements will appear here automatically.')}</div>`}</div></section>`;
+  }
+  function renderEvents(block,payload){
+    const items=payload.live?.events||[], title=block.config?.title||tr('serverPageUpcomingEvents','Upcoming Events');
+    return `<section class="osp-card osp-events">${titleRow(title)}<div class="osp-event-list">${items.length?items.map(e=>`<article><div class="osp-event-icon">🏆</div><div><strong>${esc(e.title)}</strong><p>${esc(e.description||e.channel_name||'')}</p><small>📅 ${esc(dateText(e.starts_at))} · ${esc(timeText(e.starts_at))}</small></div></article>`).join(''):`<div class="osp-empty">${tr('serverPageNoEvents','Upcoming calendar events will appear here.')}</div>`}</div></section>`;
+  }
+  function renderStaff(block,payload){
+    const items=payload.live?.staff||[], title=block.config?.title||tr('serverPageStaff','Staff');
+    return `<section class="osp-card osp-staff">${titleRow(title)}<div class="osp-staff-list">${items.length?items.map(u=>`<article>${imageOrInitial(u.avatar_url,u.display_name||u.username)}<strong>${esc(u.display_name||u.username)}</strong><small style="color:${esc(u.role_color||'var(--osp-accent)')}">${esc(u.role_name||'Staff')}</small></article>`).join(''):`<div class="osp-empty">${tr('serverPageNoStaff','Staff will appear here automatically.')}</div>`}</div></section>`;
+  }
+  function renderGallery(block,payload){
+    const items=payload.live?.gallery||[], title=block.config?.title||tr('serverPageFromOurWorld','From Our World');
+    return `<section class="osp-card osp-gallery">${titleRow(title)}<div class="osp-gallery-strip">${items.length?items.map(x=>`<figure><img src="${esc(media(x.url))}" alt="${esc(x.file_name||'')}"><figcaption>${esc(x.channel_name?`#${x.channel_name}`:'')}</figcaption></figure>`).join(''):`<div class="osp-empty">${tr('serverPageNoGallery','Images from selected channels will appear here.')}</div>`}</div></section>`;
+  }
+  function renderCustom(block){
+    const c=block.config||{};
+    if(block.type==='text')return `<section class="osp-card osp-custom-text" style="text-align:${esc(c.align||'left')}">${c.title?titleRow(c.title):''}<p class="osp-richtext">${esc(c.text||'').replace(/\n/g,'<br>')}</p></section>`;
+    if(block.type==='image')return `<section class="osp-card osp-custom-image">${c.title?titleRow(c.title):''}${c.url?`<img src="${esc(media(c.url))}" alt="${esc(c.alt||'')}" style="object-fit:${esc(c.fit||'cover')}">`:''}${c.caption?`<p>${esc(c.caption)}</p>`:''}</section>`;
+    if(block.type==='image_gallery')return `<section class="osp-card osp-custom-gallery">${titleRow(c.title||tr('serverPageGallery','Gallery'))}<div class="osp-custom-grid">${(c.images||[]).map(x=>`<figure><img src="${esc(media(x.url))}" alt="${esc(x.alt||'')}">${x.caption?`<figcaption>${esc(x.caption)}</figcaption>`:''}</figure>`).join('')}</div></section>`;
+    if(block.type==='links')return `<section class="osp-card osp-custom-links">${titleRow(c.title||tr('serverPageLinks','Links'))}<div class="osp-link-list">${(c.links||[]).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)} <span>↗</span></a>`).join('')}</div></section>`;
+    if(block.type==='spacer')return `<div class="osp-spacer" style="height:${Math.max(12,Math.min(180,Number(c.height||40)))}px"></div>`;
+    if(block.type==='divider')return '<hr class="osp-divider">';
+    if(block.type==='music')return `<section class="osp-card osp-custom-music">${titleRow(c.title||tr('serverPageMusic','Music'))}<p>${esc(c.description||'')}</p>${c.url?`<audio controls preload="none" src="${esc(media(c.url))}"></audio>`:''}</section>`;
+    return '';
+  }
+  function renderBlock(block,payload){
+    if(!block||block.enabled===false)return '';
+    if(block.type==='hero')return renderHero(block,payload);
+    if(block.type==='stats')return renderStats(payload);
+    if(block.type==='about')return renderAbout(block,payload);
+    if(block.type==='featured_channels')return renderFeatured(block,payload);
+    if(block.type==='announcements')return renderAnnouncements(block,payload);
+    if(block.type==='events')return renderEvents(block,payload);
+    if(block.type==='staff')return renderStaff(block,payload);
+    if(block.type==='gallery')return renderGallery(block,payload);
+    return renderCustom(block);
+  }
+  function setupBackgroundMusic(root,layout){
+    const m=layout?.backgroundMusic;
+    if(!m?.enabled||!m.url)return;
+    const dock=document.createElement('div'); dock.className='osp-music-dock';
+    dock.innerHTML=`<button type="button" aria-label="${esc(tr('serverPagePlayBackgroundMusic','Play background music'))}">♫</button><span>${esc(m.title||tr('serverPageBackgroundMusic','Background music'))}</span>`;
+    const audio=new Audio(media(m.url)); audio.loop=true; audio.volume=Math.max(0,Math.min(1,Number(m.volume??.35))); audio.preload='none';
+    let playing=false; const btn=q('button',dock);
+    btn.onclick=async()=>{try{if(playing){audio.pause();playing=false;btn.textContent='♫';dock.classList.remove('playing');}else{await audio.play();playing=true;btn.textContent='❚❚';dock.classList.add('playing');}}catch{}};
+    root.appendChild(dock);
+  }
+  function renderPublicPage(container,payload,{preview=false}={}){
+    if(!container)return;
+    const layout=payload?.page?.layout||defaultLayout();
+    container.className=`osp-root${preview?' osp-preview-root':''}`;
+    applyTheme(container,layout);
+    container.innerHTML=`<div class="osp-page-shell"><div class="osp-page-grid">${(layout.blocks||[]).map(b=>renderBlock(b,payload)).join('')}</div></div>`;
+    setupBackgroundMusic(container,layout);
+  }
+
+  async function fetchJson(url){
+    const r=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store'});
+    const data=await r.json().catch(()=>({})); if(!r.ok){const err=new Error(data.error||`Request failed (${r.status})`);err.status=r.status;err.code=data.code||'';throw err;} return data;
+  }
+  async function bootPublicServerPage(){
+    const host=q('[data-orbyte-server-public]'); if(!host)return;
+    const params=new URLSearchParams(location.search); const rawSlug=params.get('slug')||location.pathname.match(/^\/servers\/([^/]+)\/?$/i)?.[1]||host.dataset.slug||''; const slug=decodeURIComponent(String(rawSlug).replace(/^\/+|\/+$/g,''));
+    if(!slug){host.innerHTML='<div class="osp-public-error"><strong>Server page not found</strong><p>Open a server page using /servers/your-server-name.</p><a href="/servers">Explore servers</a></div>';return;}
+    try{
+      const payload=await fetchJson(`${API_BASE}/api/public/server-pages/${encodeURIComponent(slug)}`);
+      document.title=`${payload.server?.name||'Server'} — Orbyte`;
+      const top=q('#ospPublicTopbar');
+      if(top){const open=q('[data-open-orbyte]',top);if(open)open.href=payload.server?.open_url||WEB_ROOT;}
+      renderPublicPage(host,payload);
+    }catch(err){const missing=Number(err?.status||0)===404||err?.code==='SERVER_PAGE_UNPUBLISHED'||/not found|not published/i.test(err?.message||'');const network=!err?.status&&/fetch|load failed|network/i.test(String(err?.message||''));host.innerHTML=`<div class="osp-public-error"><strong>${esc(missing?'This server page is not published yet':network?'Could not contact Orbyte':tr('serverPageUnavailable','This server page is unavailable'))}</strong><p>${esc(missing?'The server owner can publish it from Server Settings → Server Page.':network?'The public Server Pages API could not be reached. Make sure the latest Orbyte Worker is deployed.':err.message)}</p><a href="${WEB_ROOT}/servers">${esc(tr('serverPageBackToDiscovery','Back to server discovery'))}</a></div>`;}
+  }
+  async function bootDiscovery(){
+    const host=q('[data-orbyte-server-discovery]'); if(!host)return;
+    const input=q('#ospDiscoverySearch'); let timer=0;
+    const load=async()=>{try{const term=input?.value.trim()||'';const data=await fetchJson(`${API_BASE}/api/public/server-pages${term?`?search=${encodeURIComponent(term)}`:''}`);host.innerHTML=data.servers?.length?data.servers.map(s=>`<a class="osp-discovery-card" href="${WEB_ROOT}/servers/${encodeURIComponent(s.slug)}"><div class="osp-discovery-banner" ${s.banner_url?`style="background-image:url('${esc(media(s.banner_url))}')"`:''}></div><div class="osp-discovery-main">${imageOrInitial(s.icon_url,s.name,'osp-discovery-icon')}<div><strong>${esc(s.name)}</strong><p>${esc(s.description||tr('serverPageCommunityOnOrbyte','Community on Orbyte'))}</p><small>👥 ${Number(s.member_count||0).toLocaleString()} · ${(s.tags||[]).slice(0,3).map(x=>esc(x)).join(' · ')}</small></div></div></a>`).join(''):`<div class="osp-discovery-empty">${esc(tr('serverPageNoDiscoveryResults','No public server pages found.'))}</div>`;}catch(err){const network=!err?.status&&/fetch|load failed|network/i.test(String(err?.message||''));host.innerHTML=`<div class="osp-discovery-empty">${esc(network?'Could not contact Orbyte. Check your connection and try again.':err.message)}</div>`;}};
+    input?.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(load,250);}); load();
+  }
+
+  // ---------------- Visual builder ----------------
+  const builder={serverId:null,page:null,layout:null,selected:'__theme',dirty:false,saving:false,saveTimer:0};
+  const blockLabels={
+    hero:['Hero','🖼️'],stats:['Live stats','📊'],about:['About','ℹ️'],featured_channels:['Featured channels','#'],announcements:['Announcements','📣'],staff:['Staff','🛡️'],events:['Events','📅'],gallery:['Auto gallery','🖼️'],text:['Text','T'],image:['Image','🌄'],image_gallery:['Image gallery','▦'],links:['Links','🔗'],spacer:['Spacer','↕'],divider:['Divider','—'],music:['Music player','♫']
+  };
+  function ensureBuilderDom(){
+    const overlay=q('#serverSettingsOverlay'); if(!overlay)return false;
+    const nav=q('#serverSettingsNav',overlay); const content=q('.server-settings-grid>div:last-child',overlay); if(!nav||!content)return false;
+    let button=q('[data-server-page="serverPageBuilderPage"]',nav);
+    if(!button){button=document.createElement('button');button.dataset.serverPage='serverPageBuilderPage';button.innerHTML='<span>Server Page</span><span class="osp-new-pill">NEW</span>';nav.appendChild(button);button.onclick=()=>openBuilderPage();}
+    let page=q('#serverPageBuilderPage',content);
+    if(!page){page=document.createElement('section');page.id='serverPageBuilderPage';page.className='settings-page hidden osp-builder-page';content.appendChild(page);}
+    return true;
+  }
+  function showOnlyBuilder(){
+    const overlay=q('#serverSettingsOverlay'); if(!overlay)return;
+    qa('.settings-page',overlay).forEach(p=>p.classList.toggle('hidden',p.id!=='serverPageBuilderPage'));
+    qa('#serverSettingsNav [data-server-page]',overlay).forEach(b=>b.classList.toggle('active',b.dataset.serverPage==='serverPageBuilderPage'));
+  }
+  async function openBuilderPage(){
+    if(!ensureBuilderDom())return; showOnlyBuilder();
+    try{
+      const sid=typeof state!=='undefined'?state.serverId:null; if(!sid)throw new Error('Open a server first');
+      if(builder.serverId!==sid||!builder.layout){
+        q('#serverPageBuilderPage').innerHTML='<div class="osp-builder-loading">Loading Server Page builder…</div>';
+        const data=await api(`/api/servers/${encodeURIComponent(sid)}/page`);
+        builder.serverId=sid; builder.page=data.page; builder.layout=clone(data.page?.draft||defaultLayout()); builder.selected='__theme'; builder.dirty=false;
+      }
+      renderBuilder();
+    }catch(err){q('#serverPageBuilderPage').innerHTML=`<div class="osp-builder-error">${esc(err.message)}</div>`;}
+  }
+  function previewPayload(){
+    const server=(typeof state!=='undefined'?state.servers?.find(s=>s.id===builder.serverId):null)||{};
+    const members=typeof state!=='undefined'?(state.settingsMembers||state.members||[]):[];
+    const channels=typeof state!=='undefined'?(state.channels||[]).filter(c=>c.server_id===builder.serverId&& !Number(c.age_restricted||0)):[];
+    const roles=typeof state!=='undefined'?(state.settingsRoles||[]):[];
+    const featuredCfg=(builder.layout.blocks||[]).find(b=>b.type==='featured_channels')?.config||{};
+    const fids=featuredCfg.channelIds?.length?featuredCfg.channelIds:channels.slice(0,6).map(c=>c.id);
+    const featured=fids.map(id=>channels.find(c=>String(c.id)===String(id))).filter(Boolean).map(c=>({id:c.id,name:c.name,type:c.type,kind:c.channel_kind||c.type,category_name:''}));
+    const staff=(members||[]).filter(m=>m.member_role==='owner'||(m.server_roles||[]).some(r=>/owner|admin|mod/i.test(r.name||''))).slice(0,6).map(m=>({id:m.id,username:m.username,display_name:m.display_name,avatar_url:m.avatar_url,role_name:m.member_role==='owner'?'Owner':(m.server_roles?.[0]?.name||'Staff'),role_color:m.role_color||''}));
+    return {page:{slug:builder.page?.slug||'preview',layout:builder.layout},server:{id:builder.serverId,name:server.name||'Server',icon_url:server.icon_url||'',banner_url:server.banner_url||'',description:(typeof state!=='undefined'?state.settingsDiscovery?.description:'')||'Welcome to our community on Orbyte.',tags:(typeof state!=='undefined'?state.settingsDiscovery?.tags:[])||[],member_count:members.length,online_count:members.filter(m=>m.presence_status==='online'||m.presence_status==='idle').length,active_voice_count:0,open_url:'#',join_url:'#'},live:{featured_channels:featured,announcements:[],events:[],staff,gallery:[]},roles};
+  }
+  function renderBuilder(){
+    const page=q('#serverPageBuilderPage'); if(!page)return;
+    page.classList.remove('hidden');
+    page.innerHTML=`<div class="osp-builder-shell">
+      <div class="osp-builder-topbar">
+        <div><h3>${esc(tr('serverPageBuilderTitle','Server Page'))}</h3><p>${esc(tr('serverPageBuilderHelp','Build a public page for your community. Live blocks update automatically from Orbyte.'))}</p></div>
+        <div class="osp-builder-address"><span>${WEB_ROOT}/servers/</span><input id="ospSlug" value="${esc(builder.page?.slug||'')}"></div>
+        <div class="osp-builder-actions"><button class="btn secondary small" id="ospSaveDraft">${esc(tr('serverPageSaveDraft','Save draft'))}</button><button class="btn small" id="ospPublish">${esc(tr('serverPagePublish','Publish'))}</button>${builder.page?.is_published?`<button class="btn secondary small" id="ospUnpublish">${esc(tr('serverPageUnpublish','Unpublish'))}</button>`:''}<button class="btn secondary small" id="ospOpenPublic">↗ ${esc(tr('serverPageOpenPage','Open page'))}</button></div>
+      </div>
+      <div class="osp-builder-status" id="ospBuilderStatus">${builder.page?.is_published?`${esc(tr('serverPagePublished','Published'))} · ${esc(dateText(builder.page.published_at))}`:esc(tr('serverPageNotPublished','Not published yet'))}</div>
+      <div class="osp-builder-workspace">
+        <aside class="osp-builder-left">
+          <button class="osp-style-button ${builder.selected==='__theme'?'active':''}" data-select-block="__theme">🎨 <span>${esc(tr('serverPageStyle','Page style'))}</span></button>
+          <div class="osp-builder-subtitle">${esc(tr('serverPageBlocks','Blocks'))}</div>
+          <div id="ospBlockList" class="osp-block-list"></div>
+          <div class="osp-builder-subtitle">${esc(tr('serverPageAddBlock','Add block'))}</div>
+          <div class="osp-palette">${['text','image','image_gallery','links','spacer','divider','music'].map(t=>`<button type="button" data-add-block="${t}"><span>${blockLabels[t][1]}</span>${esc(blockLabels[t][0])}</button>`).join('')}</div>
+        </aside>
+        <main class="osp-builder-preview"><div class="osp-preview-toolbar"><span>${esc(tr('serverPageLivePreview','Live preview'))}</span><span>${esc(tr('serverPageAutoRefreshNote','Auto blocks use live server data after publishing'))}</span></div><div id="ospPreviewCanvas"></div></main>
+        <aside class="osp-builder-inspector"><div id="ospInspector"></div></aside>
+      </div>
+    </div>`;
+    bindBuilderTopbar(); renderBlockList(); renderInspector(); renderPreview();
+  }
+  function renderBlockList(){
+    const list=q('#ospBlockList'); if(!list)return;
+    list.innerHTML=(builder.layout.blocks||[]).map((b,i)=>`<div class="osp-block-row ${builder.selected===b.id?'active':''}" draggable="true" data-block-id="${esc(b.id)}" data-index="${i}"><span class="osp-drag">⋮⋮</span><button type="button" data-select-block="${esc(b.id)}"><span>${blockLabels[b.type]?.[1]||'▣'}</span><strong>${esc(blockLabels[b.type]?.[0]||b.type)}</strong></button><label title="Show block"><input type="checkbox" data-toggle-block="${esc(b.id)}" ${b.enabled!==false?'checked':''}></label>${['hero','stats','about','featured_channels','announcements','staff','events','gallery'].includes(b.type)?'':`<button class="osp-delete-block" data-delete-block="${esc(b.id)}" title="Remove">×</button>`}</div>`).join('');
+    qa('[data-select-block]',list).forEach(btn=>btn.onclick=()=>{builder.selected=btn.dataset.selectBlock;renderBlockList();renderInspector();highlightPreview();});
+    qa('[data-toggle-block]',list).forEach(input=>input.onchange=()=>{const b=findBlock(input.dataset.toggleBlock);if(b){b.enabled=input.checked;changed();renderPreview();}});
+    qa('[data-delete-block]',list).forEach(btn=>btn.onclick=()=>{builder.layout.blocks=builder.layout.blocks.filter(b=>b.id!==btn.dataset.deleteBlock);builder.selected='__theme';changed();renderBlockList();renderInspector();renderPreview();});
+    qa('.osp-block-row',list).forEach(row=>{
+      row.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',row.dataset.blockId);row.classList.add('dragging');});
+      row.addEventListener('dragend',()=>row.classList.remove('dragging'));
+      row.addEventListener('dragover',e=>{e.preventDefault();row.classList.add('drag-over');});
+      row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
+      row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');const from=e.dataTransfer.getData('text/plain'),to=row.dataset.blockId;if(from&&to&&from!==to){const arr=builder.layout.blocks;const a=arr.findIndex(b=>b.id===from),z=arr.findIndex(b=>b.id===to);if(a>=0&&z>=0){const [item]=arr.splice(a,1);arr.splice(z,0,item);changed();renderBlockList();renderPreview();}}});
+    });
+    qa('[data-add-block]',q('.osp-palette')).forEach(btn=>btn.onclick=()=>addBlock(btn.dataset.addBlock));
+    q('[data-select-block="__theme"]')?.addEventListener('click',()=>{builder.selected='__theme';renderBlockList();renderInspector();});
+  }
+  function addBlock(type){
+    const config= type==='text'?{title:'',text:'Tell visitors about your community.',align:'left'}:type==='image'?{title:'',url:'',alt:'',caption:'',fit:'cover'}:type==='image_gallery'?{title:'Gallery',images:[]}:type==='links'?{title:'Links',links:[{label:'Website',url:'https://'}]}:type==='spacer'?{height:40}:type==='music'?{title:'Music',url:'',description:''}:{};
+    const block={id:uid(type),type,enabled:true,config};builder.layout.blocks.push(block);builder.selected=block.id;changed();renderBlockList();renderInspector();renderPreview();
+  }
+  function findBlock(id){return builder.layout.blocks?.find(b=>b.id===id);}
+  function inspectorField(label,html,help=''){return `<label class="osp-inspector-field"><span>${esc(label)}</span>${html}${help?`<small>${esc(help)}</small>`:''}</label>`;}
+  function channelOptions(selected=[],filter=null){
+    const channels=(typeof state!=='undefined'?state.channels:[]).filter(c=>c.server_id===builder.serverId&&!Number(c.age_restricted||0)&&(filter?filter(c):true));
+    return channels.map(c=>`<label class="osp-check-row"><input type="checkbox" data-channel-id="${esc(c.id)}" ${selected.includes(String(c.id))?'checked':''}><span>${iconForChannel(c.type)} ${esc(c.name)}</span></label>`).join('')||'<div class="osp-empty-small">No eligible channels</div>';
+  }
+  function roleOptions(selected=[]){
+    const roles=(typeof state!=='undefined'?state.settingsRoles:[]).filter(r=>!r.is_default);
+    return roles.map(r=>`<label class="osp-check-row"><input type="checkbox" data-role-id="${esc(r.id)}" ${selected.includes(String(r.id))?'checked':''}><span>${esc(r.name)}</span></label>`).join('')||'<div class="osp-empty-small">No roles</div>';
+  }
+  function renderInspector(){
+    const host=q('#ospInspector'); if(!host)return;
+    if(builder.selected==='__theme'){
+      const t=builder.layout.theme||{},m=builder.layout.backgroundMusic||{};
+      host.innerHTML=`<h4>${esc(tr('serverPageStyle','Page style'))}</h4>
+        ${inspectorField(tr('serverPageAccentColor','Accent color'),`<input type="color" id="ospThemeAccent" value="${esc(t.accent||'#22c55e')}">`)}
+        ${inspectorField(tr('serverPageBackgroundColor','Background'),`<input type="color" id="ospThemeBg" value="${esc(t.background||'#0b1016')}">`)}
+        ${inspectorField(tr('serverPageCardColor','Cards'),`<input type="color" id="ospThemeSurface" value="${esc(t.surface||'#121922')}">`)}
+        ${inspectorField(tr('serverPageTextColor','Text'),`<input type="color" id="ospThemeText" value="${esc(t.text||'#f7f8fb')}">`)}
+        ${inspectorField(tr('serverPageCornerRadius','Corner radius'),`<input type="range" id="ospThemeRadius" min="8" max="32" value="${Number(t.radius||18)}">`)}
+        ${inspectorField(tr('serverPageBackgroundImage','Background image'),`<input class="field" id="ospThemeBgImage" value="${esc(t.backgroundImageUrl||'')}" placeholder="https://…"><button type="button" class="btn secondary small osp-upload-inline" data-upload-for="theme-bg">Upload image</button>`)}
+        <hr><h4>${esc(tr('serverPageBackgroundMusic','Background music'))}</h4>
+        <label class="osp-check-row"><input type="checkbox" id="ospBgMusicEnabled" ${m.enabled?'checked':''}><span>${esc(tr('serverPageEnableMusic','Enable background music'))}</span></label>
+        ${inspectorField(tr('serverPageMusicTitle','Track title'),`<input class="field" id="ospBgMusicTitle" value="${esc(m.title||'')}">`)}
+        ${inspectorField(tr('serverPageMusicFile','Audio file'),`<input class="field" id="ospBgMusicUrl" value="${esc(m.url||'')}" placeholder="https://…"><button type="button" class="btn secondary small osp-upload-inline" data-upload-for="theme-music">Upload audio</button>`,tr('serverPageMusicAutoplayNote','Browsers require a visitor interaction before audio can play.'))}
+        ${inspectorField(tr('serverPageVolume','Volume'),`<input type="range" id="ospBgMusicVolume" min="0" max="1" step="0.05" value="${Number(m.volume??.35)}">`)}`;
+      ['ospThemeAccent','ospThemeBg','ospThemeSurface','ospThemeText','ospThemeRadius','ospThemeBgImage','ospBgMusicEnabled','ospBgMusicTitle','ospBgMusicUrl','ospBgMusicVolume'].forEach(id=>q('#'+id)?.addEventListener('input',()=>{builder.layout.theme.accent=q('#ospThemeAccent').value;builder.layout.theme.background=q('#ospThemeBg').value;builder.layout.theme.surface=q('#ospThemeSurface').value;builder.layout.theme.text=q('#ospThemeText').value;builder.layout.theme.radius=Number(q('#ospThemeRadius').value);builder.layout.theme.backgroundImageUrl=q('#ospThemeBgImage').value.trim();builder.layout.backgroundMusic={enabled:q('#ospBgMusicEnabled').checked,title:q('#ospBgMusicTitle').value.trim(),url:q('#ospBgMusicUrl').value.trim(),volume:Number(q('#ospBgMusicVolume').value)};changed();renderPreview();}));
+      qa('[data-upload-for]',host).forEach(btn=>btn.onclick=()=>uploadMedia(btn.dataset.uploadFor==='theme-music'?'audio':'image').then(url=>{if(!url)return;if(btn.dataset.uploadFor==='theme-bg'){builder.layout.theme.backgroundImageUrl=url;q('#ospThemeBgImage').value=url;}else{builder.layout.backgroundMusic.url=url;q('#ospBgMusicUrl').value=url;}changed();renderPreview();}));
+      return;
+    }
+    const b=findBlock(builder.selected); if(!b){builder.selected='__theme';renderInspector();return;} const c=b.config||{};
+    let html=`<div class="osp-inspector-heading"><div><span>${blockLabels[b.type]?.[1]||'▣'}</span><h4>${esc(blockLabels[b.type]?.[0]||b.type)}</h4></div><label><input type="checkbox" id="ospInspectorEnabled" ${b.enabled!==false?'checked':''}> ${esc(tr('serverPageVisible','Visible'))}</label></div>`;
+    if(['about','featured_channels','announcements','staff','events','gallery','text','image','image_gallery','links','music'].includes(b.type))html+=inspectorField(tr('serverPageSectionTitle','Section title'),`<input class="field" id="ospBlockTitle" value="${esc(c.title||'')}">`);
+    if(b.type==='hero'){
+      const invites=(typeof state!=='undefined'?state.settingsInvites||[]:[]).filter(i=>!i.revoked_at&&(!i.expires_at||Number(i.expires_at)>Date.now()));
+      html+=inspectorField(tr('serverPageHeroSubtitle','Subtitle'),`<input class="field" id="ospHeroSubtitle" value="${esc(c.subtitle||'')}" placeholder="Survival • SMP • Events">`);
+      html+=`<label class="osp-check-row"><input type="checkbox" id="ospHeroJoin" ${c.showJoin!==false?'checked':''}><span>${esc(tr('serverPageShowJoinButton','Show Join Server button'))}</span></label>`;
+      html+=inspectorField(tr('serverPageJoinInvite','Join button invite'),`<select class="field" id="ospHeroInvite"><option value="">Open Orbyte instead</option>${invites.map(i=>`<option value="${esc(i.code)}" ${String(c.inviteCode||'')===String(i.code)?'selected':''}>${esc(i.code)}${i.channel_name?` · #${esc(i.channel_name)}`:''}</option>`).join('')}</select>`);
+    } else if(b.type==='about'){
+      html+=`<label class="osp-check-row"><input type="checkbox" id="ospAboutDiscovery" ${c.useDiscoveryDescription!==false?'checked':''}><span>${esc(tr('serverPageUseDiscoveryDescription','Use the server Discovery description automatically'))}</span></label>`;
+      html+=inspectorField(tr('serverPageCustomText','Custom text'),`<textarea class="field osp-textarea" id="ospAboutText">${esc(c.text||'')}</textarea>`);
+    } else if(b.type==='featured_channels')html+=`<p class="osp-inspector-help">${esc(tr('serverPageFeaturedHelp','Choose public channels to show. If none are selected, Orbyte uses the first public channels automatically.'))}</p><div id="ospChannelChecks">${channelOptions(c.channelIds||[])}</div>`;
+    else if(b.type==='announcements')html+=`<p class="osp-inspector-help">${esc(tr('serverPageAnnouncementsHelp','Messages from these public channels become public announcements on the page.'))}</p><div id="ospChannelChecks">${channelOptions(c.channelIds||[],x=>x.type==='text')}</div>`;
+    else if(b.type==='gallery')html+=`<p class="osp-inspector-help">${esc(tr('serverPageGalleryHelp','Recent image attachments from these public text channels appear automatically.'))}</p><div id="ospChannelChecks">${channelOptions(c.channelIds||[],x=>x.type==='text')}</div>`;
+    else if(b.type==='staff')html+=`<p class="osp-inspector-help">${esc(tr('serverPageStaffHelp','Owner and staff roles update automatically. Optionally choose roles to prioritize later.'))}</p><div id="ospRoleChecks">${roleOptions(c.roleIds||[])}</div>`;
+    else if(b.type==='events')html+=`<p class="osp-inspector-help">${esc(tr('serverPageEventsHelp','Upcoming events are pulled automatically from public calendar channels.'))}</p>`;
+    else if(b.type==='stats')html+=`<p class="osp-inspector-help">${esc(tr('serverPageStatsHelp','Member count, online members, events and active voice chats update automatically.'))}</p>`;
+    else if(b.type==='text')html+=inspectorField(tr('serverPageText','Text'),`<textarea class="field osp-textarea tall" id="ospCustomText">${esc(c.text||'')}</textarea>`)+inspectorField(tr('serverPageAlignment','Alignment'),`<select class="field" id="ospTextAlign"><option value="left" ${c.align==='left'?'selected':''}>Left</option><option value="center" ${c.align==='center'?'selected':''}>Center</option><option value="right" ${c.align==='right'?'selected':''}>Right</option></select>`);
+    else if(b.type==='image')html+=inspectorField(tr('serverPageImage','Image'),`<input class="field" id="ospImageUrl" value="${esc(c.url||'')}" placeholder="https://…"><button type="button" class="btn secondary small osp-upload-inline" id="ospImageUpload">Upload image</button>`)+inspectorField(tr('serverPageCaption','Caption'),`<input class="field" id="ospImageCaption" value="${esc(c.caption||'')}">`)+inspectorField(tr('serverPageImageFit','Image fit'),`<select class="field" id="ospImageFit"><option value="cover" ${c.fit!=='contain'?'selected':''}>Cover</option><option value="contain" ${c.fit==='contain'?'selected':''}>Contain</option></select>`);
+    else if(b.type==='image_gallery')html+=`<div id="ospGalleryEditor">${(c.images||[]).map((x,i)=>`<div class="osp-repeat-row"><input class="field" data-gallery-url="${i}" value="${esc(x.url||'')}" placeholder="Image URL"><input class="field" data-gallery-caption="${i}" value="${esc(x.caption||'')}" placeholder="Caption"><button data-remove-gallery="${i}">×</button></div>`).join('')}</div><div class="row"><button class="btn secondary small" id="ospGalleryAddUrl">Add image URL</button><button class="btn secondary small" id="ospGalleryUpload">Upload image</button></div>`;
+    else if(b.type==='links')html+=`<div id="ospLinksEditor">${(c.links||[]).map((x,i)=>`<div class="osp-repeat-row"><input class="field" data-link-label="${i}" value="${esc(x.label||'')}" placeholder="Label"><input class="field" data-link-url="${i}" value="${esc(x.url||'')}" placeholder="https://"><button data-remove-link="${i}">×</button></div>`).join('')}</div><button class="btn secondary small" id="ospAddLink">Add link</button>`;
+    else if(b.type==='spacer')html+=inspectorField(tr('serverPageSpacerHeight','Height'),`<input type="range" id="ospSpacerHeight" min="12" max="180" value="${Number(c.height||40)}">`);
+    else if(b.type==='divider')html+=`<p class="osp-inspector-help">${esc(tr('serverPageDividerHelp','A simple divider between sections.'))}</p>`;
+    else if(b.type==='music')html+=inspectorField(tr('serverPageMusicFile','Audio file'),`<input class="field" id="ospMusicUrl" value="${esc(c.url||'')}" placeholder="https://…"><button type="button" class="btn secondary small osp-upload-inline" id="ospMusicUpload">Upload audio</button>`)+inspectorField(tr('serverPageDescription','Description'),`<textarea class="field osp-textarea" id="ospMusicDescription">${esc(c.description||'')}</textarea>`);
+    host.innerHTML=html;
+    q('#ospInspectorEnabled')?.addEventListener('change',e=>{b.enabled=e.target.checked;changed();renderBlockList();renderPreview();});
+    q('#ospBlockTitle')?.addEventListener('input',e=>{b.config.title=e.target.value;changed();renderPreview();});
+    q('#ospHeroSubtitle')?.addEventListener('input',e=>{c.subtitle=e.target.value;changed();renderPreview();});q('#ospHeroJoin')?.addEventListener('change',e=>{c.showJoin=e.target.checked;changed();renderPreview();});q('#ospHeroInvite')?.addEventListener('change',e=>{c.inviteCode=e.target.value;changed();});
+    q('#ospAboutDiscovery')?.addEventListener('change',e=>{c.useDiscoveryDescription=e.target.checked;changed();renderPreview();});q('#ospAboutText')?.addEventListener('input',e=>{c.text=e.target.value;changed();renderPreview();});
+    qa('[data-channel-id]',host).forEach(x=>x.onchange=()=>{c.channelIds=qa('[data-channel-id]:checked',host).map(v=>v.dataset.channelId);changed();renderPreview();});
+    qa('[data-role-id]',host).forEach(x=>x.onchange=()=>{c.roleIds=qa('[data-role-id]:checked',host).map(v=>v.dataset.roleId);changed();});
+    q('#ospCustomText')?.addEventListener('input',e=>{c.text=e.target.value;changed();renderPreview();});q('#ospTextAlign')?.addEventListener('change',e=>{c.align=e.target.value;changed();renderPreview();});
+    q('#ospImageUrl')?.addEventListener('input',e=>{c.url=e.target.value;changed();renderPreview();});q('#ospImageCaption')?.addEventListener('input',e=>{c.caption=e.target.value;changed();renderPreview();});q('#ospImageFit')?.addEventListener('change',e=>{c.fit=e.target.value;changed();renderPreview();});q('#ospImageUpload')?.addEventListener('click',()=>uploadMedia('image').then(url=>{if(url){c.url=url;renderInspector();changed();renderPreview();}}));
+    bindGalleryEditor(b); bindLinksEditor(b);
+    q('#ospSpacerHeight')?.addEventListener('input',e=>{c.height=Number(e.target.value);changed();renderPreview();});
+    q('#ospMusicUrl')?.addEventListener('input',e=>{c.url=e.target.value;changed();renderPreview();});q('#ospMusicDescription')?.addEventListener('input',e=>{c.description=e.target.value;changed();renderPreview();});q('#ospMusicUpload')?.addEventListener('click',()=>uploadMedia('audio').then(url=>{if(url){c.url=url;renderInspector();changed();renderPreview();}}));
+  }
+  function bindGalleryEditor(b){const host=q('#ospGalleryEditor');if(!host)return;const c=b.config;qa('[data-gallery-url]',host).forEach(x=>x.oninput=()=>{const i=Number(x.dataset.galleryUrl);c.images[i].url=x.value;changed();renderPreview();});qa('[data-gallery-caption]',host).forEach(x=>x.oninput=()=>{const i=Number(x.dataset.galleryCaption);c.images[i].caption=x.value;changed();renderPreview();});qa('[data-remove-gallery]',host).forEach(x=>x.onclick=()=>{c.images.splice(Number(x.dataset.removeGallery),1);changed();renderInspector();renderPreview();});q('#ospGalleryAddUrl')?.addEventListener('click',()=>{c.images.push({url:'',alt:'',caption:''});changed();renderInspector();});q('#ospGalleryUpload')?.addEventListener('click',()=>uploadMedia('image').then(url=>{if(url){c.images.push({url,alt:'',caption:''});changed();renderInspector();renderPreview();}}));}
+  function bindLinksEditor(b){const host=q('#ospLinksEditor');if(!host)return;const c=b.config;qa('[data-link-label]',host).forEach(x=>x.oninput=()=>{c.links[Number(x.dataset.linkLabel)].label=x.value;changed();renderPreview();});qa('[data-link-url]',host).forEach(x=>x.oninput=()=>{c.links[Number(x.dataset.linkUrl)].url=x.value;changed();renderPreview();});qa('[data-remove-link]',host).forEach(x=>x.onclick=()=>{c.links.splice(Number(x.dataset.removeLink),1);changed();renderInspector();renderPreview();});q('#ospAddLink')?.addEventListener('click',()=>{c.links.push({label:'New link',url:'https://'});changed();renderInspector();});}
+  function renderPreview(){const host=q('#ospPreviewCanvas');if(!host)return;renderPublicPage(host,previewPayload(),{preview:true});highlightPreview();}
+  function highlightPreview(){/* Preview intentionally stays clean; selected block is highlighted in the editor list. */}
+  function changed(){builder.dirty=true;const s=q('#ospBuilderStatus');if(s)s.textContent=tr('serverPageUnsavedChanges','Unsaved changes');clearTimeout(builder.saveTimer);builder.saveTimer=setTimeout(()=>saveDraft(true).catch(()=>{}),1800);}
+  async function saveDraft(silent=false){if(builder.saving)return;builder.saving=true;try{const slug=q('#ospSlug')?.value.trim()||builder.page?.slug||'';const result=await api(`/api/servers/${encodeURIComponent(builder.serverId)}/page`,{method:'PUT',body:{slug,layout:builder.layout}});builder.page={...(builder.page||{}),slug:result.slug,public_url:result.public_url,updated_at:result.updated_at};builder.dirty=false;const s=q('#ospBuilderStatus');if(s)s.textContent=silent?tr('serverPageDraftSaved','Draft saved'):tr('serverPageDraftSaved','Draft saved');if(q('#ospSlug'))q('#ospSlug').value=result.slug;}catch(err){const s=q('#ospBuilderStatus');if(s)s.textContent=err.message;if(!silent)throw err;}finally{builder.saving=false;}}
+  async function publish(){await saveDraft(true);const slug=q('#ospSlug')?.value.trim()||builder.page.slug;const result=await api(`/api/servers/${encodeURIComponent(builder.serverId)}/page/publish`,{method:'POST',body:{slug,layout:builder.layout}});builder.page={...(builder.page||{}),slug:result.slug,public_url:result.public_url,is_published:true,published_at:result.published_at};q('#ospBuilderStatus').textContent=`${tr('serverPagePublished','Published')} · ${dateText(result.published_at)}`;if(typeof toast==='function')toast(tr('serverPagePublishedToast','Server page published'));}
+  async function unpublish(){await api(`/api/servers/${encodeURIComponent(builder.serverId)}/page/unpublish`,{method:'POST'});builder.page={...(builder.page||{}),is_published:false};renderBuilder();if(typeof toast==='function')toast(tr('serverPageUnpublishedToast','Server page unpublished'));}
+  function bindBuilderTopbar(){q('#ospSaveDraft')?.addEventListener('click',()=>saveDraft(false).catch(err=>typeof toast==='function'&&toast(err.message)));q('#ospPublish')?.addEventListener('click',()=>publish().catch(err=>typeof toast==='function'&&toast(err.message)));q('#ospUnpublish')?.addEventListener('click',()=>unpublish().catch(err=>typeof toast==='function'&&toast(err.message)));q('#ospOpenPublic')?.addEventListener('click',()=>{const slug=q('#ospSlug')?.value.trim()||builder.page?.slug;if(slug)window.open(`${WEB_ROOT}/servers/${encodeURIComponent(slug)}`,'_blank','noopener');});q('#ospSlug')?.addEventListener('input',()=>changed());}
+  function uploadMedia(kind){return new Promise(resolve=>{const input=document.createElement('input');input.type='file';input.accept=kind==='audio'?'audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/aac,video/mp4':'image/png,image/jpeg,image/webp,image/gif';input.onchange=async()=>{const file=input.files?.[0];if(!file){resolve('');return;}try{const result=await api(`/api/servers/${encodeURIComponent(builder.serverId)}/page/media?kind=${kind}`,{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream'},body:file,timeoutMs:120000});resolve(result.url||'');}catch(err){if(typeof toast==='function')toast(err.message);resolve('');}};input.click();});}
+
+  function hookServerSettings(){
+    if(!ensureBuilderDom())return;
+    const nav=q('#serverSettingsNav');const btn=q('[data-server-page="serverPageBuilderPage"]',nav);if(btn&&!btn.dataset.ospBound){btn.dataset.ospBound='1';btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openBuilderPage();},true);}
+    if(nav&&!nav.dataset.ospHideBound){nav.dataset.ospHideBound='1';nav.addEventListener('click',e=>{const other=e.target.closest?.('[data-server-page]');if(other&&other.dataset.serverPage!=='serverPageBuilderPage')q('#serverPageBuilderPage')?.classList.add('hidden');},true);}
+    if(typeof window.showServerSettingsPage==='function'&&!window.showServerSettingsPage.__ospWrapped){const old=window.showServerSettingsPage;const wrapped=function(id){if(id==='serverPageBuilderPage'){openBuilderPage();return;}const page=q('#serverPageBuilderPage');if(page)page.classList.add('hidden');return old.apply(this,arguments);};wrapped.__ospWrapped=true;window.showServerSettingsPage=wrapped;}
+  }
+
+  window.OrbyteServerPages={renderPublicPage,defaultLayout,media,openBuilder:openBuilderPage};
+  document.addEventListener('DOMContentLoaded',()=>{bootPublicServerPage();bootDiscovery();hookServerSettings();});
+  if(document.readyState!=='loading'){bootPublicServerPage();bootDiscovery();hookServerSettings();}
+})();
+
+</script>
+</body>
+</html>

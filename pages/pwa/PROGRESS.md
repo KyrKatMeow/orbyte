@@ -1,0 +1,29 @@
+# Native iOS parity work
+
+This folder is a new PWA. It is not the production mobile entry point yet.
+Check each feature against the current SwiftUI app and its actual API contract,
+then verify the interaction in both iOS Safari and Android Chrome.
+
+- [ ] Authentication: login, signup, CAPTCHA, MFA, passkeys, reset, account switch, recovery.
+- [ ] Servers: create, join, discovery, member onboarding, basic settings, channel creation, invites, notifications and boosts are implemented; folders, editing channels, permission overwrites, roles, members and more settings remain. Authenticated checks are still needed.
+- [ ] Conversations: history, refresh, attachments, editing, replies, reactions, forum posts, calendar events, polls and threads are implemented; rich content and more conversation controls remain. These flows need authenticated end-to-end checks.
+- [ ] Friends, requests, profiles, QR display/share/save and PWA add links are implemented; wallet guidance explains that Orbyte does not yet issue signed Wallet passes.
+- [ ] Voice calling: outgoing and incoming calls, voice channels, media, signaling, mute, audio and cleanup are implemented; live two-device interoperability and mobile background behavior remain unverified.
+- [ ] Feed, post/story creation, likes, comments, deletion, followed sources, channel messages, server recaps and Wrapped have basic PWA flows; profiles, media behavior and authenticated end-to-end checks remain.
+- [ ] Map and explicit timed current-location sharing are implemented; continuous updates, selected audiences, place search and suggestions remain.
+- [ ] Profile editing, security, preferences, support, rewards and applicable staff tools.
+- [ ] iOS 18 style across all screens, accessible controls and responsive layout.
+- [ ] Installation prompt, manifest, shell caching and platform-specific guidance.
+- [ ] Notification permission, push registration and conversation deep links are implemented; real-device delivery and notification behavior need verification.
+- [ ] Verify on iOS and Android; verify authenticated flows, error recovery and offline behavior.
+- [ ] Deploy only after the new app is ready to replace the current mobile entry point.
+
+Foundation in progress: account bootstrap, login/signup challenge, MFA code,
+basic server/DM/friends/feed views, replies, message editing/deletion, reactions,
+file upload/download, paginated history, profile text editing, Wrapped display
+and sharing, password reset, account security, passkeys, notifications, server
+discovery, a friend map, install guidance and QR display. Focused unit checks cover WebAuthn serialization,
+notification targeting, message payloads and call signaling/cleanup.
+These are not yet verified end to end. The QR library is bundled in this folder.
+Calls require the PWA to be open
+and need real device testing. Browser storage holds the PWA session token; it is not Keychain.

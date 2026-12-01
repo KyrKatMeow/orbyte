@@ -1,0 +1,4 @@
+# Desktop installers are released through a binary-capable download host.
+# Cloudflare Pages rejects files larger than 25 MiB.
+downloads/updates/*.zip
+downloads/updates/*.dmg
