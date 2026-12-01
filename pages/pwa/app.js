@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 48782)
-Total output lines: 1194
+Warning: truncated output (original token count: 49184)
+Total output lines: 1195
 
 import { request, saveSession, session } from './api.js';
 import { CallService } from './calls.js';
@@ -34,6 +34,7 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
+    this.addEventListener('change', event => { if(event.target.matches('#map-audience')){this.state.mapAudience=event.target.value;this.render();} });
     this.addEventListener('input', event => { if(event.target.matches('[data-member-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-member-identity]'))row.hidden=!row.dataset.memberIdentity.includes(query);}if(event.target.matches('[data-permission-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-permission-search-row]'))row.hidden=!row.dataset.permissionSearchRow.includes(query);} });
     this.addEventListener('change', event => { const toggle=event.target.closest('[data-member-role]');if(toggle)this.setMemberRole(toggle); });
     this.addEventListener('change', event => { const select=event.target.closest('[data-permission-bit]');if(select)this.updatePermissionDraft(select); });
@@ -483,9 +484,7 @@ class OrbyteApp extends HTMLElement {
     this.saveServerFolders();this.render();
   }
   renderPollCreate() {
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','poll-close')}<h1>Create poll</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Ask a question</h2><form data-form="poll-create"><div class="card"><div class="row"><label for="poll-question">Question</label><input id="poll-question" name="question" maxlength="180" minlength="2" required></div></div><h3>Options</h3><div class="card" id="poll-options">${Array.from({length:this.pollOptionCount||2},(_,index)=>`<div class="row"><label for="poll-option-${index}">Option ${index+1}</label><input id="poll-option-${index}" name="option" maxlength="80" ${index<2?'required':''}></div>`).join('')}</div>${(this.pollOptionCount||2)<10?button('Add option','poll-add','plain'):''}<label class="legal…8782 tokens truncated…el.setAttribute('role','dialog'); panel.setAttribute('aria-label',call?'Orbyte call':'Incoming call');
-    if (call) {
-      panel.innerHTML=`<div class="call-panel"><div class="call-symbol">☎</div><h2>${escape(call.title)}</h2><p aria-live="polite">${escape(call.status)}</p><p>${escape((call.participants || []).map(p=>p.display_name || p.username || 'Member').join(', '))}</p>${call.audioBlocked?button('Enable audio','call-audio-unlock','secondary'):''}<div class="call-actions">${button(call.muted?'Unmute':'Mute','call-mute','secondary')}${button(call.deafened?'Enable sound':'Mute sound','call-sound','secondary')}${button('End call','call-end','danger')}</div></div>`;
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','poll-close')}<h1>Create poll</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Ask a question</h2><form data-form="poll-create"><div class="card"><div class="row"><label for="poll-question">Question</label><input id="poll-question" name="question" maxlength="180" minlength="2" required></div></div><h3>Options</h3><div class="card" id="poll-options">${Array.from({length:this.pollOptionCount||2},(_,index)=>`<div class="row"><label for="poll-option-${index}">Option ${index+1}</label><input id="poll-option-${index}" name="option" maxlen…9184 tokens truncated…>${button(call.muted?'Unmute':'Mute','call-mute','secondary')}${button(call.deafened?'Enable sound':'Mute sound','call-sound','secondary')}${button('End call','call-end','danger')}</div></div>`;
     } else {
       panel.innerHTML=`<div class="call-panel"><div class="call-symbol">☎</div><h2>${escape(incoming.display_name || 'Incoming call')}</h2><p>is calling you on Orbyte</p><div class="call-actions">${button('Decline','call-reject','danger')}${button('Answer','call-accept','primary')}</div></div>`;
     }
@@ -806,9 +805,9 @@ class OrbyteApp extends HTMLElement {
         const threadID=s.thread?.id,content=String(values.content||'').trim();if(!content)return;const result=await request(`/api/threads/${id(threadID)}/messages`,{method:'POST',body:{content}});if(s.thread?.id===threadID){s.threadMessages.push(result.message);s.thread.message_count=Number(s.thread.message_count||0)+1;this.render();}
       } else if (form.dataset.form === 'map-share') {
         if(!navigator.geolocation)throw new Error('Location is unavailable in this browser.');
-        const hours=Number(values.hours);if(![1,2,4,8].includes(hours))throw new Error('Choose a sharing duration.');
+        const forever=values.hours==='forever',hours=forever?2:Number(values.hours),audience=values.audience==='selected'?'selected':'friends',recipientIDs=new FormData(form).getAll('recipient_id').map(String);if(!forever&&![1,2,4,8].includes(hours))throw new Error('Choose a sharing duration.');if(audience==='selected'&&!recipientIDs.length)throw new Error('Choose at least one friend.');
         const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:60000}));
-        await request('/api/map/location',{method:'PUT',body:{lat:position.coords.latitude,lng:position.coords.longitude,hours,forever:false,audience:'friends',recipient_ids:[]}});await this.loadMap();this.toast(`Location shared for ${hours} ${hours===1?'hour':'hours'}.`);
+        await request('/api/map/location',{method:'PUT',body:{lat:position.coords.latitude,lng:position.coords.longitude,hours,forever,audience,recipient_ids:audience==='selected'?recipientIDs:[]}});s.mapRecipientIDs=recipientIDs;s.mapAudience=audience;await this.loadMap();this.toast(forever?'Location shared until you stop sharing.':`Location shared for ${hours} ${hours===1?'hour':'hours'}.`);
       } else if (form.dataset.form === 'mfa') {
         const result=await request('/api/auth/2fa/verify',{method:'POST',body:{challenge_id:s.pending.challenge_id,code:values.code,device_id:session.device}}); saveSession(result);s.pending=null;await this.bootstrap();this.offerInstall();
       } else if (form.dataset.form === 'message') {
@@ -1043,7 +1042,7 @@ class OrbyteApp extends HTMLElement {
     finally{s.discoveryLoading=false;if(s.page==='discovery')this.render();}
   }
   async loadMap() {
-    const s=this.state;try{const [friends,location]=await Promise.all([request('/api/map/friends'),request('/api/map/location')]);s.mapFriends=friends.friends||[];s.mapLocation=location;s.mapError='';}catch(error){s.mapError=error.message;}if(s.tab==='map'&&s.page==='app')this.render();
+    const s=this.state;try{const [friends,location]=await Promise.all([request('/api/map/friends'),request('/api/map/location')]);s.mapFriends=friends.friends||[];s.mapLocation=location;s.mapAudience=location.audience||'friends';s.mapRecipientIDs=location.recipient_ids||[];s.mapError='';}catch(error){s.mapError=error.message;}if(s.tab==='map'&&s.page==='app')this.render();
   }
   drawMap() {
     const host=this.querySelector('#friend-map');if(!host||!window.L)return;
