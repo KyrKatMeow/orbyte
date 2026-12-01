@@ -30,7 +30,19 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('input', event => { if (event.target.matches('.composer textarea')) this.draft=event.target.value; });
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
-    window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); this.installEvent = event; });
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      this.installEvent = event;
+      if (this.state.page === 'install') this.renderInstall();
+    });
+    window.addEventListener('appinstalled', () => {
+      this.installEvent = null;
+      localStorage.setItem('orbyte.pwa.install-dismissed', '1');
+      if (this.state.page === 'install') {
+        this.state.installComplete = true;
+        this.renderInstall();
+      }
+    });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: '/pwa/' }).catch(console.error);
     navigator.serviceWorker?.addEventListener('message', event => {if(event.data?.type==='ORBYTE_OPEN'){const query=new URLSearchParams(event.data.query||'');history.replaceState({},'',`${location.pathname}?${query}`);if(this.state.me)this.openDeepLink(query).catch(error=>this.toast(error.message));}});
     this.start();
@@ -62,8 +74,8 @@ class OrbyteApp extends HTMLElement {
     try { await this.openDeepLink(new URLSearchParams(location.search)); }
     catch(error) {linkError=error.message;history.replaceState({},'',location.pathname);}
     if (this.isBetaHost() && !localStorage.getItem(this.betaConsentKey())) {
-      s.betaReturnPage = s.page;
-      s.page = 'beta-consent';
+      this.state.betaReturnPage = this.state.page;
+      this.state.page = 'beta-consent';
     }
     this.render();
     if(linkError)this.toast(linkError);
@@ -109,9 +121,17 @@ class OrbyteApp extends HTMLElement {
     }
   }
   renderInstall() {
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-    this.innerHTML = `<main class="screen"><div class="screen-content"><div class="install-icon">⌂</div><h1 class="large-title">Add Orbyte to your Home Screen</h1><p class="hint">Open conversations from your Home Screen in a full-screen app.</p>${installed ? '<p>Orbyte is already installed.</p>' : ios ? '<ol class="install-steps"><li>Open this page in Safari.</li><li>Tap the Share button (the square with an arrow).</li><li>Choose <strong>Add to Home Screen</strong>, then tap Add.</li></ol>' : '<ol class="install-steps"><li>Open this page in your browser.</li><li>Choose Install app or Add to Home screen from the browser menu.</li><li>Confirm the installation.</li></ol>'}${this.installEvent ? button('Install Orbyte','install-now','full') : ''}${button('Continue in browser','install-close','secondary full')}</div></main>`;
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    const safari = ios && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    const installed = !!this.state.installComplete || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const steps = ios
+      ? `<ol class="install-steps"><li>Open this page in <strong>Safari</strong>${safari ? '' : ' (use Share → Open in Safari if your browser offers it)'}.</li><li>Tap <strong>Share</strong> (the square with an arrow).</li><li>Scroll and choose <strong>Add to Home Screen</strong>, then tap Add.</li></ol>`
+      : android
+        ? `<ol class="install-steps"><li>Open this page in <strong>Chrome</strong> or another browser that supports app installation.</li><li>Tap the browser menu <strong>⋮</strong>, then choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li><li>Confirm. Orbyte will open from your Home Screen.</li></ol>`
+        : `<ol class="install-steps"><li>Open Orbyte on your phone in a browser that supports installing web apps.</li><li>Use the browser’s <strong>Install</strong> or <strong>Add to Home Screen</strong> menu item.</li><li>Confirm to add Orbyte to your Home Screen.</li></ol>`;
+    this.innerHTML = `<main class="screen"><div class="screen-content"><div class="install-icon" aria-hidden="true">⌂</div><p class="eyebrow">Orbyte for your Home Screen</p><h1 class="large-title">${installed ? 'Orbyte is installed' : 'Add Orbyte to your Home Screen'}</h1><p class="hint">${installed ? 'You can open Orbyte from your Home Screen.' : 'Get a full-screen app experience on iPhone, iPad, and Android.'}</p>${installed ? '' : steps}${this.installEvent && !installed ? button('Install Orbyte','install-now','full') : ''}${button(installed ? 'Continue to Orbyte' : 'Continue in browser','install-close','secondary full')}</div></main>`;
   }
   isBetaHost() { return /^beta(?:\.|$)/i.test(location.hostname); }
   betaConsentKey() { return `orbyte.beta-consent.${this.state.me?.id || 'unknown'}`; }
@@ -390,7 +410,16 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'discovery-back') {s.page='discovery';this.render();}
       else if (target.dataset.action === 'discovery-join') {const server=s.discoverySelected;if(server.joined){s.selectedServer=server.id;s.page='app';s.tab='servers';this.render();await this.showServerOnboarding(server.id);}else{s.pending={kind:'join_discovery',serverID:server.id,returnPage:'discovery-detail'};s.captcha=await request('/api/captcha/challenge?action=join_server');s.page='auth';this.render();}}
       else if (target.dataset.action === 'install-close') { localStorage.setItem('orbyte.pwa.install-dismissed','1'); s.page=s.previousPage||'auth'; this.render(); }
-      else if (target.dataset.action === 'install-now' && this.installEvent) { await this.installEvent.prompt(); this.installEvent=null; }
+      else if (target.dataset.action === 'install-now' && this.installEvent) {
+        const prompt = this.installEvent; this.installEvent = null;
+        await prompt.prompt();
+        const choice = await prompt.userChoice;
+        if (choice?.outcome === 'accepted') {
+          localStorage.setItem('orbyte.pwa.install-dismissed','1');
+          s.installComplete = true;
+        }
+        this.renderInstall();
+      }
       else if (target.dataset.action === 'qr') { s.page='qr';this.render(); }
       else if (target.dataset.action === 'profile-edit') {s.error='';s.page='profile-edit';this.render();}
       else if (target.dataset.action === 'profile-close') {s.error='';s.page='app';this.render();}
@@ -415,7 +444,21 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'qr-add') { await request('/api/friends/requests',{method:'POST',body:{user_id:s.pendingFriendID}});s.pendingFriendID=null;history.replaceState({},'',location.pathname);s.page='app';s.tab='friends';this.render();this.toast('Friend request sent.'); }
       else if (target.dataset.action === 'qr-dismiss') { s.pendingFriendID=null;history.replaceState({},'',location.pathname);s.page='app';this.render(); }
       else if (target.dataset.action === 'qr-share') { const url=`https://orbyte.fun/pwa/?add_friend=${encodeURIComponent(s.me.id)}`; if(navigator.share) await navigator.share({title:'Add me on Orbyte',url}); else { await navigator.clipboard.writeText(url);this.toast('Link copied.'); } }
-      else if (target.dataset.action === 'qr-save') { const canvas=this.querySelector('#qr-code canvas'); if(!canvas) throw new Error('The QR image is not available yet.'); const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not create the QR image.');const file=new File([blob],'orbyte-qr.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}) && navigator.share) await navigator.share({files:[file],title:'My Orbyte QR'});else {const url=URL.createObjectURL(blob);const link=document.createElement('a');link.download=file.name;link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);} }
+      else if (target.dataset.action === 'qr-save') {
+        const host=this.querySelector('#qr-code'),canvas=host?.querySelector('canvas'),image=host?.querySelector('img');
+        let blob;
+        if (canvas) {
+          if (canvas.toBlob) blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+          if (!blob) { const data=canvas.toDataURL('image/png'); blob=await (await fetch(data)).blob(); }
+        } else if (image?.src) {
+          if (image.src.startsWith('data:')) blob=await (await fetch(image.src)).blob();
+          else { const response=await fetch(image.src); if(!response.ok)throw new Error('Could not load the QR image.'); blob=await response.blob(); }
+        }
+        if(!blob) throw new Error('The QR image is not available yet.');
+        const file=new File([blob],'orbyte-qr.png',{type:'image/png'});
+        if(navigator.canShare?.({files:[file]}) && navigator.share) await navigator.share({files:[file],title:'My Orbyte QR'});
+        else {const url=URL.createObjectURL(blob);const link=document.createElement('a');link.download=file.name;link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+      }
       else if (target.dataset.action === 'start-call') { const dm=s.dms.find(item=>item.id===s.conversation?.id); if (!dm) throw new Error('This conversation is unavailable.'); await this.calls.startDM(dm); }
       else if (target.dataset.action === 'call-accept') await this.calls.accept();
       else if (target.dataset.action === 'call-reject') await this.calls.reject();
@@ -724,3 +767,4 @@ class OrbyteApp extends HTMLElement {
   }
 }
 customElements.define('orbyte-app', OrbyteApp);
+
