@@ -27,3 +27,11 @@ notification targeting, message payloads and call signaling/cleanup.
 These are not yet verified end to end. The QR library is bundled in this folder.
 Calls require the PWA to be open
 and need real device testing. Browser storage holds the PWA session token; it is not Keychain.
+
+## Beta rollout
+
+- The Pages `beta` branch routes its web entry points to this PWA for desktop browsers, iOS Safari/Home Screen, and Android Chrome/install mode.
+- Beta clients display a red warning banner. The first signed-in visit shows the beta warning and records acceptance in local storage keyed by account on that device.
+- Beta is currently a frontend preview that still uses the production API. Beta accounts and writes therefore reach production data; do not use real or sensitive data for beta-only experiments.
+- The separate `beta.api.orbyte.fun` Worker and isolated database are not configured. Native iOS/Android beta builds also need an explicit beta API/base URL.
+- Cloudflare's `beta.orbytechat.pages.dev` and `beta.orbyte-workspace.pages.dev` previews are available. Friendly custom domains still need to be attached as branch aliases in Cloudflare.
