@@ -56,3 +56,5 @@ The PWA now loads published account surveys, allows a seven-day snooze, validate
 
 Account Safety now has a client view for standing level/score, active and expired violations, prior appeals, and submitted reports. Appeal submission uses the backend CAPTCHA challenge and the existing per-violation appeal route. This flow must still be checked with an authenticated account, including restricted-account behavior.
 
+The PWA Help & Support center now lists a user's authenticated support requests, creates new account-linked requests, loads request conversations, sends replies, and searches published help articles. Staff tooling remains hidden from regular accounts and follows the backend's support-session authorization.
+
