@@ -7,12 +7,12 @@ then verify the interaction in both iOS Safari and Android Chrome.
 - [ ] Authentication: login, signup, CAPTCHA, MFA, passkeys, reset, account switch, recovery.
 - [ ] Servers: create, join, discovery, member onboarding, basic settings, channel and category creation, channel/category editing and deletion, server deletion, searchable member lists with kick/ban actions, role creation/edit/delete/assignment/reordering, channel permission overwrites, joining requirements, invites, notifications and boosts are implemented; more settings remain. Authenticated checks are still needed.
 - [ ] Conversations: history, refresh, attachments, editing, replies, reactions, forum posts, calendar events, polls and threads are implemented; rich content and more conversation controls remain. These flows need authenticated end-to-end checks.
-- [ ] Friends, requests, profiles, QR display/share/save and PWA add links are implemented; wallet guidance explains that Orbyte does not yet issue signed Wallet passes.
+- [ ] Friends, friend/message requests, expanded profile editing, private Saved Messages settings, QR display/share/save and PWA add links are implemented; wallet guidance explains that Orbyte does not yet issue signed Wallet passes.
 - [ ] Message reporting and personal reminders now use the same backend endpoints as the native app; reports have a PWA form and reminders can be created from a message or the profile tab. Authenticated end-to-end checks remain.
 - [ ] Voice calling: outgoing and incoming calls, voice channels, media, signaling, mute, audio and cleanup are implemented; live two-device interoperability and mobile background behavior remain unverified.
 - [ ] Feed, post/story creation, likes, comments, deletion, followed sources, channel messages, server recaps and Wrapped have basic PWA flows; profiles, media behavior and authenticated end-to-end checks remain.
 - [ ] Map and explicit timed current-location sharing are implemented; continuous updates, selected audiences, place search and suggestions remain.
-- [ ] Profile editing, security, preferences, support, rewards and applicable staff tools.
+- [ ] Profile editing, password and email changes, security, passkeys, recovery, preferences, support, rewards and applicable staff tools are implemented; remaining account, safety, rewards, support and admin coverage needs auditing.
 - [ ] iOS 18 style across all screens, accessible controls and responsive layout.
 - [ ] Installation prompt, manifest, shell caching and platform-specific guidance.
 - [ ] Notification permission, push registration and conversation deep links are implemented; real-device delivery and notification behavior need verification.
@@ -27,7 +27,8 @@ discovery, a friend map, install guidance and QR display. Focused unit checks co
 notification targeting, message payloads and call signaling/cleanup.
 These are not yet verified end to end. The QR library is bundled in this folder.
 Calls require the PWA to be open
-and need real device testing. Browser storage holds the PWA session token; it is not Keychain.
+and need real device testing. This browser stores the active PWA session and optional
+saved account sessions in origin-local storage; it has no Keychain access.
 
 Latest beta work fixes the beta consent startup exception, improves platform-specific
 PWA installation guidance and delayed Android install prompts, supports QR export
@@ -38,7 +39,10 @@ channel-level permission overrides for supported role/member targets with server
 permission-bit limits and backend hierarchy validation, plus owner/manager controls
 for minimum joining account age and verified-email requirements. Role order controls
 submit sequential position updates with rollback attempts on failure. These flows
-are not yet authenticated end-to-end checked on real devices.
+are not yet authenticated end-to-end checked on real devices. The PWA now has
+avatar/banner uploads, profile theme controls, username changes, message request
+accept/decline, Saved Messages customization, password/email changes, account
+switching for up to eight saved sessions and a sign-out-all-other-sessions action.
 
 ## Beta rollout
 
