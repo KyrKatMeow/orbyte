@@ -60,3 +60,5 @@ The PWA Help & Support center now lists a user's authenticated support requests,
 
 Location sharing now mirrors the native audience model: all accepted friends or a selected friend list, with one hour through eight hours or until sharing is stopped. The saved audience and recipients are read back from the existing location settings endpoint; friend eligibility remains validated by the API.
 
+Profile editing now manages up to ten links with the backend's supported provider types, HTTPS and host validation, visibility controls, ordering, and deletion. Public profile cards display each visible link's configured text.
+
