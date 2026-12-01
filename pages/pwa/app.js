@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 51003)
-Total output lines: 1223
+Warning: truncated output (original token count: 52602)
+Total output lines: 1257
 
 import { request, saveSession, session } from './api.js';
 import { CallService } from './calls.js';
@@ -114,6 +114,8 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'support-detail') { this.renderSupportDetail(); return; }
     if (s.page === 'support-article') { this.renderSupportArticle(); return; }
     if (s.page === 'group-create') { this.renderGroupCreate(); return; }
+    if (s.page === 'map-places') { this.renderMapPlaces(); return; }
+    if (s.page === 'map-place') { this.renderMapPlace(); return; }
     if (s.page === 'beta-consent') { this.renderBetaConsent(); return; }
     if (s.page === 'server-entry') { this.renderServerEntry(); return; }
     if (s.page === 'friend-qr') { this.renderFriendQR(); return; }
@@ -316,6 +318,28 @@ class OrbyteApp extends HTMLElement {
     const s=this.state;
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','group-create-close')}<h1>New group</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Start a group chat</h2><p class="hint">Choose 2–9 friends. You can rename the group after creating it.</p><form data-form="group-create"><div class="card channel-create"><label for="group-name">Group name (optional)</label><input id="group-name" name="name" maxlength="60" placeholder="Name this group"><fieldset><legend>Friends</legend>${(s.friends||[]).map(friend=>`<label class="onboarding-choice"><input type="checkbox" name="user_id" value="${escape(friend.user_id)}"><span>${avatar(friend)} ${escape(friend.display_name||friend.username)}</span></label>`).join('')||'<p class="empty">Add friends before making a group.</p>'}</fieldset><p class="error" role="alert">${escape(s.groupCreateError||'')}</p><button class="button full" ${s.groupCreating?'disabled':''}>${s.groupCreating?'Creating…':'Create group'}</button></div></form></div></main></div>`;
   }
+  renderMapPlaces() {
+    const s=this.state;
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','map-places-close')}<h1>Places</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Find a place</h2><p class="hint">Search OpenStreetMap and see places your Orbyte friends have suggested nearby.</p><form data-form="map-place-search"><div class="card"><div class="row"><input name="query" aria-label="Search places" placeholder="Search a city or place" maxlength="120" value="${escape(s.mapPlaceQuery||'')}" required><button class="button plain">Search</button></div></div></form>${s.mapPlaceSearchLoading?'<p class="empty">Searching places…</p>':s.mapPlaceSearchError?`<p class="error">${escape(s.mapPlaceSearchError)}</p>`:`<div class="card">${(s.mapPlaceResults||[]).map(place=>`<button class="list-button" data-map-place="${escape(place.place_id)}">${place.image_url?`<img class="map-place-thumb" src="${escape(safeImageURL(place.image_url))}" alt="" loading="lazy">`:'<span class="avatar">⌖</span>'}<span class="detail"><strong>${escape(place.name)}</strong><small>${escape(place.address||[place.category,place.type].filter(Boolean).join(' · '))}</small></span><span class="chevron">›</span></button>`).join('')||'<p class="empty">Search for a place to get started.</p>'}</div>`}</div></main></div>`;
+  }
+  async searchMapPlaces(query) {
+    const s=this.state;s.mapPlaceQuery=query;s.mapPlaceSearchLoading=true;s.mapPlaceSearchError='';s.mapPlaceResults=[];this.renderMapPlaces();
+    try {const result=await request(`/api/map/places/search?${new URLSearchParams({q:query})}`);s.mapPlaceResults=result.places||[];}
+    catch(error){s.mapPlaceSearchError=error.message;}
+    finally{s.mapPlaceSearchLoading=false;if(s.page==='map-places')this.renderMapPlaces();}
+  }
+  async loadMapPlace(place) {
+    const s=this.state;s.selectedMapPlace=place;s.mapPlacePhotos=[];s.mapPlaceNearbySuggestion=null;s.mapPlaceDetailError='';s.page='map-place';this.renderMapPlace();
+    const [photos,suggestions]=await Promise.allSettled([request(`/api/map/places/${id(place.place_id)}/photos`),request(`/api/map/suggestions?${new URLSearchParams({lat:String(place.lat),lng:String(place.lng)})}`)]);
+    s.mapPlacePhotos=photos.status==='fulfilled'?photos.value.photos||[]:[];
+    s.mapPlaceNearbySuggestion=suggestions.status==='fulfilled'?(suggestions.value.suggestions||[]).find(item=>item.place_id===place.place_id)||null:null;
+    if(photos.status==='rejected'&&suggestions.status==='rejected')s.mapPlaceDetailError=photos.reason.message;
+    if(s.page==='map-place')this.renderMapPlace();
+  }
+  renderMapPlace() {
+    const s=this.state,place=s.selectedMapPlace;if(!place){s.page='map-places';this.renderMapPlaces();return;}
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','map-place-close')}<h1>${escape(place.name)}</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">${escape(place.name)}</h2><p class="hint">${escape(place.address||'Place on OpenStreetMap')}</p>${place.image_url?`<img class="map-place-hero" src="${escape(safeImageURL(place.image_url))}" alt="${escape(place.name)}">`:''}<div class="card"><div class="row"><span>${Number(s.mapPlaceNearbySuggestion?.suggested_count||0)} suggestions nearby</span><span>${Number(s.mapPlaceNearbySuggestion?.friends_visited||0)} friends been here</span></div></div>${s.mapPlaceDetailError?`<p class="error">${escape(s.mapPlaceDetailError)}</p>`:''}${button('Suggest this place','map-place-suggest','secondary full')}${button('I’ve been here','map-place-visited','plain full')}<h3>Community photos</h3><div class="map-place-photos">${(s.mapPlacePhotos||[]).map(photo=>`<a href="${escape(safeImageURL(photo.photo_url))}" target="_blank" rel="noopener"><img src="${escape(safeImageURL(photo.photo_url))}" alt="Photo shared by ${escape(photo.display_name||'an Orbyte user')}" loading="lazy"></a>`).join('')||'<p class="empty">No photos here yet.</p>'}</div><form data-form="map-place-photo"><div class="card channel-create"><label for="map-place-photo">Add a photo · JPG, PNG or WebP · up to 8 MB</label><input id="map-place-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><button class="button full">Upload photo</button></div></form></div></main></div>`;
+  }
   async loadSupportArticles(query='') {
     const s=this.state;s.supportQuery=query;s.supportLoading=true;s.supportError='';this.render();
     try {const result=await request(`/api/public/support/articles?${new URLSearchParams({limit:'60',q:query})}`);s.supportArticles=result.articles||[];s.supportSection='articles';}
@@ -458,33 +482,7 @@ class OrbyteApp extends HTMLElement {
     const permissionControls=permissions=>permissionEntries.map(([key,bit])=>`<label class="legal"><input type="checkbox" name="permission" value="${Number(bit)}" ${Number(permissions||0)&Number(bit)?'checked':''}><span>${escape(key.split('_').map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(' '))}</span></label>`).join('');
     const roleColor=value=>/^#?[\da-f]{6}$/i.test(value||'')?(String(value).startsWith('#')?value:`#${value}`):'#99aab5';
     const roleSection=document.createElement('section');roleSection.className='server-role-admin';
-    const roleCards=(this.state.serverRoles||[]).map(role=>`<details class="card channel-create"><summary>${escape(role.name)} · ${rolePermissionCount(role)} permissions${role.is_default?' · default':''}</summary>${canManageRoles?`<form data-form="role-edit"><input type="hidden" name="id" value="${escape(role.id)}"><label>Role name</label><input name="name" value="${escape(role.name)}" maxlength="64" ${role.is_default?'readonly':''} required><label>Color</label><input name="color" type="color" value="${roleColor(role.color)}" ${role.is_default?'disabled':''}><fieldset><legend>Permissions</legend>${permissionControls(role.permissions)||'<p class="hint">The server returned no permission bits.</p>'}</fieldset><button class="button secondary full">Save role</button></form>${!role.is_default?`<button class="button danger full" type="button" data-role-delete="${escape(role.id)}">Delete role</button>`:''}`:`<p class="hint">${rolePermissionCount(role)} permissions</p>`}</details>`).join('');
-    roleSection.innerHTML=`<h3>Roles</h3>${roleCards||'<p class="empty">No roles were returned.</p>'}${canManageRoles?`<details class="card channel-create"><summary>Create role</summary><form data-form="role-create"><label>Role name</label><input name="name" maxlength="64" required><label>Color</label><input name="color" type="color" value="#6258e8"><fieldset><legend>Permissions</legend>${permissionControls(0)||'<p class="hint">The server returned no permission bits.</p>'}</fieldset><button class="button full">Create role</button></form></details>`:''}`;
-    if(canManageRoles){roleSection.querySelectorAll('details.channel-create').forEach((card,index)=>{const role=this.state.serverRoles?.[index];if(!role||role.is_default)return;const controls=document.createElement('div');controls.className='role-order';controls.innerHTML=`<button class="button plain" type="button" data-role-move="${escape(role.id)}" data-direction="-1" ${index===0?'disabled':''}>Move up</button><button class="button plain" type="button" data-role-move="${escape(role.id)}" data-direction="1" ${index>=this.state.serverRoles.length-2?'disabled':''}>Move down</button>`;card.querySelector('summary')?.after(controls);});}
-    if(inviteHeading)inner.insertBefore(roleSection,inviteHeading);else inner.append(roleSection);
-    if(isOwner){const remove=document.createElement('div');remove.className='server-delete';remove.innerHTML=button('Delete this server','server-delete','danger full');inner.append(remove);}
-  }
-  renderFolderCreate() {
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','folder-create-close')}<h1>New folder</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Organize servers</h2><form data-form="folder-create"><div class="card"><div class="row"><label for="folder-name">Name</label><input id="folder-name" name="name" maxlength="40" required placeholder="Friends, games, work…"></div></div><button class="button full">Create folder</button></form></div></main></div>`;
-  }
-  folderMarkup() {
-    const s=this.state;
-    if(!s.serverFolders?.length)return '';
-    return `<section class="folder-groups" aria-label="Server folders">${s.serverFolders.map(folder=>`<details class="folder-group" ${s.expandedFolders?.includes(folder.id)?'open':''}><summary>▰ ${escape(folder.name)} <span>${folder.server_ids.length}</span></summary><div class="folder-servers">${s.servers.filter(server=>folder.server_ids.includes(server.id)).map(server=>`<div class="folder-server"><button data-server="${escape(server.id)}" class="${s.selectedServer===server.id?'selected':''}">${avatar(server)}<span>${escape(server.name)}</span></button><select aria-label="Move ${escape(server.name)} to folder" data-folder-move="${escape(server.id)}"><option value="">No folder</option>${s.serverFolders.map(item=>`<option value="${escape(item.id)}" ${item.id===folder.id?'selected':''}>${escape(item.name)}</option>`).join('')}</select></div>`).join('')||'<p class="empty">This folder is empty.</p>'}</div><button class="button plain" data-folder-delete="${escape(folder.id)}">Delete folder</button></details>`).join('')}</section>`;
-  }
-  loadServerFolders() {
-    const key=`orbyte.pwa.server-folders.${this.state.me?.id||''}`;
-    try {const folders=JSON.parse(localStorage.getItem(key)||'[]');this.state.serverFolders=Array.isArray(folders)?folders.filter(folder=>folder&&typeof folder.id==='string'&&typeof folder.name==='string'&&Array.isArray(folder.server_ids)):[];}
-    catch {this.state.serverFolders=[];}
-    this.state.expandedFolders=this.state.expandedFolders||[];
-  }
-  saveServerFolders() {
-…11003 tokens truncated…await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
-      else if (target.dataset.memberKick) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberKick);if(!member||!confirm(`Remove ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/members/${id(member.id)}`,{method:'DELETE'});await this.refreshServerSettingsMembers();this.toast('Member removed.'); }
-      else if (target.dataset.memberBan) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberBan);if(!member||!confirm(`Ban ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/bans`,{method:'POST',body:{user_id:member.id,reason:''}});await this.refreshServerSettingsMembers();this.toast('Member banned.'); }
-      else if (target.dataset.channelPermissions) await this.loadChannelPermissions(target.dataset.channelPermissions);
-      else if (target.dataset.permissionTarget) {const [type,targetID]=target.dataset.permissionTarget.split(':',2);const source=type==='role'?s.permissionRoles:s.permissionMembers;const item=source?.find(value=>value.id===targetID);if(!item)return;const overwrite=s.permissionSnapshot?.overwrites?.find(value=>value.target_type===type&&value.target_id===targetID);s.permissionTarget={type,id:targetID,name:type==='role'?item.name:(item.display_name||item.username)};s.permissionDraft={allow:Number(overwrite?.allow_permissions||0),deny:Number(overwrite?.deny_permissions||0)};s.page='channel-permission-edit';this.render();}
-      else if (target.dataset.roleMove) await this.moveServerRole(target.dataset.roleMove,Number(target.dataset.direction||0));
+    const roleCards=(this.state.serverRoles||[]).map(role=>`<details class="card channel-create"><summary>${escape(role.name)} · ${rolePe…12602 tokens truncated…arget.dataset.direction||0));
       else if (target.dataset.roleDelete) { const role=s.serverRoles?.find(item=>item.id===target.dataset.roleDelete);if(!role||role.is_default||!confirm(`Delete the ${role.name} role? Members will lose it and its permissions.`))return;await request(`/api/servers/${id(s.serverSettingsID)}/roles/${id(role.id)}`,{method:'DELETE'});await this.refreshServerSettingsRoles();await this.refreshServerSettingsMembers();this.toast('Role deleted.'); }
       else if (target.dataset.channelDelete) { if(!confirm('Delete this channel and its messages? This cannot be undone.'))return;await request(`/api/channels/${id(target.dataset.channelDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Channel deleted.'); }
       else if (target.dataset.categoryDelete) { if(!confirm('Delete this category? Channels will remain in the server.'))return;await request(`/api/categories/${id(target.dataset.categoryDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Category deleted.'); }
@@ -505,6 +503,7 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.supportRequest) await this.loadSupportRequest(target.dataset.supportRequest);
       else if (target.dataset.supportArticle) await this.loadSupportArticle(target.dataset.supportArticle);
       else if (target.dataset.supportSection) {s.supportSection=target.dataset.supportSection;this.render();}
+      else if (target.dataset.mapPlace) {const place=s.mapPlaceResults?.find(item=>item.place_id===target.dataset.mapPlace);if(place)await this.loadMapPlace(place);}
       else if (target.dataset.friendAccept || target.dataset.friendDecline) { const accept=!!target.dataset.friendAccept;const requestID=target.dataset.friendAccept||target.dataset.friendDecline;await request(`/api/friends/requests/${id(requestID)}/${accept?'accept':'decline'}`,{method:'POST'});await this.bootstrap(); }
       else if (target.dataset.messageRequestAccept || target.dataset.messageRequestDecline) {const accept=!!target.dataset.messageRequestAccept,requestID=target.dataset.messageRequestAccept||target.dataset.messageRequestDecline;await request(`/api/message-requests/${id(requestID)}/${accept?'accept':'decline'}`,{method:'POST'});s.messageRequests=(s.messageRequests||[]).filter(item=>item.id!==requestID);if(accept){await this.bootstrap({onboarding:false});s.tab='messages';const dm=s.dms.find(item=>item.id===requestID);this.render();if(dm)await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Message');}else this.render();this.toast(accept?'Message request accepted.':'Message request declined.');}
       else if (target.dataset.reply) { this.reply=s.messages.find(m=>m.id===target.dataset.reply);this.render();this.querySelector('.composer textarea')?.focus(); }
@@ -613,6 +612,10 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'support-articles') {s.supportSection='articles';this.render();}
       else if (target.dataset.action === 'group-create-open') {s.groupCreateError='';s.page='group-create';this.render();}
       else if (target.dataset.action === 'group-create-close') {s.groupCreateError='';s.page='app';this.render();}
+      else if (target.dataset.action === 'map-places-open') {s.page='map-places';s.mapPlaceSearchError='';this.renderMapPlaces();}
+      else if (target.dataset.action === 'map-places-close') {s.page='app';s.tab='map';this.render();}
+      else if (target.dataset.action === 'map-place-close') {s.page='map-places';this.renderMapPlaces();}
+      else if (target.dataset.action === 'map-place-suggest' || target.dataset.action === 'map-place-visited') {const place=s.selectedMapPlace;if(!place)throw new Error('Choose a place first.');const suggested=target.dataset.action==='map-place-suggest';await request('/api/map/suggestions',{method:'POST',body:{place_id:place.place_id,place_name:place.name,lat:place.lat,lng:place.lng,suggested,visited:!suggested}});await this.loadMapPlace(place);this.toast(suggested?'Place suggested to the community.':'Your visit was shared.');}
       else if (target.dataset.action === 'group-rename') {const dm=s.dms.find(item=>item.id===s.conversation?.id);if(!dm?.is_group||dm.owner_id!==s.me?.id)throw new Error('Only the group owner can rename this chat.');const name=prompt('Group name',dm.name||'');if(name===null)return;await request(`/api/dms/${id(dm.id)}`,{method:'PATCH',body:{name:name.trim()}});await this.bootstrap({onboarding:false});const updated=s.dms.find(item=>item.id===dm.id);if(s.conversation?.id===dm.id)s.conversation.name=updated?.display_name||updated?.name||name.trim()||'Group chat';this.render();}
       else if (target.dataset.action === 'qr-close') { s.page='app';this.render(); }
       else if (target.dataset.action === 'user-profile-close') {s.viewedProfile=null;s.page='app';this.render();}
@@ -785,6 +788,10 @@ class OrbyteApp extends HTMLElement {
         const forever=values.hours==='forever',hours=forever?2:Number(values.hours),audience=values.audience==='selected'?'selected':'friends',recipientIDs=new FormData(form).getAll('recipient_id').map(String);if(!forever&&![1,2,4,8].includes(hours))throw new Error('Choose a sharing duration.');if(audience==='selected'&&!recipientIDs.length)throw new Error('Choose at least one friend.');
         const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:60000}));
         await request('/api/map/location',{method:'PUT',body:{lat:position.coords.latitude,lng:position.coords.longitude,hours,forever,audience,recipient_ids:audience==='selected'?recipientIDs:[]}});s.mapRecipientIDs=recipientIDs;s.mapAudience=audience;await this.loadMap();this.toast(forever?'Location shared until you stop sharing.':`Location shared for ${hours} ${hours===1?'hour':'hours'}.`);
+      } else if (form.dataset.form === 'map-place-search') {
+        const query=String(values.query||'').trim();if(query.length<2)throw new Error('Enter at least two characters to search.');await this.searchMapPlaces(query);
+      } else if (form.dataset.form === 'map-place-photo') {
+        const place=s.selectedMapPlace,file=values.photo;if(!place||!file?.size)throw new Error('Choose a photo first.');if(file.size>8*1024*1024)throw new Error('Photos must be 8 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose a JPG, PNG or WebP photo.');await request(`/api/map/places/${id(place.place_id)}/photos`,{method:'POST',body:file});await this.loadMapPlace(place);this.toast('Photo added.');
       } else if (form.dataset.form === 'mfa') {
         const result=await request('/api/auth/2fa/verify',{method:'POST',body:{challenge_id:s.pending.challenge_id,code:values.code,device_id:session.device}}); saveSession(result);s.pending=null;await this.bootstrap();this.offerInstall();
       } else if (form.dataset.form === 'message') {
