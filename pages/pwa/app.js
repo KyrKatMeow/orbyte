@@ -31,8 +31,9 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
-    this.addEventListener('input', event => { if(event.target.matches('[data-member-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-member-identity]'))row.hidden=!row.dataset.memberIdentity.includes(query);} });
+    this.addEventListener('input', event => { if(event.target.matches('[data-member-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-member-identity]'))row.hidden=!row.dataset.memberIdentity.includes(query);}if(event.target.matches('[data-permission-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-permission-search-row]'))row.hidden=!row.dataset.permissionSearchRow.includes(query);} });
     this.addEventListener('change', event => { const toggle=event.target.closest('[data-member-role]');if(toggle)this.setMemberRole(toggle); });
+    this.addEventListener('change', event => { const select=event.target.closest('[data-permission-bit]');if(select)this.updatePermissionDraft(select); });
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       this.installEvent = event;
@@ -113,6 +114,8 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'post-detail') { this.renderPostDetail(); return; }
     if (s.page === 'feed-sources') { this.renderFeedSources(); return; }
     if (s.page === 'server-settings') { this.renderServerSettings(); return; }
+    if (s.page === 'channel-permissions') { this.renderChannelPermissions(); return; }
+    if (s.page === 'channel-permission-edit') { this.renderChannelPermissionEdit(); return; }
     if (s.page === 'folder-create') { this.renderFolderCreate(); return; }
     if (s.page === 'poll-create') { this.renderPollCreate(); return; }
     if (s.page === 'thread-create') { this.renderThreadCreate(); return; }
@@ -245,15 +248,58 @@ class OrbyteApp extends HTMLElement {
     const manageRoles=owner||!!caps.can_manage_roles;
     this.enhanceServerSettings(server,serverChannels,serverCategories,channels,owner,manageMembers,manageRoles);
   }
+  renderChannelPermissions() {
+    const s=this.state,channel=s.permissionChannel,snapshot=s.permissionSnapshot||{},bits=s.permissionBits||{};
+    if(!channel){s.page='server-settings';this.render();return;}
+    const allowed=new Set(['VIEW_CHANNEL','SEND_MESSAGES','MANAGE_CHANNELS','MENTION_EVERYONE','CREATE_CALENDAR_EVENTS','MANAGE_WEBHOOKS']);
+    const options=Object.entries(bits).filter(([name,bit])=>allowed.has(name)&&Number(bit)>0).sort((a,b)=>Number(a[1])-Number(b[1]));
+    const count=value=>{let n=Number(value)||0,total=0;while(n){total+=n&1;n>>=1;}return total;};
+    const row=(item,type)=>{const overwrite=(snapshot.overwrites||[]).find(value=>value.target_type===type&&value.target_id===item.id);const name=type==='role'?item.name:(item.display_name||item.username||'Member');const subtitle=type==='role'?(item.is_default?'Default role':`Role · position ${Number(item.position||0)}`):`@${item.username||'member'}`;return `<button class="list-button permission-target" type="button" data-permission-target="${type}:${escape(item.id)}"><span class="detail"><strong>${escape(name)}</strong><small>${escape(subtitle)}</small></span>${overwrite&&(Number(overwrite.allow_permissions)||Number(overwrite.deny_permissions))?`<small>${count(overwrite.allow_permissions)} allow · ${count(overwrite.deny_permissions)} deny</small>`:'<small class="hint">Inherits</small>'}<span class="chevron">›</span></button>`;};
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','channel-permissions-close')}<h1>Channel access</h1>${button('↻','channel-permissions-reload')}</header><main class="content"><div class="content-inner"><h2 class="large-title">${escape(channel.name)}</h2>${s.permissionError?`<p class="error" role="alert">${escape(s.permissionError)}</p>${button('Try again','channel-permissions-reload','secondary full')}`:''}${s.permissionLoading?'<p class="empty">Loading access rules…</p>':!snapshot.can_manage_overwrites?'<div class="card permission-notice"><strong>Manage Channels permission required</strong><p class="hint">You can view channel access, but your role cannot change overrides.</p></div>':options.length===0?'<p class="empty">No editable channel permissions were returned.</p>':`<p class="hint">Choose a role or member, then set each permission to inherit, allow, or deny. The server checks hierarchy and permission limits when saving.</p><label class="permission-search"><span aria-hidden="true">⌕</span><input type="search" data-permission-search placeholder="Find a role or member" autocomplete="off"></label><h3>Roles</h3><div class="card">${(s.permissionRoles||[]).filter(item=>!this.permissionQuery||item.name.toLowerCase().includes(this.permissionQuery)).map(item=>row(item,'role')).join('')||'<p class="empty">No roles found.</p>'}</div><h3>Members</h3><div class="card">${(s.permissionMembers||[]).filter(item=>!this.permissionQuery||`${item.display_name||''} ${item.username||''}`.toLowerCase().includes(this.permissionQuery)).map(item=>row(item,'member')).join('')||'<p class="empty">No members found.</p>'}</div>`}</div></main></div>`;
+    const search=this.querySelector('[data-permission-search]');if(search){search.value=this.permissionQuery||'';search.addEventListener('input',()=>{this.permissionQuery=search.value.trim().toLowerCase();for(const target of this.querySelectorAll('[data-permission-target]')){const text=target.textContent.toLowerCase();target.hidden=!!this.permissionQuery&&!text.includes(this.permissionQuery);}});}
+  }
+  renderChannelPermissionEdit() {
+    const s=this.state,target=s.permissionTarget,snapshot=s.permissionSnapshot||{},bits=s.permissionBits||{};
+    if(!target){s.page='channel-permissions';this.render();return;}
+    const allowed=new Set(['VIEW_CHANNEL','SEND_MESSAGES','MANAGE_CHANNELS','MENTION_EVERYONE','CREATE_CALENDAR_EVENTS','MANAGE_WEBHOOKS']);
+    const options=Object.entries(bits).filter(([name,bit])=>allowed.has(name)&&Number(bit)>0).sort((a,b)=>Number(a[1])-Number(b[1]));
+    const controls=options.map(([name,bit])=>{const mask=Number(bit),mode=(s.permissionDraft.allow&mask)?'allow':(s.permissionDraft.deny&mask)?'deny':'inherit',canAllow=Boolean(Number(snapshot.effective_permissions||0)&mask);return `<div class="permission-setting"><span><strong>${escape(name.replaceAll('_',' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</strong><small>${escape(name)}</small></span><select name="permission:${mask}" data-permission-bit="${mask}" aria-label="${escape(name)}" ${!canAllow?'data-no-allow="true"':''}><option value="inherit" ${mode==='inherit'?'selected':''}>Inherit</option><option value="allow" ${mode==='allow'?'selected':''} ${!canAllow?'disabled':''}>Allow${!canAllow?' · unavailable':''}</option><option value="deny" ${mode==='deny'?'selected':''}>Deny</option></select></div>`;}).join('');
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','channel-permission-edit-close')}<h1>Permission override</h1></header><main class="content"><div class="content-inner"><p class="eyebrow">${target.type==='role'?'Role':'Member'}</p><h2 class="large-title">${escape(target.name)}</h2>${s.permissionSaveError?`<p class="error" role="alert">${escape(s.permissionSaveError)}</p>`:''}<form data-form="channel-permission-edit"><div class="card permission-settings">${controls||'<p class="empty">No editable permissions are available.</p>'}</div><p class="hint">Allow is available only for permissions your account currently has.</p><button class="button full" ${s.permissionSaving?'disabled':''}>${s.permissionSaving?'Saving…':'Save access rules'}</button></form></div></main></div>`;
+  }
+  updatePermissionDraft(select) {
+    const bit=Number(select.name.split(':')[1]);if(!Number.isInteger(bit)||bit<=0)return;
+    const draft=this.state.permissionDraft;if(!draft)return;
+    draft.allow&=~bit;draft.deny&=~bit;
+    if(select.value==='allow')draft.allow|=bit;else if(select.value==='deny')draft.deny|=bit;
+  }
+  async loadChannelPermissions(channelID) {
+    const s=this.state,channel=s.channels.find(item=>item.id===channelID);if(!channel)return;
+    s.permissionChannel=channel;s.permissionLoading=true;s.permissionError='';s.permissionSaveError='';s.permissionQuery='';s.permissionSnapshot=null;s.permissionBits={};s.permissionRoles=[];s.permissionMembers=[];s.page='channel-permissions';this.render();
+    const serverID=channel.server_id;
+    const [snapshot,roles,members]=await Promise.all([
+      request(`/api/channels/${id(channelID)}/permissions`),
+      request(`/api/servers/${id(serverID)}/roles`).catch(()=>({roles:[]})),
+      request(`/api/servers/${id(serverID)}/members`).catch(()=>({members:[]}))
+    ]).catch(error=>{s.permissionError=error.message;return [null,null,null];});
+    if(s.permissionChannel?.id!==channelID)return;
+    s.permissionSnapshot=snapshot;s.permissionBits=snapshot?.permissions||{};s.permissionRoles=(roles?.roles||[]).slice().sort((a,b)=>Number(b.position||0)-Number(a.position||0));s.permissionMembers=(members?.members||[]).slice().sort((a,b)=>(a.display_name||a.username||'').localeCompare(b.display_name||b.username||''));s.permissionLoading=false;
+    if(s.page==='channel-permissions')this.render();
+  }
   enhanceServerSettings(server,serverChannels,serverCategories,canManageChannels,isOwner,canManageMembers,canManageRoles) {
     const inner=this.querySelector('.content-inner');if(!inner)return;
     const categoryOptions=(selected='')=>`<option value="" ${!selected?'selected':''}>No category</option>${serverCategories.map(category=>`<option value="${escape(category.id)}" ${category.id===selected?'selected':''}>${escape(category.name)}</option>`).join('')}`;
     const createForm=inner.querySelector('form[data-form="channel-create"]');
     if(createForm){const type=createForm.querySelector('select[name="type"]');type?.insertAdjacentHTML('beforebegin',`<label for="channel-category">Category</label><select id="channel-category" name="category_id">${categoryOptions()}</select>`);}
     const inviteHeading=Array.from(inner.querySelectorAll('h3')).find(item=>item.textContent==='Invites');
+    if(isOwner||this.state.serverCapabilities?.can_manage_server){
+      const requirements=this.state.serverRequirements||{min_account_age_days:0,require_verified_email:false};
+      const section=document.createElement('section');section.className='server-requirements';
+      section.innerHTML=`<h3>Joining requirements</h3><form data-form="server-requirements"><div class="card channel-create"><label for="server-min-age">Minimum account age</label><select id="server-min-age" name="min_account_age_days">${[0,1,3,7,14,30,90,180,365].map(days=>`<option value="${days}" ${Number(requirements.min_account_age_days)===days?'selected':''}>${days===0?'No minimum':`${days} days`}</option>`).join('')}</select><label class="legal"><input type="checkbox" name="require_verified_email" ${requirements.require_verified_email?'checked':''}><span>Require a verified email address</span></label><p class="hint">These rules apply to new members. Existing members are not removed.</p><button class="button secondary full">Save joining requirements</button></div></form>`;
+      if(inviteHeading)inner.insertBefore(section,inviteHeading);else inner.append(section);
+    }
     if(canManageChannels){
       const tools=document.createElement('section');tools.className='server-admin-tools';
-      tools.innerHTML=`<h3>Channel and category management</h3>${serverCategories.length?`<div class="card">${serverCategories.map(category=>`<details class="channel-create"><summary>Category · ${escape(category.name)}</summary><form data-form="category-edit"><input type="hidden" name="id" value="${escape(category.id)}"><label>Category name</label><input name="name" value="${escape(category.name)}" maxlength="64" required><button class="button secondary full">Save category</button></form><button class="button danger full" type="button" data-category-delete="${escape(category.id)}">Delete category</button></details>`).join('')}</div>`:''}<details class="card channel-create"><summary>Create category</summary><form data-form="category-create"><label for="category-name">Category name</label><input id="category-name" name="name" maxlength="64" required><button class="button full">Create category</button></form></details><div class="card">${serverChannels.map(channel=>`<details class="channel-create"><summary>${escape(channelKind(channel))} · ${escape(channel.name)}</summary><form data-form="channel-edit"><input type="hidden" name="id" value="${escape(channel.id)}"><label>Channel name</label><input name="name" value="${escape(channel.name)}" maxlength="80" required><label>Category</label><select name="category_id">${categoryOptions(channel.category_id)}</select><label class="legal"><input type="checkbox" name="age_restricted" ${channel.age_restricted?'checked':''}><span>Age restricted</span></label><button class="button secondary full">Save channel</button></form><button class="button danger full" type="button" data-channel-delete="${escape(channel.id)}">Delete channel</button></details>`).join('')||'<p class="empty">No channels yet.</p>'}</div>`;
+      tools.innerHTML=`<h3>Channel and category management</h3>${serverCategories.length?`<div class="card">${serverCategories.map(category=>`<details class="channel-create"><summary>Category · ${escape(category.name)}</summary><form data-form="category-edit"><input type="hidden" name="id" value="${escape(category.id)}"><label>Category name</label><input name="name" value="${escape(category.name)}" maxlength="64" required><button class="button secondary full">Save category</button></form><button class="button danger full" type="button" data-category-delete="${escape(category.id)}">Delete category</button></details>`).join('')}</div>`:''}<details class="card channel-create"><summary>Create category</summary><form data-form="category-create"><label for="category-name">Category name</label><input id="category-name" name="name" maxlength="64" required><button class="button full">Create category</button></form></details><div class="card">${serverChannels.map(channel=>`<details class="channel-create"><summary>${escape(channelKind(channel))} · ${escape(channel.name)}</summary><form data-form="channel-edit"><input type="hidden" name="id" value="${escape(channel.id)}"><label>Channel name</label><input name="name" value="${escape(channel.name)}" maxlength="80" required><label>Category</label><select name="category_id">${categoryOptions(channel.category_id)}</select><label class="legal"><input type="checkbox" name="age_restricted" ${channel.age_restricted?'checked':''}><span>Age restricted</span></label><button class="button secondary full">Save channel</button></form><button class="button secondary full" type="button" data-channel-permissions="${escape(channel.id)}">Channel permissions</button><button class="button danger full" type="button" data-channel-delete="${escape(channel.id)}">Delete channel</button></details>`).join('')||'<p class="empty">No channels yet.</p>'}</div>`;
       if(inviteHeading)inner.insertBefore(tools,inviteHeading);else inner.append(tools);
     }
     if(canManageMembers){
@@ -419,6 +465,8 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.reminderDelete) { if(!confirm('Cancel this reminder?'))return;await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
       else if (target.dataset.memberKick) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberKick);if(!member||!confirm(`Remove ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/members/${id(member.id)}`,{method:'DELETE'});await this.refreshServerSettingsMembers();this.toast('Member removed.'); }
       else if (target.dataset.memberBan) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberBan);if(!member||!confirm(`Ban ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/bans`,{method:'POST',body:{user_id:member.id,reason:''}});await this.refreshServerSettingsMembers();this.toast('Member banned.'); }
+      else if (target.dataset.channelPermissions) await this.loadChannelPermissions(target.dataset.channelPermissions);
+      else if (target.dataset.permissionTarget) {const [type,targetID]=target.dataset.permissionTarget.split(':',2);const source=type==='role'?s.permissionRoles:s.permissionMembers;const item=source?.find(value=>value.id===targetID);if(!item)return;const overwrite=s.permissionSnapshot?.overwrites?.find(value=>value.target_type===type&&value.target_id===targetID);s.permissionTarget={type,id:targetID,name:type==='role'?item.name:(item.display_name||item.username)};s.permissionDraft={allow:Number(overwrite?.allow_permissions||0),deny:Number(overwrite?.deny_permissions||0)};s.page='channel-permission-edit';this.render();}
       else if (target.dataset.roleDelete) { const role=s.serverRoles?.find(item=>item.id===target.dataset.roleDelete);if(!role||role.is_default||!confirm(`Delete the ${role.name} role? Members will lose it and its permissions.`))return;await request(`/api/servers/${id(s.serverSettingsID)}/roles/${id(role.id)}`,{method:'DELETE'});await this.refreshServerSettingsRoles();await this.refreshServerSettingsMembers();this.toast('Role deleted.'); }
       else if (target.dataset.channelDelete) { if(!confirm('Delete this channel and its messages? This cannot be undone.'))return;await request(`/api/channels/${id(target.dataset.channelDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Channel deleted.'); }
       else if (target.dataset.categoryDelete) { if(!confirm('Delete this category? Channels will remain in the server.'))return;await request(`/api/categories/${id(target.dataset.categoryDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Category deleted.'); }
@@ -456,6 +504,9 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'server-entry') { s.serverMode='create';s.page='server-entry';s.error='';this.render(); }
       else if (target.dataset.action === 'server-cancel') { s.page='app';s.error='';this.render(); }
       else if (target.dataset.action === 'channel-close') {s.activeChannel=null;s.page='app';this.render();}
+      else if (target.dataset.action === 'channel-permissions-close') {s.page='server-settings';this.render();}
+      else if (target.dataset.action === 'channel-permission-edit-close') {s.page='channel-permissions';this.render();}
+      else if (target.dataset.action === 'channel-permissions-reload') await this.loadChannelPermissions(s.permissionChannel?.id);
       else if (target.dataset.action === 'channel-reload') {if(s.page==='forum')await this.loadForum();else if(s.page==='calendar')await this.loadCalendar();}
       else if (target.dataset.action === 'forum-back') {s.forumPost=null;s.page='forum';this.render();}
       else if (target.dataset.action === 'forum-reload') await this.openForumPost(s.forumPostID);
@@ -611,6 +662,9 @@ class OrbyteApp extends HTMLElement {
         await request(`/api/posts/${id(s.activePost.id)}/comments`,{method:'POST',body:{content:String(values.content||'').trim()}});await this.openPost(s.activePost.id);
       } else if (form.dataset.form === 'server-notifications') {
         const level=String(values.level);await request(`/api/servers/${id(s.serverSettingsID)}/notifications`,{method:'PATCH',body:{level}});const server=s.servers.find(item=>item.id===s.serverSettingsID);if(server)server.notification_level=level;this.render();this.toast('Notification preference saved.');
+      } else if (form.dataset.form === 'server-requirements') {
+        const minAccountAgeDays=Number(values.min_account_age_days);if(![0,1,3,7,14,30,90,180,365].includes(minAccountAgeDays))throw new Error('Choose a supported minimum account age.');
+        const result=await request(`/api/servers/${id(s.serverSettingsID)}/requirements`,{method:'PATCH',body:{min_account_age_days:minAccountAgeDays,require_verified_email:values.require_verified_email==='on'}});s.serverRequirements=result.requirements||{min_account_age_days:minAccountAgeDays,require_verified_email:values.require_verified_email==='on'};this.render();this.toast('Joining requirements saved.');
       } else if (form.dataset.form === 'server-name') {
         const name=String(values.name||'').trim();await request(`/api/servers/${id(s.serverSettingsID)}`,{method:'PATCH',body:{name}});const server=s.servers.find(item=>item.id===s.serverSettingsID);if(server)server.name=name;this.render();this.toast('Server name saved.');
       } else if (form.dataset.form === 'role-create') {
@@ -620,6 +674,12 @@ class OrbyteApp extends HTMLElement {
         const role=s.serverRoles?.find(item=>item.id===values.id);if(!role)throw new Error('This role is no longer available.');
         const data=new FormData(form),permissions=data.getAll('permission').reduce((bits,value)=>bits|Number(value),0),name=role.is_default?role.name:String(values.name||'').trim(),color=role.is_default?(role.color||'#99aab5'):(values.color||'#99aab5');if(!name)throw new Error('Enter a role name.');
         await request(`/api/servers/${id(s.serverSettingsID)}/roles/${id(role.id)}`,{method:'PATCH',body:{name,color,permissions,position:role.position}});await this.refreshServerSettingsRoles();await this.refreshServerSettingsMembers();this.toast('Role saved.');
+      } else if (form.dataset.form === 'channel-permission-edit') {
+        const target=s.permissionTarget,channel=s.permissionChannel;if(!target||!channel)throw new Error('The channel or permission target is no longer available.');
+        const data=new FormData(form);let allow=0,deny=0;for(const [key,value] of data.entries()){if(!key.startsWith('permission:'))continue;const bit=Number(key.slice(11));if(value==='allow')allow|=bit;else if(value==='deny')deny|=bit;}
+        s.permissionSaving=true;s.permissionSaveError='';this.renderChannelPermissionEdit();
+        await request(`/api/channels/${id(channel.id)}/permissions`,{method:'POST',body:{target_type:target.type,target_id:target.id,allow_permissions:allow,deny_permissions:deny}});
+        s.permissionSaving=false;s.permissionTarget=null;s.page='channel-permissions';this.toast('Channel access saved.');await this.loadChannelPermissions(channel.id);
       } else if (form.dataset.form === 'category-create') {
         const name=String(values.name||'').trim();if(!name)throw new Error('Enter a category name.');await request(`/api/servers/${id(s.serverSettingsID)}/categories`,{method:'POST',body:{name}});await this.refreshServerSettingsChannels();this.toast('Category created.');
       } else if (form.dataset.form === 'category-edit') {
@@ -669,7 +729,7 @@ class OrbyteApp extends HTMLElement {
       } else if (form.dataset.form === 'backup-codes') {
         if(!confirm('Create new recovery codes? Your old codes will stop working.'))return;const result=await request('/api/account/2fa/backup-codes/regenerate',{method:'POST',body:{password:values.password}});s.backupCodes=result.backup_codes||[];await this.loadSecurity();
       } else if (form.dataset.form === 'friend') { await request('/api/friends/requests',{method:'POST',body:{tag:values.tag}}); form.reset();this.toast('Friend request sent.'); }
-    } catch (error) { s.busy=false;s.error=error.message;if(s.page==='server-onboarding'){s.onboardingError=error.message;const message=this.querySelector('.onboarding-error');if(message)message.textContent=error.message;const send=form.querySelector('button');if(send)send.disabled=false;}else if(['poll-create','thread-create'].includes(s.page)){const message=this.querySelector('.error');if(message)message.textContent=error.message;}else if(['auth','server-entry','password-reset'].includes(s.page))this.render();else {const send=form.querySelector('button[type="submit"],button:not([type])');if(send)send.disabled=false;this.toast(error.name==='NotAllowedError'?'Passkey request cancelled.':error.message);} }
+    } catch (error) { s.busy=false;s.error=error.message;if(form.dataset.form==='channel-permission-edit'){s.permissionSaving=false;s.permissionSaveError=error.message;this.renderChannelPermissionEdit();}else if(s.page==='server-onboarding'){s.onboardingError=error.message;const message=this.querySelector('.onboarding-error');if(message)message.textContent=error.message;const send=form.querySelector('button');if(send)send.disabled=false;}else if(['poll-create','thread-create'].includes(s.page)){const message=this.querySelector('.error');if(message)message.textContent=error.message;}else if(['auth','server-entry','password-reset'].includes(s.page))this.render();else {const send=form.querySelector('button[type="submit"],button:not([type])');if(send)send.disabled=false;this.toast(error.name==='NotAllowedError'?'Passkey request cancelled.':error.message);} }
   }
   async verifyCaptcha(choice) {
     const s=this.state, challenge=s.captcha, pending=s.pending;
@@ -737,19 +797,20 @@ class OrbyteApp extends HTMLElement {
   }
   async loadServerSettings(serverID) {
     const s=this.state;if(!serverID)return;
-    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverRoles=[];s.serverPermissionBits={};s.serverInvites=[];s.serverBoost=null;s.serverMembers=[];s.serverMemberError='';s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
+    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverRoles=[];s.serverPermissionBits={};s.serverInvites=[];s.serverBoost=null;s.serverMembers=[];s.serverMemberError='';s.serverRequirements=null;s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
     try {
       const roles=await request(`/api/servers/${id(serverID)}/roles`);if(s.serverSettingsID!==serverID)return;
       s.serverCapabilities=roles.capabilities||{};s.serverRoles=roles.roles||[];s.serverPermissionBits=roles.permissions||{};
       const owner=s.servers.find(item=>item.id===serverID)?.owner_id===s.me?.id;
       const canManageMembers=owner||s.serverCapabilities.can_kick_members||s.serverCapabilities.can_manage_roles;
-      const [boost,invites,members]=await Promise.all([
+      const [boost,invites,members,requirements]=await Promise.all([
         request(`/api/servers/${id(serverID)}/boost`).catch(()=>null),
         owner||s.serverCapabilities.can_manage_server?request(`/api/servers/${id(serverID)}/invites`).catch(()=>null):Promise.resolve(null),
-        canManageMembers?request(`/api/servers/${id(serverID)}/members`).catch(error=>({error:error.message})):Promise.resolve(null)
+        canManageMembers?request(`/api/servers/${id(serverID)}/members`).catch(error=>({error:error.message})):Promise.resolve(null),
+        owner||s.serverCapabilities.can_manage_server?request(`/api/servers/${id(serverID)}/requirements`).catch(()=>null):Promise.resolve(null)
       ]);
       if(s.serverSettingsID!==serverID)return;
-      s.serverBoost=boost;s.serverInvites=invites?.invites||[];s.serverMembers=members?.members||[];s.serverMemberError=members?.error||'';
+      s.serverBoost=boost;s.serverInvites=invites?.invites||[];s.serverMembers=members?.members||[];s.serverMemberError=members?.error||'';s.serverRequirements=requirements?.requirements||{min_account_age_days:0,require_verified_email:false};
     }catch(error){s.serverSettingsError=error.message;}
     if(s.page==='server-settings'&&s.serverSettingsID===serverID)this.render();
   }
@@ -900,4 +961,5 @@ class OrbyteApp extends HTMLElement {
   }
 }
 customElements.define('orbyte-app', OrbyteApp);
+
 
