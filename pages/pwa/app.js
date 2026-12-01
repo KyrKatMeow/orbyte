@@ -32,6 +32,7 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
     this.addEventListener('input', event => { if(event.target.matches('[data-member-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-member-identity]'))row.hidden=!row.dataset.memberIdentity.includes(query);} });
+    this.addEventListener('change', event => { const toggle=event.target.closest('[data-member-role]');if(toggle)this.setMemberRole(toggle); });
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       this.installEvent = event;
@@ -241,9 +242,10 @@ class OrbyteApp extends HTMLElement {
     const serverCategories=(s.categories||[]).filter(item=>item.server_id===server.id);
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','server-settings-close')}<h1>Server settings</h1></header><main class="content"><div class="content-inner"><div class="row server-settings-hero">${avatar(server)}<div><h2>${escape(server.name)}</h2><p class="hint">${owner?'You own this server':'You are a member'}</p></div></div>${s.serverSettingsError?`<p class="error">${escape(s.serverSettingsError)}</p>${button('Try again','server-settings-reload','secondary')}`:''}<h3>Notifications</h3><form data-form="server-notifications"><div class="card"><div class="row"><label for="server-level">Notify me about</label><select id="server-level" name="level"><option value="mentions" ${server.notification_level==='mentions'?'selected':''}>Mentions</option><option value="all" ${server.notification_level==='all'?'selected':''}>All messages</option><option value="mute" ${server.notification_level==='mute'?'selected':''}>Muted</option></select></div></div><button class="button secondary full">Save notification preference</button></form>${manage?`<h3>Server name</h3><form data-form="server-name"><div class="card"><div class="row"><label for="server-name">Name</label><input id="server-name" name="name" value="${escape(server.name)}" minlength="2" maxlength="64" required></div></div><button class="button secondary full">Save name</button></form>`:''}<h3>Channels</h3><div class="card">${serverChannels.map(channel=>`<div class="row"><span class="detail">${escape(channel.name)}</span><small class="hint">${escape(channelKind(channel))}</small></div>`).join('')||'<p class="empty">No channels yet.</p>'}</div>${channels?`<details class="card channel-create"><summary>Create channel</summary><form data-form="channel-create"><label for="channel-name">Name</label><input id="channel-name" name="name" maxlength="80" required><label for="channel-type">Type</label><select id="channel-type" name="type"><option value="text">Text</option><option value="voice">Voice</option><option value="forum">Forum</option><option value="calendar">Calendar</option><option value="stage">Stage</option></select><button class="button full">Create channel</button></form></details>`:''}<h3>Invites</h3>${invite?`<details class="card channel-create"><summary>Create invite</summary><form data-form="invite-create"><label for="invite-channel">Open channel</label><select id="invite-channel" name="channel_id"><option value="">Server home</option>${serverChannels.map(channel=>`<option value="${escape(channel.id)}">${escape(channel.name)}</option>`).join('')}</select><label for="invite-expiry">Expires after</label><select id="invite-expiry" name="expires_hours"><option value="168">7 days</option><option value="24">1 day</option><option value="1">1 hour</option><option value="">Never</option></select><label for="invite-uses">Maximum uses (optional)</label><input id="invite-uses" name="max_uses" type="number" min="1" max="100000"><button class="button full">Create invite link</button></form></details>`:''}${s.newInvite?`<div class="card"><div class="row"><span class="detail">${escape(`https://orbyte.fun/invites/${s.newInvite}`)}</span><button class="button plain" data-invite-share="${escape(s.newInvite)}">Share</button></div></div>`:''}${manage?`<div class="card">${(s.serverInvites||[]).map(item=>{const active=!item.revoked_at&&(!item.expires_at||Number(item.expires_at)>Date.now())&&(!item.max_uses||Number(item.uses)<Number(item.max_uses));return `<div class="row"><span class="detail"><strong>${escape(item.code)}</strong><small class="hint">${active?'Active':'Inactive'} · ${Number(item.uses||0)} uses</small></span>${active?`<button class="button plain" data-invite-share="${escape(item.code)}">Share</button><button class="button plain" data-invite-revoke="${escape(item.code)}">Revoke</button>`:''}</div>`;}).join('')||'<p class="empty">No invites yet.</p>'}</div>`:''}<h3>Boosts</h3><div class="card"><div class="row"><span class="detail">Level ${Number(s.serverBoost?.level||0)} · ${Number(s.serverBoost?.boost_count||0)} active boosts</span></div></div>${s.serverBoost?.checkout_available?button('Boost this server','server-boost','secondary full'):''}${s.boostCheckoutURL?`<a class="button full external-link" href="${escape(s.boostCheckoutURL)}" target="_blank" rel="noopener">Open secure checkout</a>`:''}${!owner?`<h3>Membership</h3>${button('Leave server','server-leave','danger full')}`:''}</div></main></div>`;
     const manageMembers=owner||!!caps.can_kick_members||!!caps.can_manage_roles;
-    this.enhanceServerSettings(server,serverChannels,serverCategories,channels,owner,manageMembers);
+    const manageRoles=owner||!!caps.can_manage_roles;
+    this.enhanceServerSettings(server,serverChannels,serverCategories,channels,owner,manageMembers,manageRoles);
   }
-  enhanceServerSettings(server,serverChannels,serverCategories,canManageChannels,isOwner,canManageMembers) {
+  enhanceServerSettings(server,serverChannels,serverCategories,canManageChannels,isOwner,canManageMembers,canManageRoles) {
     const inner=this.querySelector('.content-inner');if(!inner)return;
     const categoryOptions=(selected='')=>`<option value="" ${!selected?'selected':''}>No category</option>${serverCategories.map(category=>`<option value="${escape(category.id)}" ${category.id===selected?'selected':''}>${escape(category.name)}</option>`).join('')}`;
     const createForm=inner.querySelector('form[data-form="channel-create"]');
@@ -256,10 +258,19 @@ class OrbyteApp extends HTMLElement {
     }
     if(canManageMembers){
       const members=document.createElement('section');members.className='server-members-admin';
-      const rows=(this.state.serverMembers||[]).filter(member=>member.id!==this.state.me?.id).map(member=>`<div class="row" data-member-identity="${escape(`${member.display_name||member.username} ${member.username||''}`.toLowerCase())}">${avatar(member)}<span class="detail"><strong>${escape(member.display_name||member.username)}</strong><small>@${escape(member.username||'member')}</small></span>${member.can_kick?`<button class="button plain" type="button" data-member-kick="${escape(member.id)}">Kick</button><button class="button danger" type="button" data-member-ban="${escape(member.id)}">Ban</button>`:''}</div>`).join('');
+      const assignableRoles=(this.state.serverRoles||[]).filter(role=>!role.is_default);
+      const rows=(this.state.serverMembers||[]).filter(member=>member.id!==this.state.me?.id).map(member=>`<div class="row" data-member-identity="${escape(`${member.display_name||member.username} ${member.username||''}`.toLowerCase())}">${avatar(member)}<span class="detail"><strong>${escape(member.display_name||member.username)}</strong><small>@${escape(member.username||'member')}</small>${(member.server_roles||[]).map(role=>`<small class="role-chip">${escape(role.name)}</small>`).join('')}</span>${canManageRoles?`<details class="member-role-menu"><summary>Roles</summary>${assignableRoles.map(role=>`<label class="legal"><input type="checkbox" data-member-role data-member-id="${escape(member.id)}" data-role-id="${escape(role.id)}" ${member.server_roles?.some(assigned=>assigned.id===role.id)?'checked':''}><span>${escape(role.name)}</span></label>`).join('')||'<small>No assignable roles.</small>'}</details>`:''}${member.can_kick?`<button class="button plain" type="button" data-member-kick="${escape(member.id)}">Kick</button><button class="button danger" type="button" data-member-ban="${escape(member.id)}">Ban</button>`:''}</div>`).join('');
       members.innerHTML=`<h3>Members</h3>${this.state.serverMemberError?`<p class="error">${escape(this.state.serverMemberError)}</p>`:`<div class="card"><div class="row"><input type="search" data-member-search placeholder="Find members" aria-label="Find members"></div>${rows||'<p class="empty">No manageable members found.</p>'}</div>`}`;
       if(inviteHeading)inner.insertBefore(members,inviteHeading);else inner.append(members);
     }
+    const permissionEntries=Object.entries(this.state.serverPermissionBits||{}).sort((a,b)=>Number(a[1])-Number(b[1]));
+    const rolePermissionCount=role=>permissionEntries.filter(([,bit])=>(Number(role.permissions||0)&Number(bit))!==0).length;
+    const permissionControls=permissions=>permissionEntries.map(([key,bit])=>`<label class="legal"><input type="checkbox" name="permission" value="${Number(bit)}" ${Number(permissions||0)&Number(bit)?'checked':''}><span>${escape(key.split('_').map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(' '))}</span></label>`).join('');
+    const roleColor=value=>/^#?[\da-f]{6}$/i.test(value||'')?(String(value).startsWith('#')?value:`#${value}`):'#99aab5';
+    const roleSection=document.createElement('section');roleSection.className='server-role-admin';
+    const roleCards=(this.state.serverRoles||[]).map(role=>`<details class="card channel-create"><summary>${escape(role.name)} · ${rolePermissionCount(role)} permissions${role.is_default?' · default':''}</summary>${canManageRoles?`<form data-form="role-edit"><input type="hidden" name="id" value="${escape(role.id)}"><label>Role name</label><input name="name" value="${escape(role.name)}" maxlength="64" ${role.is_default?'readonly':''} required><label>Color</label><input name="color" type="color" value="${roleColor(role.color)}" ${role.is_default?'disabled':''}><fieldset><legend>Permissions</legend>${permissionControls(role.permissions)||'<p class="hint">The server returned no permission bits.</p>'}</fieldset><button class="button secondary full">Save role</button></form>${!role.is_default?`<button class="button danger full" type="button" data-role-delete="${escape(role.id)}">Delete role</button>`:''}`:`<p class="hint">${rolePermissionCount(role)} permissions</p>`}</details>`).join('');
+    roleSection.innerHTML=`<h3>Roles</h3>${roleCards||'<p class="empty">No roles were returned.</p>'}${canManageRoles?`<details class="card channel-create"><summary>Create role</summary><form data-form="role-create"><label>Role name</label><input name="name" maxlength="64" required><label>Color</label><input name="color" type="color" value="#6258e8"><fieldset><legend>Permissions</legend>${permissionControls(0)||'<p class="hint">The server returned no permission bits.</p>'}</fieldset><button class="button full">Create role</button></form></details>`:''}`;
+    if(inviteHeading)inner.insertBefore(roleSection,inviteHeading);else inner.append(roleSection);
     if(isOwner){const remove=document.createElement('div');remove.className='server-delete';remove.innerHTML=button('Delete this server','server-delete','danger full');inner.append(remove);}
   }
   renderFolderCreate() {
@@ -408,6 +419,7 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.reminderDelete) { if(!confirm('Cancel this reminder?'))return;await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
       else if (target.dataset.memberKick) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberKick);if(!member||!confirm(`Remove ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/members/${id(member.id)}`,{method:'DELETE'});await this.refreshServerSettingsMembers();this.toast('Member removed.'); }
       else if (target.dataset.memberBan) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberBan);if(!member||!confirm(`Ban ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/bans`,{method:'POST',body:{user_id:member.id,reason:''}});await this.refreshServerSettingsMembers();this.toast('Member banned.'); }
+      else if (target.dataset.roleDelete) { const role=s.serverRoles?.find(item=>item.id===target.dataset.roleDelete);if(!role||role.is_default||!confirm(`Delete the ${role.name} role? Members will lose it and its permissions.`))return;await request(`/api/servers/${id(s.serverSettingsID)}/roles/${id(role.id)}`,{method:'DELETE'});await this.refreshServerSettingsRoles();await this.refreshServerSettingsMembers();this.toast('Role deleted.'); }
       else if (target.dataset.channelDelete) { if(!confirm('Delete this channel and its messages? This cannot be undone.'))return;await request(`/api/channels/${id(target.dataset.channelDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Channel deleted.'); }
       else if (target.dataset.categoryDelete) { if(!confirm('Delete this category? Channels will remain in the server.'))return;await request(`/api/categories/${id(target.dataset.categoryDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Category deleted.'); }
       else if (target.dataset.action === 'server-delete') { if(!confirm('Delete this server permanently? This also removes its channels and cannot be undone.'))return;if(!confirm('Confirm permanent deletion of this server.'))return;await request(`/api/servers/${id(s.serverSettingsID)}`,{method:'DELETE'});s.servers=s.servers.filter(item=>item.id!==s.serverSettingsID);s.channels=s.channels.filter(item=>item.server_id!==s.serverSettingsID);s.categories=s.categories.filter(item=>item.server_id!==s.serverSettingsID);s.serverSettingsID=null;s.selectedServer=s.servers[0]?.id||null;s.page='app';this.render();this.toast('Server deleted.');}
@@ -601,6 +613,13 @@ class OrbyteApp extends HTMLElement {
         const level=String(values.level);await request(`/api/servers/${id(s.serverSettingsID)}/notifications`,{method:'PATCH',body:{level}});const server=s.servers.find(item=>item.id===s.serverSettingsID);if(server)server.notification_level=level;this.render();this.toast('Notification preference saved.');
       } else if (form.dataset.form === 'server-name') {
         const name=String(values.name||'').trim();await request(`/api/servers/${id(s.serverSettingsID)}`,{method:'PATCH',body:{name}});const server=s.servers.find(item=>item.id===s.serverSettingsID);if(server)server.name=name;this.render();this.toast('Server name saved.');
+      } else if (form.dataset.form === 'role-create') {
+        const name=String(values.name||'').trim(),data=new FormData(form),permissions=data.getAll('permission').reduce((bits,value)=>bits|Number(value),0);if(!name)throw new Error('Enter a role name.');
+        await request(`/api/servers/${id(s.serverSettingsID)}/roles`,{method:'POST',body:{name,color:values.color||'#6258e8',permissions}});await this.refreshServerSettingsRoles();this.toast('Role created.');
+      } else if (form.dataset.form === 'role-edit') {
+        const role=s.serverRoles?.find(item=>item.id===values.id);if(!role)throw new Error('This role is no longer available.');
+        const data=new FormData(form),permissions=data.getAll('permission').reduce((bits,value)=>bits|Number(value),0),name=role.is_default?role.name:String(values.name||'').trim(),color=role.is_default?(role.color||'#99aab5'):(values.color||'#99aab5');if(!name)throw new Error('Enter a role name.');
+        await request(`/api/servers/${id(s.serverSettingsID)}/roles/${id(role.id)}`,{method:'PATCH',body:{name,color,permissions,position:role.position}});await this.refreshServerSettingsRoles();await this.refreshServerSettingsMembers();this.toast('Role saved.');
       } else if (form.dataset.form === 'category-create') {
         const name=String(values.name||'').trim();if(!name)throw new Error('Enter a category name.');await request(`/api/servers/${id(s.serverSettingsID)}/categories`,{method:'POST',body:{name}});await this.refreshServerSettingsChannels();this.toast('Category created.');
       } else if (form.dataset.form === 'category-edit') {
@@ -718,10 +737,10 @@ class OrbyteApp extends HTMLElement {
   }
   async loadServerSettings(serverID) {
     const s=this.state;if(!serverID)return;
-    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverInvites=[];s.serverBoost=null;s.serverMembers=[];s.serverMemberError='';s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
+    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverRoles=[];s.serverPermissionBits={};s.serverInvites=[];s.serverBoost=null;s.serverMembers=[];s.serverMemberError='';s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
     try {
       const roles=await request(`/api/servers/${id(serverID)}/roles`);if(s.serverSettingsID!==serverID)return;
-      s.serverCapabilities=roles.capabilities||{};
+      s.serverCapabilities=roles.capabilities||{};s.serverRoles=roles.roles||[];s.serverPermissionBits=roles.permissions||{};
       const owner=s.servers.find(item=>item.id===serverID)?.owner_id===s.me?.id;
       const canManageMembers=owner||s.serverCapabilities.can_kick_members||s.serverCapabilities.can_manage_roles;
       const [boost,invites,members]=await Promise.all([
@@ -746,6 +765,24 @@ class OrbyteApp extends HTMLElement {
     const result=await request(`/api/servers/${id(serverID)}/members`);
     this.state.serverMembers=result.members||[];this.state.serverMemberError='';
     if(this.state.page==='server-settings')this.render();
+  }
+  async refreshServerSettingsRoles() {
+    const serverID=this.state.serverSettingsID;if(!serverID)return;
+    const result=await request(`/api/servers/${id(serverID)}/roles`);
+    this.state.serverRoles=result.roles||[];this.state.serverPermissionBits=result.permissions||{};this.state.serverCapabilities=result.capabilities||this.state.serverCapabilities;
+    if(this.state.page==='server-settings')this.render();
+  }
+  async setMemberRole(toggle) {
+    const s=this.state,serverID=s.serverSettingsID,memberID=toggle.dataset.memberId,roleID=toggle.dataset.roleId;
+    if(!serverID||!memberID||!roleID)return;
+    const method=toggle.checked?'PUT':'DELETE';toggle.disabled=true;
+    try {
+      await request(`/api/servers/${id(serverID)}/members/${id(memberID)}/roles/${id(roleID)}`,{method});
+      const member=s.serverMembers?.find(item=>item.id===memberID),role=s.serverRoles?.find(item=>item.id===roleID);
+      if(member&&role){member.server_roles=member.server_roles||[];member.server_roles=toggle.checked?[...member.server_roles.filter(item=>item.id!==roleID),role]:member.server_roles.filter(item=>item.id!==roleID);}
+      this.toast(toggle.checked?'Role assigned.':'Role removed.');
+    }catch(error){toggle.checked=!toggle.checked;this.toast(error.message);}
+    finally{toggle.disabled=false;}
   }
   async openPost(postID) {
     const s=this.state,post=s.feed.find(item=>item.id===postID);if(!post)return;
