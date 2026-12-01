@@ -64,3 +64,5 @@ Profile editing now manages up to ten links with the backend's supported provide
 
 The PWA Messages tab can create group DMs from two to nine accepted friends and an optional name. Group DMs can be opened and renamed by their owner using the existing routes. Direct calls are shown only for one-to-one DMs because the current call API does not provide group-DM calling.
 
+Map coverage now includes place search via the existing OpenStreetMap-backed endpoint, community nearby suggestions and visit counts, photo lists, and JPG/PNG/WebP photo uploads within the backend's 8 MB limit. Friend-location sharing remains opt-in and audience-limited.
+
