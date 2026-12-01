@@ -30,6 +30,7 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('input', event => { if (event.target.matches('.composer textarea')) this.draft=event.target.value; });
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
+    this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       this.installEvent = event;
@@ -90,6 +91,8 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'install') { this.renderInstall(); return; }
     if (s.page === 'qr') { this.renderQR(); return; }
     if (s.page === 'wallet-guide') { this.renderWalletGuide(); return; }
+    if (s.page === 'message-report') { this.renderMessageReport(); return; }
+    if (s.page === 'reminders') { this.renderReminders(); return; }
     if (s.page === 'beta-consent') { this.renderBetaConsent(); return; }
     if (s.page === 'server-entry') { this.renderServerEntry(); return; }
     if (s.page === 'friend-qr') { this.renderFriendQR(); return; }
@@ -151,6 +154,36 @@ class OrbyteApp extends HTMLElement {
   renderWalletGuide() {
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','wallet-guide-close')}<h1>Wallet guide</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Keep your QR handy</h2><p class="hint">Your permanent add link works from Photos, a saved image, or another screen.</p><section class="card wallet-step"><h3>${ios?'Save to Photos':'Save the QR image'}</h3><p>${ios?'Tap Save QR image, then choose Save Image or Save to Photos in the share sheet. Open it from Photos when someone wants to add you.':'Tap Save QR image to download it, or use Share link to send your add link directly.'}</p></section><section class="card wallet-step"><h3>About Apple Wallet</h3><p>Wallet accepts signed passes issued by the app owner. Orbyte does not currently issue a Wallet pass, so the QR image cannot be added as a native Wallet card yet. Use Photos for now.</p></section><section class="card wallet-step"><h3>About Google Wallet</h3><p>Google Wallet also requires an issuer-created pass. Orbyte does not currently issue one. Keep the downloaded QR image in Photos or Files instead.</p></section>${button('Back to my QR','wallet-guide-close','secondary full')}</div></main></div>`;
+  }
+  renderMessageReport() {
+    const message=this.state.messages.find(item=>item.id===this.state.reportMessageID);
+    const categories=['Child safety','Hate speech','Spam','Hacks, cheats or phishing','Revealing private information','Scamming','Something else'];
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','report-close')}<h1>Report message</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Tell us what happened</h2><p class="hint">Orbyte’s Trust & Safety team will review this message and your reason.</p><article class="card feed-post"><strong>${escape(message?.display_name||message?.username||'Member')}</strong><p>${escape(message?.content||'Attachment or media message')}</p></article><form data-form="message-report"><div class="card channel-create"><label for="report-reason">Category</label><select id="report-reason" name="reason">${categories.map(item=>`<option>${escape(item)}</option>`).join('')}</select><label for="report-subcategory">What happened?</label><select id="report-subcategory" name="subcategory" required></select><label for="report-details">Additional details (optional)</label><textarea id="report-details" name="details" rows="4" maxlength="2000"></textarea></div><p class="error" role="alert">${escape(this.state.reportError||'')}</p><button class="button full">Submit report</button></form></div></main></div>`;
+    this.updateReportSubcategories('Something else');
+  }
+  updateReportSubcategories(reason) {
+    const choices={
+      'Child safety':['This message may involve a minor or child safety concern','This message contains or promotes CSAM'],
+      'Hate speech':['This message contains hateful content targeting protected traits'],
+      'Spam':['Repeated or unwanted spam','Automating an account or abusing the Orbyte API'],
+      'Hacks, cheats or phishing':['This message promotes malware, phishing, hacking or cheating'],
+      'Revealing private information':['This message reveals private information or promotes doxxing'],
+      'Scamming':['This message is scamming users','This message is promoting a scam'],
+      'Something else':['Something else']
+    };
+    const select=this.querySelector('#report-subcategory');if(!select)return;
+    select.innerHTML=(choices[reason]||choices['Something else']).map(item=>`<option>${escape(item)}</option>`).join('');
+  }
+  async loadReminders() {
+    this.state.page='reminders';this.state.remindersLoading=true;this.state.remindersError='';this.render();
+    try {const result=await request('/api/reminders');this.state.personalReminders=result.reminders||[];}
+    catch(error){this.state.remindersError=error.message;}
+    finally {this.state.remindersLoading=false;if(this.state.page==='reminders')this.render();}
+  }
+  renderReminders() {
+    const s=this.state;
+    const localDate=new Date(Date.now()+3600000-Date.now()%60000);const dateValue=new Date(localDate.getTime()-localDate.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','reminders-close')}<h1>Reminders</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Your reminders</h2><p class="hint">Reminders are delivered to Saved Messages.</p><form data-form="reminder-create"><div class="card channel-create"><label for="reminder-text">Reminder</label><textarea id="reminder-text" name="text" rows="3" maxlength="1000" required placeholder="What should Orbyte remind you about?">${escape(s.reminderDraft||'')}</textarea><label for="reminder-time">When</label><input id="reminder-time" name="remind_at" type="datetime-local" min="${dateValue}" value="${dateValue}" required><button class="button full">Set reminder</button></div></form>${s.remindersLoading?'<p class="empty">Loading reminders…</p>':s.remindersError?`<p class="error">${escape(s.remindersError)}</p>`:`<div class="card">${(s.personalReminders||[]).map(reminder=>`<div class="row reminder-row"><span class="detail"><strong>${escape(reminder.text)}</strong><small>${escape(new Date(Number(reminder.remind_at)).toLocaleString())} · ${escape(reminder.status)}</small></span>${reminder.status==='pending'?`<button class="button plain" data-reminder-delete="${escape(reminder.id)}">Cancel</button>`:''}</div>`).join('')||'<p class="empty">No reminders yet.</p>'}</div>`}</div></main></div>`;
   }
   renderNotifications() {
     const status=notificationStatus(this.state.me.id);
@@ -297,7 +330,7 @@ class OrbyteApp extends HTMLElement {
     } else if (s.tab === 'feed') {
       body = this.feedHTML();
     } else {
-      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button><button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
+      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="reminders-open">Reminders <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button><button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
     }
     this.innerHTML = `<div class="shell"><header class="toolbar"><h1>${names[s.tab]}</h1>${s.tab==='servers'&&s.selectedServer?button('Settings','server-settings','plain'):''}</header><main class="content"><div class="content-inner">${body}</div></main><nav class="tabbar" aria-label="Main navigation">${Object.entries(names).map(([key,name]) => `<button data-tab="${key}" class="${s.tab===key?'active':''}" ${s.tab===key?'aria-current="page"':''}><span>${{servers:'▦',messages:'◉',friends:'♧',map:'⌖',feed:'▤',you:'●'}[key]}</span>${name}</button>`).join('')}</nav></div>`;
     if(s.tab==='map'&&!s.mapError)this.drawMap();
@@ -312,7 +345,7 @@ class OrbyteApp extends HTMLElement {
     const attachments=(message.attachments||[]).map(attachment=>`<button type="button" class="attachment" data-attachment="${escape(attachment.id)}">📎 ${escape(attachment.file_name || 'Attachment')}</button>`).join('');
     const reactions=(message.reactions||[]).map(reaction=>`<button type="button" class="reaction" data-react="${escape(message.id)}" data-emoji="${escape(reaction.emoji)}">${escape(reaction.emoji)} ${Number(reaction.count||0)}</button>`).join('');
     const poll=message.poll?`<div class="poll"><strong>${escape(message.poll.question)}</strong>${(message.poll.options||[]).map(option=>`<button type="button" data-poll-vote="${escape(message.poll.id)}" data-poll-option="${escape(option.id)}" class="poll-choice ${option.mine?'selected':''}"><span>${escape(option.label)}</span><span>${Number(option.votes||0)}</span></button>`).join('')}<small>${message.poll.multiple?'Choose more than one option':'Choose one option'}</small></div>`:'';
-    return `<article class="message ${mine?'mine':''}"><small>${escape(message.display_name||message.username||'')}${message.edited_at?' · edited':''}</small>${message.reply?`<div class="reply-preview">${escape(message.reply.display_name||'Reply')}: ${escape(message.reply.content||'')}</div>`:''}<span>${message.poll&&message.content===message.poll.question?'':escape(message.content||'')}</span>${attachments}${poll}<div class="message-actions">${reactions}${this.state.conversation?.kind==='channel'?`<button type="button" data-message-thread="${escape(message.id)}">${message.thread_id?'Open thread':'Start thread'}</button>`:''}<button type="button" data-reply="${escape(message.id)}">Reply</button><button type="button" data-react="${escape(message.id)}" data-emoji="👍" aria-label="React with thumbs up">👍</button>${mine?`<button type="button" data-edit="${escape(message.id)}">Edit</button><button type="button" data-delete="${escape(message.id)}">Delete</button>`:''}</div></article>`;
+    return `<article class="message ${mine?'mine':''}"><small>${escape(message.display_name||message.username||'')}${message.edited_at?' · edited':''}</small>${message.reply?`<div class="reply-preview">${escape(message.reply.display_name||'Reply')}: ${escape(message.reply.content||'')}</div>`:''}<span>${message.poll&&message.content===message.poll.question?'':escape(message.content||'')}</span>${attachments}${poll}<div class="message-actions">${reactions}${this.state.conversation?.kind==='channel'?`<button type="button" data-message-thread="${escape(message.id)}">${message.thread_id?'Open thread':'Start thread'}</button>`:''}<button type="button" data-reply="${escape(message.id)}">Reply</button><button type="button" data-react="${escape(message.id)}" data-emoji="👍" aria-label="React with thumbs up">👍</button><button type="button" data-report="${escape(message.id)}">Report</button><button type="button" data-remind="${escape(message.id)}">Remind me</button>${mine?`<button type="button" data-edit="${escape(message.id)}">Edit</button><button type="button" data-delete="${escape(message.id)}">Delete</button>`:''}</div></article>`;
   }
   renderCallOverlay() {
     this.querySelector('.call-overlay')?.remove();
@@ -347,6 +380,9 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.tab) { s.tab=target.dataset.tab; if(s.tab==='feed')await this.loadFeed();else if(s.tab==='map')await this.loadMap();else this.render(); }
       else if (target.dataset.server) { s.selectedServer=target.dataset.server; const data=await request(`/api/servers/${id(s.selectedServer)}/channels`); s.channels=s.channels.filter(c=>c.server_id!==s.selectedServer).concat(data.channels || []); this.render(); await this.showServerOnboarding(s.selectedServer); }
       else if (target.dataset.channel) { const c=s.channels.find(x=>x.id===target.dataset.channel); if(c)await this.openChannel(c); }
+      else if (target.dataset.report) { s.reportMessageID=target.dataset.report;s.reportError='';s.page='message-report';this.render(); }
+      else if (target.dataset.remind) { const message=s.messages.find(item=>item.id===target.dataset.remind);s.reminderSourceMessageID=message?.id||null;s.reminderSourceKind=s.conversation?.kind||null;s.reminderDraft=message?.content?.slice(0,500)||'';await this.loadReminders();this.querySelector('#reminder-text')?.focus(); }
+      else if (target.dataset.reminderDelete) { if(!confirm('Cancel this reminder?'))return;await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
       else if (target.dataset.forumPost) await this.openForumPost(target.dataset.forumPost);
       else if (target.dataset.story) {const story=s.stories?.find(item=>item.id===target.dataset.story);if(story){s.activeStory=story;s.page='story';this.render();if(!story.viewed){request(`/api/stories/${id(story.id)}/view`,{method:'POST'}).then(()=>{story.viewed=true;}).catch(()=>{});}}}
       else if (target.dataset.feedPost) await this.openPost(target.dataset.feedPost);
@@ -361,6 +397,9 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.friendAccept || target.dataset.friendDecline) { const accept=!!target.dataset.friendAccept;const requestID=target.dataset.friendAccept||target.dataset.friendDecline;await request(`/api/friends/requests/${id(requestID)}/${accept?'accept':'decline'}`,{method:'POST'});await this.bootstrap(); }
       else if (target.dataset.reply) { this.reply=s.messages.find(m=>m.id===target.dataset.reply);this.render();this.querySelector('.composer textarea')?.focus(); }
       else if (target.dataset.edit) { this.editing=s.messages.find(m=>m.id===target.dataset.edit);this.render();this.querySelector('[data-form="edit-message"] textarea')?.focus(); }
+      else if (target.dataset.action === 'report-close') {s.reportMessageID=null;s.reportError='';s.page='app';this.render();}
+      else if (target.dataset.action === 'reminders-open') await this.loadReminders();
+      else if (target.dataset.action === 'reminders-close') {s.page='app';s.reminderSourceMessageID=null;s.reminderSourceKind=null;s.reminderDraft='';this.render();}
       else if (target.dataset.delete) { if(!confirm('Delete this message?'))return;const c=s.conversation;await request(messagePath(c,target.dataset.delete),{method:'DELETE'});if(s.conversation===c){s.messages=s.messages.filter(m=>m.id!==target.dataset.delete);this.render();} }
       else if (target.dataset.react) { const c=s.conversation,message=s.messages.find(m=>m.id===target.dataset.react),emoji=target.dataset.emoji,existing=(message?.reactions||[]).find(r=>r.emoji===emoji),mine=(existing?.user_ids||[]).includes(s.me?.id);await request(`${messagePath(c,target.dataset.react)}/reactions`,{method:mine?'DELETE':'POST',body:{emoji}});if(s.conversation===c && message){const reactions=message.reactions||[];if(existing){existing.user_ids=mine?(existing.user_ids||[]).filter(user=>user!==s.me.id):[...(existing.user_ids||[]),s.me.id];existing.count=Math.max(0,Number(existing.count||0)+(mine?-1:1));message.reactions=reactions.filter(r=>r.count>0);}else message.reactions=[...reactions,{emoji,count:1,user_ids:[s.me.id]}];this.render();} }
       else if (target.dataset.attachment) { const attachment=s.messages.flatMap(m=>m.attachments||[]).find(a=>a.id===target.dataset.attachment);if(attachment)await this.openAttachment(attachment); }
@@ -555,6 +594,14 @@ class OrbyteApp extends HTMLElement {
         const result=await request('/api/auth/2fa/verify',{method:'POST',body:{challenge_id:s.pending.challenge_id,code:values.code,device_id:session.device}}); saveSession(result);s.pending=null;await this.bootstrap();this.offerInstall();
       } else if (form.dataset.form === 'message') {
         const c=s.conversation,content=this.draft,files=this.files,reply=this.reply;const body=messagePayload(content,files,reply?.id);const send=form.querySelector('button[type="submit"],button:not([type])');if(send)send.disabled=true;const result=await request(conversationPath(c),{method:'POST',body});if(s.conversation!==c)return;if(this.draft===content)this.draft='';if(this.files===files)this.files=[];if(this.reply===reply)this.reply=null;if(result.message && !s.messages.some(m=>m.id===result.message.id))s.messages.push(result.message);this.render();this.reloadMessages().catch(()=>this.toast('Message sent. The conversation will refresh when connected.'));
+      } else if (form.dataset.form === 'message-report') {
+        const message=s.messages.find(item=>item.id===s.reportMessageID);if(!message)throw new Error('This message is no longer available.');
+        await request('/api/reports',{method:'POST',body:{target_type:'message',target_id:message.id,reason:String(values.reason||'Something else'),subcategory:String(values.subcategory||'Something else').trim(),details:String(values.details||'').trim()}});
+        s.page='app';s.reportMessageID=null;s.reportError='';this.render();this.toast('Report sent to Orbyte Trust & Safety.');
+      } else if (form.dataset.form === 'reminder-create') {
+        const text=String(values.text||'').trim(),remindAt=new Date(values.remind_at).getTime();if(!text)throw new Error('Enter reminder text.');if(!Number.isFinite(remindAt)||remindAt<=Date.now())throw new Error('Choose a time in the future.');
+        await request('/api/reminders',{method:'POST',body:{text,remind_at:remindAt,source_kind:s.reminderSourceKind,source_message_id:s.reminderSourceMessageID}});
+        s.reminderDraft='';s.reminderSourceMessageID=null;s.reminderSourceKind=null;await this.loadReminders();this.toast('Reminder set.');
       } else if (form.dataset.form === 'edit-message') {
         const c=s.conversation,editing=this.editing;const result=await request(messagePath(c,editing.id),{method:'PATCH',body:{content:values.content}});if(s.conversation===c){s.messages=s.messages.map(m=>m.id===editing.id?{...m,...result.message,content:values.content,edited_at:result.edited_at||Date.now()}:m);this.editing=null;this.render();}
       } else if (form.dataset.form === 'profile') {
