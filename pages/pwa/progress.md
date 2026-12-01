@@ -58,3 +58,5 @@ Account Safety now has a client view for standing level/score, active and expire
 
 The PWA Help & Support center now lists a user's authenticated support requests, creates new account-linked requests, loads request conversations, sends replies, and searches published help articles. Staff tooling remains hidden from regular accounts and follows the backend's support-session authorization.
 
+Location sharing now mirrors the native audience model: all accepted friends or a selected friend list, with one hour through eight hours or until sharing is stopped. The saved audience and recipients are read back from the existing location settings endpoint; friend eligibility remains validated by the API.
+
