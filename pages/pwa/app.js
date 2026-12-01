@@ -31,6 +31,7 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
+    this.addEventListener('input', event => { if(event.target.matches('[data-member-search]')){const query=event.target.value.trim().toLowerCase();for(const row of this.querySelectorAll('[data-member-identity]'))row.hidden=!row.dataset.memberIdentity.includes(query);} });
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       this.installEvent = event;
@@ -239,9 +240,10 @@ class OrbyteApp extends HTMLElement {
     const serverChannels=s.channels.filter(item=>item.server_id===server.id);
     const serverCategories=(s.categories||[]).filter(item=>item.server_id===server.id);
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','server-settings-close')}<h1>Server settings</h1></header><main class="content"><div class="content-inner"><div class="row server-settings-hero">${avatar(server)}<div><h2>${escape(server.name)}</h2><p class="hint">${owner?'You own this server':'You are a member'}</p></div></div>${s.serverSettingsError?`<p class="error">${escape(s.serverSettingsError)}</p>${button('Try again','server-settings-reload','secondary')}`:''}<h3>Notifications</h3><form data-form="server-notifications"><div class="card"><div class="row"><label for="server-level">Notify me about</label><select id="server-level" name="level"><option value="mentions" ${server.notification_level==='mentions'?'selected':''}>Mentions</option><option value="all" ${server.notification_level==='all'?'selected':''}>All messages</option><option value="mute" ${server.notification_level==='mute'?'selected':''}>Muted</option></select></div></div><button class="button secondary full">Save notification preference</button></form>${manage?`<h3>Server name</h3><form data-form="server-name"><div class="card"><div class="row"><label for="server-name">Name</label><input id="server-name" name="name" value="${escape(server.name)}" minlength="2" maxlength="64" required></div></div><button class="button secondary full">Save name</button></form>`:''}<h3>Channels</h3><div class="card">${serverChannels.map(channel=>`<div class="row"><span class="detail">${escape(channel.name)}</span><small class="hint">${escape(channelKind(channel))}</small></div>`).join('')||'<p class="empty">No channels yet.</p>'}</div>${channels?`<details class="card channel-create"><summary>Create channel</summary><form data-form="channel-create"><label for="channel-name">Name</label><input id="channel-name" name="name" maxlength="80" required><label for="channel-type">Type</label><select id="channel-type" name="type"><option value="text">Text</option><option value="voice">Voice</option><option value="forum">Forum</option><option value="calendar">Calendar</option><option value="stage">Stage</option></select><button class="button full">Create channel</button></form></details>`:''}<h3>Invites</h3>${invite?`<details class="card channel-create"><summary>Create invite</summary><form data-form="invite-create"><label for="invite-channel">Open channel</label><select id="invite-channel" name="channel_id"><option value="">Server home</option>${serverChannels.map(channel=>`<option value="${escape(channel.id)}">${escape(channel.name)}</option>`).join('')}</select><label for="invite-expiry">Expires after</label><select id="invite-expiry" name="expires_hours"><option value="168">7 days</option><option value="24">1 day</option><option value="1">1 hour</option><option value="">Never</option></select><label for="invite-uses">Maximum uses (optional)</label><input id="invite-uses" name="max_uses" type="number" min="1" max="100000"><button class="button full">Create invite link</button></form></details>`:''}${s.newInvite?`<div class="card"><div class="row"><span class="detail">${escape(`https://orbyte.fun/invites/${s.newInvite}`)}</span><button class="button plain" data-invite-share="${escape(s.newInvite)}">Share</button></div></div>`:''}${manage?`<div class="card">${(s.serverInvites||[]).map(item=>{const active=!item.revoked_at&&(!item.expires_at||Number(item.expires_at)>Date.now())&&(!item.max_uses||Number(item.uses)<Number(item.max_uses));return `<div class="row"><span class="detail"><strong>${escape(item.code)}</strong><small class="hint">${active?'Active':'Inactive'} · ${Number(item.uses||0)} uses</small></span>${active?`<button class="button plain" data-invite-share="${escape(item.code)}">Share</button><button class="button plain" data-invite-revoke="${escape(item.code)}">Revoke</button>`:''}</div>`;}).join('')||'<p class="empty">No invites yet.</p>'}</div>`:''}<h3>Boosts</h3><div class="card"><div class="row"><span class="detail">Level ${Number(s.serverBoost?.level||0)} · ${Number(s.serverBoost?.boost_count||0)} active boosts</span></div></div>${s.serverBoost?.checkout_available?button('Boost this server','server-boost','secondary full'):''}${s.boostCheckoutURL?`<a class="button full external-link" href="${escape(s.boostCheckoutURL)}" target="_blank" rel="noopener">Open secure checkout</a>`:''}${!owner?`<h3>Membership</h3>${button('Leave server','server-leave','danger full')}`:''}</div></main></div>`;
-    this.enhanceServerSettings(server,serverChannels,serverCategories,channels,owner);
+    const manageMembers=owner||!!caps.can_kick_members||!!caps.can_manage_roles;
+    this.enhanceServerSettings(server,serverChannels,serverCategories,channels,owner,manageMembers);
   }
-  enhanceServerSettings(server,serverChannels,serverCategories,canManageChannels,isOwner) {
+  enhanceServerSettings(server,serverChannels,serverCategories,canManageChannels,isOwner,canManageMembers) {
     const inner=this.querySelector('.content-inner');if(!inner)return;
     const categoryOptions=(selected='')=>`<option value="" ${!selected?'selected':''}>No category</option>${serverCategories.map(category=>`<option value="${escape(category.id)}" ${category.id===selected?'selected':''}>${escape(category.name)}</option>`).join('')}`;
     const createForm=inner.querySelector('form[data-form="channel-create"]');
@@ -251,6 +253,12 @@ class OrbyteApp extends HTMLElement {
       const tools=document.createElement('section');tools.className='server-admin-tools';
       tools.innerHTML=`<h3>Channel and category management</h3>${serverCategories.length?`<div class="card">${serverCategories.map(category=>`<details class="channel-create"><summary>Category · ${escape(category.name)}</summary><form data-form="category-edit"><input type="hidden" name="id" value="${escape(category.id)}"><label>Category name</label><input name="name" value="${escape(category.name)}" maxlength="64" required><button class="button secondary full">Save category</button></form><button class="button danger full" type="button" data-category-delete="${escape(category.id)}">Delete category</button></details>`).join('')}</div>`:''}<details class="card channel-create"><summary>Create category</summary><form data-form="category-create"><label for="category-name">Category name</label><input id="category-name" name="name" maxlength="64" required><button class="button full">Create category</button></form></details><div class="card">${serverChannels.map(channel=>`<details class="channel-create"><summary>${escape(channelKind(channel))} · ${escape(channel.name)}</summary><form data-form="channel-edit"><input type="hidden" name="id" value="${escape(channel.id)}"><label>Channel name</label><input name="name" value="${escape(channel.name)}" maxlength="80" required><label>Category</label><select name="category_id">${categoryOptions(channel.category_id)}</select><label class="legal"><input type="checkbox" name="age_restricted" ${channel.age_restricted?'checked':''}><span>Age restricted</span></label><button class="button secondary full">Save channel</button></form><button class="button danger full" type="button" data-channel-delete="${escape(channel.id)}">Delete channel</button></details>`).join('')||'<p class="empty">No channels yet.</p>'}</div>`;
       if(inviteHeading)inner.insertBefore(tools,inviteHeading);else inner.append(tools);
+    }
+    if(canManageMembers){
+      const members=document.createElement('section');members.className='server-members-admin';
+      const rows=(this.state.serverMembers||[]).filter(member=>member.id!==this.state.me?.id).map(member=>`<div class="row" data-member-identity="${escape(`${member.display_name||member.username} ${member.username||''}`.toLowerCase())}">${avatar(member)}<span class="detail"><strong>${escape(member.display_name||member.username)}</strong><small>@${escape(member.username||'member')}</small></span>${member.can_kick?`<button class="button plain" type="button" data-member-kick="${escape(member.id)}">Kick</button><button class="button danger" type="button" data-member-ban="${escape(member.id)}">Ban</button>`:''}</div>`).join('');
+      members.innerHTML=`<h3>Members</h3>${this.state.serverMemberError?`<p class="error">${escape(this.state.serverMemberError)}</p>`:`<div class="card"><div class="row"><input type="search" data-member-search placeholder="Find members" aria-label="Find members"></div>${rows||'<p class="empty">No manageable members found.</p>'}</div>`}`;
+      if(inviteHeading)inner.insertBefore(members,inviteHeading);else inner.append(members);
     }
     if(isOwner){const remove=document.createElement('div');remove.className='server-delete';remove.innerHTML=button('Delete this server','server-delete','danger full');inner.append(remove);}
   }
@@ -398,6 +406,8 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.report) { s.reportMessageID=target.dataset.report;s.reportError='';s.page='message-report';this.render(); }
       else if (target.dataset.remind) { const message=s.messages.find(item=>item.id===target.dataset.remind);s.reminderSourceMessageID=message?.id||null;s.reminderSourceKind=s.conversation?.kind||null;s.reminderDraft=message?.content?.slice(0,500)||'';await this.loadReminders();this.querySelector('#reminder-text')?.focus(); }
       else if (target.dataset.reminderDelete) { if(!confirm('Cancel this reminder?'))return;await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
+      else if (target.dataset.memberKick) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberKick);if(!member||!confirm(`Remove ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/members/${id(member.id)}`,{method:'DELETE'});await this.refreshServerSettingsMembers();this.toast('Member removed.'); }
+      else if (target.dataset.memberBan) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberBan);if(!member||!confirm(`Ban ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/bans`,{method:'POST',body:{user_id:member.id,reason:''}});await this.refreshServerSettingsMembers();this.toast('Member banned.'); }
       else if (target.dataset.channelDelete) { if(!confirm('Delete this channel and its messages? This cannot be undone.'))return;await request(`/api/channels/${id(target.dataset.channelDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Channel deleted.'); }
       else if (target.dataset.categoryDelete) { if(!confirm('Delete this category? Channels will remain in the server.'))return;await request(`/api/categories/${id(target.dataset.categoryDelete)}`,{method:'DELETE'});await this.refreshServerSettingsChannels();this.toast('Category deleted.'); }
       else if (target.dataset.action === 'server-delete') { if(!confirm('Delete this server permanently? This also removes its channels and cannot be undone.'))return;if(!confirm('Confirm permanent deletion of this server.'))return;await request(`/api/servers/${id(s.serverSettingsID)}`,{method:'DELETE'});s.servers=s.servers.filter(item=>item.id!==s.serverSettingsID);s.channels=s.channels.filter(item=>item.server_id!==s.serverSettingsID);s.categories=s.categories.filter(item=>item.server_id!==s.serverSettingsID);s.serverSettingsID=null;s.selectedServer=s.servers[0]?.id||null;s.page='app';this.render();this.toast('Server deleted.');}
@@ -708,17 +718,19 @@ class OrbyteApp extends HTMLElement {
   }
   async loadServerSettings(serverID) {
     const s=this.state;if(!serverID)return;
-    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverInvites=[];s.serverBoost=null;s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
+    s.serverSettingsID=serverID;s.serverSettingsError='';s.serverCapabilities=null;s.serverInvites=[];s.serverBoost=null;s.serverMembers=[];s.serverMemberError='';s.newInvite=null;s.boostCheckoutURL=null;s.page='server-settings';this.render();
     try {
       const roles=await request(`/api/servers/${id(serverID)}/roles`);if(s.serverSettingsID!==serverID)return;
       s.serverCapabilities=roles.capabilities||{};
       const owner=s.servers.find(item=>item.id===serverID)?.owner_id===s.me?.id;
-      const [boost,invites]=await Promise.all([
+      const canManageMembers=owner||s.serverCapabilities.can_kick_members||s.serverCapabilities.can_manage_roles;
+      const [boost,invites,members]=await Promise.all([
         request(`/api/servers/${id(serverID)}/boost`).catch(()=>null),
-        owner||s.serverCapabilities.can_manage_server?request(`/api/servers/${id(serverID)}/invites`).catch(()=>null):Promise.resolve(null)
+        owner||s.serverCapabilities.can_manage_server?request(`/api/servers/${id(serverID)}/invites`).catch(()=>null):Promise.resolve(null),
+        canManageMembers?request(`/api/servers/${id(serverID)}/members`).catch(error=>({error:error.message})):Promise.resolve(null)
       ]);
       if(s.serverSettingsID!==serverID)return;
-      s.serverBoost=boost;s.serverInvites=invites?.invites||[];
+      s.serverBoost=boost;s.serverInvites=invites?.invites||[];s.serverMembers=members?.members||[];s.serverMemberError=members?.error||'';
     }catch(error){s.serverSettingsError=error.message;}
     if(s.page==='server-settings'&&s.serverSettingsID===serverID)this.render();
   }
@@ -727,6 +739,12 @@ class OrbyteApp extends HTMLElement {
     const data=await request(`/api/servers/${id(serverID)}/channels`);
     this.state.channels=this.state.channels.filter(channel=>channel.server_id!==serverID).concat(data.channels||[]);
     this.state.categories=this.state.categories.filter(category=>category.server_id!==serverID).concat(data.categories||[]);
+    if(this.state.page==='server-settings')this.render();
+  }
+  async refreshServerSettingsMembers() {
+    const serverID=this.state.serverSettingsID;if(!serverID)return;
+    const result=await request(`/api/servers/${id(serverID)}/members`);
+    this.state.serverMembers=result.members||[];this.state.serverMemberError='';
     if(this.state.page==='server-settings')this.render();
   }
   async openPost(postID) {
