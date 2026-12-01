@@ -1,4 +1,4 @@
-const CACHE = 'orbyte-pwa-shell-v18';
+const CACHE = 'orbyte-pwa-shell-v19';
 const SHELL = ['/pwa/', '/pwa/index.html', '/pwa/styles.css', '/pwa/app.js', '/pwa/api.js', '/pwa/calls.js', '/pwa/messages.js', '/pwa/security.js', '/pwa/notifications.js', '/pwa/onboarding.js', '/pwa/channels.js', '/pwa/media.js', '/pwa/qrcode.min.js', '/pwa/leaflet.js', '/pwa/leaflet.css', '/pwa/manifest.webmanifest', '/pwa/icon-192.png', '/pwa/icon-512.png', '/assets/icon.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
