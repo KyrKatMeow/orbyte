@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 49184)
-Total output lines: 1195
+Warning: truncated output (original token count: 50209)
+Total output lines: 1210
 
 import { request, saveSession, session } from './api.js';
 import { CallService } from './calls.js';
@@ -320,7 +320,7 @@ class OrbyteApp extends HTMLElement {
   renderUserProfile() {
     const user=this.state.viewedProfile;if(!user){this.state.page='app';this.render();return;}
     const color1=/^#[\da-f]{6}$/i.test(user.banner_color_1||'')?user.banner_color_1:'#5965f2',color2=/^#[\da-f]{6}$/i.test(user.banner_color_2||'')?user.banner_color_2:'#202438';
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','user-profile-close')}<h1>Profile</h1></header><main class="content"><div class="content-inner"><section class="card profile-card"><div class="profile-banner" style="background:linear-gradient(${Math.max(0,Math.min(360,Number(user.profile_gradient_angle||135)))}deg,${color1},${color2})"></div>${avatar(user)}<h2>${escape(user.display_name||user.username)}</h2><p class="hint">@${escape(user.username)}${user.discriminator?` · ${escape(user.discriminator)}`:''}</p>${user.about?`<p>${escape(user.about)}</p>`:''}${user.presence_status?`<p class="hint">${escape(user.presence_status)}</p>`:''}${user.profile_links?.length?`<div class="profile-links">${user.profile_links.map(link=>`<a href="${escape(link.url)}" target="_blank" rel="noopener noreferrer">${escape(link.title||link.url)}</a>`).join('')}</div>`:''}${user.mutual_servers?.length?`<h3>Mutual servers</h3><p class="hint">${user.mutual_servers.map(server=>escape(server.name)).join(' · ')}</p>`:''}</section><div class="card">${button('Message','user-profile-message','full')}${button(this.state.viewedProfileBlocked?'Unblock':'Block','user-profile-block','secondary full')}${button('Report profile','user-profile-report','plain full')}</div></div></main></div>`;
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','user-profile-close')}<h1>Profile</h1></header><main class="content"><div class="content-inner"><section class="card profile-card"><div class="profile-banner" style="background:linear-gradient(${Math.max(0,Math.min(360,Number(user.profile_gradient_angle||135)))}deg,${color1},${color2})"></div>${avatar(user)}<h2>${escape(user.display_name||user.username)}</h2><p class="hint">@${escape(user.username)}${user.discriminator?` · ${escape(user.discriminator)}`:''}</p>${user.about?`<p>${escape(user.about)}</p>`:''}${user.presence_status?`<p class="hint">${escape(user.presence_status)}</p>`:''}${user.profile_links?.length?`<div class="profile-links">${user.profile_links.map(link=>`<a href="${escape(link.url)}" target="_blank" rel="noopener noreferrer">${escape(link.display_text||link.label||link.url)}</a>`).join('')}</div>`:''}${user.mutual_servers?.length?`<h3>Mutual servers</h3><p class="hint">${user.mutual_servers.map(server=>escape(server.name)).join(' · ')}</p>`:''}</section><div class="card">${button('Message','user-profile-message','full')}${button(this.state.viewedProfileBlocked?'Unblock':'Block','user-profile-block','secondary full')}${button('Report profile','user-profile-report','plain full')}</div></div></main></div>`;
   }
   async loadUserProfile(userID) {
     const s=this.state;if(!userID)return;
@@ -484,27 +484,7 @@ class OrbyteApp extends HTMLElement {
     this.saveServerFolders();this.render();
   }
   renderPollCreate() {
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','poll-close')}<h1>Create poll</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Ask a question</h2><form data-form="poll-create"><div class="card"><div class="row"><label for="poll-question">Question</label><input id="poll-question" name="question" maxlength="180" minlength="2" required></div></div><h3>Options</h3><div class="card" id="poll-options">${Array.from({length:this.pollOptionCount||2},(_,index)=>`<div class="row"><label for="poll-option-${index}">Option ${index+1}</label><input id="poll-option-${index}" name="option" maxlen…9184 tokens truncated…>${button(call.muted?'Unmute':'Mute','call-mute','secondary')}${button(call.deafened?'Enable sound':'Mute sound','call-sound','secondary')}${button('End call','call-end','danger')}</div></div>`;
-    } else {
-      panel.innerHTML=`<div class="call-panel"><div class="call-symbol">☎</div><h2>${escape(incoming.display_name || 'Incoming call')}</h2><p>is calling you on Orbyte</p><div class="call-actions">${button('Decline','call-reject','danger')}${button('Answer','call-accept','primary')}</div></div>`;
-    }
-    this.append(panel);
-  }
-  toast(message) { const el = document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); el.textContent=message; this.append(el); setTimeout(() => el.remove(), 3000); }
-  async onClick(event) {
-    const target = event.target.closest('button'); if (!target) return;
-    const s=this.state;
-    try {
-      if (target.dataset.action === 'beta-accept') {
-        localStorage.setItem(this.betaConsentKey(), String(Date.now()));
-        s.page=s.betaReturnPage||'app'; s.betaReturnPage=null; this.render();
-        if(s.page==='app' && !s.conversation) await this.showServerOnboarding(s.selectedServer);
-        this.offerInstall();
-      }
-      else if (target.dataset.action === 'beta-stable') { location.href='https://orbyte.fun/pwa/'; }
-      else if (target.dataset.action === 'folder-create') { s.page='folder-create';this.render(); }
-      else if (target.dataset.action === 'folder-create-close') { s.page='app';this.render(); }
-      else if (target.dataset.folderDelete) { const folder=s.serverFolders.find(item=>item.id===target.dataset.folderDelete);if(!folder)return;if(!confirm(`Delete the "${folder.name}" folder? Its servers will stay in your account.`))return;s.serverFolders=s.serverFolders.filter(item=>item.id!==folder.id);s.expandedFolders=(s.expandedFolders||[]).filter(folderID=>folderID!==folder.id);this.saveServerFolders();this.render(); }
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','poll-close')}<h1>Create poll</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Ask a question</h2><form data-form="poll-create"><div class="card"><div class="row"><label for="poll-question">Question</label><input id="poll-question" name="question" maxlength="180" minlength="2" required></div></div><h3>Options</h3><div class="card" id="poll-options">${Array.from({length:this.pollOptionCount||2},(_,index)=>`<div class="row"><label for="poll-option-${index}">Option ${index+1}</label><input id="poll-option-${index}" n…10209 tokens truncated…return;if(!confirm(`Delete the "${folder.name}" folder? Its servers will stay in your account.`))return;s.serverFolders=s.serverFolders.filter(item=>item.id!==folder.id);s.expandedFolders=(s.expandedFolders||[]).filter(folderID=>folderID!==folder.id);this.saveServerFolders();this.render(); }
       else if (target.dataset.mode) { s.mode=target.dataset.mode; s.error=''; this.render(); }
       else if (target.dataset.serverMode) { s.serverMode=target.dataset.serverMode; s.error='';this.render(); }
       else if (target.dataset.tab) { s.tab=target.dataset.tab; if(s.tab==='feed')await this.loadFeed();else if(s.tab==='map')await this.loadMap();else this.render(); }
@@ -613,8 +593,10 @@ class OrbyteApp extends HTMLElement {
         this.renderInstall();
       }
       else if (target.dataset.action === 'qr') { s.page='qr';this.render(); }
-      else if (target.dataset.action === 'profile-edit') {s.error='';s.page='profile-edit';this.render();}
+      else if (target.dataset.action === 'profile-edit') await this.loadProfileEditor();
       else if (target.dataset.action === 'profile-close') {s.error='';s.page='app';this.render();}
+      else if (target.dataset.action === 'profile-link-delete') {const linkID=target.dataset.linkId;if(!linkID||!confirm('Delete this profile link?'))return;await request(`/api/profile/links/${id(linkID)}`,{method:'DELETE'});const result=await request('/api/profile/links');s.profileLinks=result.links||[];this.render();this.toast('Profile link deleted.');}
+      else if (target.dataset.action === 'profile-link-move') {const links=(s.profileLinks||[]).slice().sort((a,b)=>Number(a.position||0)-Number(b.position||0)),from=links.findIndex(link=>link.id===target.dataset.linkId),to=from+Number(target.dataset.direction||0);if(from<0||to<0||to>=links.length)return;const [link]=links.splice(from,1);links.splice(to,0,link);await request('/api/profile/links/reorder',{method:'POST',body:{ids:links.map(item=>item.id)}});s.profileLinks=links.map((item,position)=>({...item,position}));this.render();}
       else if (target.dataset.action === 'security-open') await this.loadSecurity();
       else if (target.dataset.action === 'security-close') {s.backupCodes=[];s.removePasskey=null;s.page='app';this.render();}
       else if (target.dataset.action === 'notifications-open') {s.page='notifications';this.render();}
@@ -829,6 +811,11 @@ class OrbyteApp extends HTMLElement {
         if(result.user)s.me=result.user;
         for(const [kind,file] of [['avatar',avatarFile],['banner',bannerFile]])if(file?.size)await request(`/api/profile/media?kind=${kind}`,{method:'POST',body:file});
         await this.bootstrap({onboarding:false});s.page='app';s.tab='you';this.render();this.toast('Profile saved.');
+      } else if (['profile-link-create','profile-link-edit'].includes(form.dataset.form)) {
+        const data=new FormData(form),body={type:String(values.type||''),url:String(values.url||'').trim(),display_text:String(values.display_text||'').trim(),label:String(values.label||'').trim(),visible:data.has('visible')?1:0};
+        const linkID=form.dataset.linkId;
+        await request(form.dataset.form==='profile-link-create'?'/api/profile/links':`/api/profile/links/${id(linkID)}`,{method:form.dataset.form==='profile-link-create'?'POST':'PATCH',body});
+        const result=await request('/api/profile/links');s.profileLinks=result.links||[];this.render();this.toast(form.dataset.form==='profile-link-create'?'Profile link added.':'Profile link saved.');
       } else if (form.dataset.form === 'saved-settings') {
         const name=String(values.display_name||'').trim(),file=values.avatar;if(!name||name.length>40)throw new Error('Enter a Saved Messages name up to 40 characters.');
         if(file?.size){if(file.size>2*1024*1024)throw new Error('Saved Messages avatars must be 2 MB or smaller.');if(!/^image\/(png|jpeg|webp|gif)$/i.test(file.type))throw new Error('Use a PNG, JPEG, WebP or GIF image.');}
