@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 50209)
-Total output lines: 1210
+Warning: truncated output (original token count: 51003)
+Total output lines: 1223
 
 import { request, saveSession, session } from './api.js';
 import { CallService } from './calls.js';
@@ -113,6 +113,7 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'support-new') { this.renderSupportNew(); return; }
     if (s.page === 'support-detail') { this.renderSupportDetail(); return; }
     if (s.page === 'support-article') { this.renderSupportArticle(); return; }
+    if (s.page === 'group-create') { this.renderGroupCreate(); return; }
     if (s.page === 'beta-consent') { this.renderBetaConsent(); return; }
     if (s.page === 'server-entry') { this.renderServerEntry(); return; }
     if (s.page === 'friend-qr') { this.renderFriendQR(); return; }
@@ -311,6 +312,10 @@ class OrbyteApp extends HTMLElement {
     const s=this.state,article=s.supportArticle;
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','support-back')}<h1>Help article</h1></header><main class="content"><div class="content-inner">${s.supportArticleLoading?'<p class="empty">Loading article…</p>':s.supportArticleError?`<p class="error">${escape(s.supportArticleError)}</p>`:`<article class="card support-article"><p class="eyebrow">${escape(article?.category||'Orbyte Help')}</p><h2 class="large-title">${escape(article?.title||'')}</h2>${article?.summary?`<p class="hint">${escape(article.summary)}</p>`:''}<div class="support-article-body">${escape(article?.markdown||'')}</div><small>Updated ${article?.updated_at?escape(new Date(Number(article.updated_at)).toLocaleDateString()):'recently'}</small></article>${button('Back to help articles','support-articles','secondary full')}`}</div></main></div>`;
   }
+  renderGroupCreate() {
+    const s=this.state;
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','group-create-close')}<h1>New group</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Start a group chat</h2><p class="hint">Choose 2–9 friends. You can rename the group after creating it.</p><form data-form="group-create"><div class="card channel-create"><label for="group-name">Group name (optional)</label><input id="group-name" name="name" maxlength="60" placeholder="Name this group"><fieldset><legend>Friends</legend>${(s.friends||[]).map(friend=>`<label class="onboarding-choice"><input type="checkbox" name="user_id" value="${escape(friend.user_id)}"><span>${avatar(friend)} ${escape(friend.display_name||friend.username)}</span></label>`).join('')||'<p class="empty">Add friends before making a group.</p>'}</fieldset><p class="error" role="alert">${escape(s.groupCreateError||'')}</p><button class="button full" ${s.groupCreating?'disabled':''}>${s.groupCreating?'Creating…':'Create group'}</button></div></form></div></main></div>`;
+  }
   async loadSupportArticles(query='') {
     const s=this.state;s.supportQuery=query;s.supportLoading=true;s.supportError='';this.render();
     try {const result=await request(`/api/public/support/articles?${new URLSearchParams({limit:'60',q:query})}`);s.supportArticles=result.articles||[];s.supportSection='articles';}
@@ -474,25 +479,7 @@ class OrbyteApp extends HTMLElement {
     this.state.expandedFolders=this.state.expandedFolders||[];
   }
   saveServerFolders() {
-    const key=`orbyte.pwa.server-folders.${this.state.me?.id||''}`;
-    localStorage.setItem(key,JSON.stringify(this.state.serverFolders||[]));
-  }
-  moveServerToFolder(serverID,folderID) {
-    const s=this.state;
-    for(const folder of s.serverFolders||[])folder.server_ids=folder.server_ids.filter(id=>id!==serverID);
-    if(folderID){const folder=s.serverFolders.find(item=>item.id===folderID);if(folder&&!folder.server_ids.includes(serverID))folder.server_ids.push(serverID);}
-    this.saveServerFolders();this.render();
-  }
-  renderPollCreate() {
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','poll-close')}<h1>Create poll</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Ask a question</h2><form data-form="poll-create"><div class="card"><div class="row"><label for="poll-question">Question</label><input id="poll-question" name="question" maxlength="180" minlength="2" required></div></div><h3>Options</h3><div class="card" id="poll-options">${Array.from({length:this.pollOptionCount||2},(_,index)=>`<div class="row"><label for="poll-option-${index}">Option ${index+1}</label><input id="poll-option-${index}" n…10209 tokens truncated…return;if(!confirm(`Delete the "${folder.name}" folder? Its servers will stay in your account.`))return;s.serverFolders=s.serverFolders.filter(item=>item.id!==folder.id);s.expandedFolders=(s.expandedFolders||[]).filter(folderID=>folderID!==folder.id);this.saveServerFolders();this.render(); }
-      else if (target.dataset.mode) { s.mode=target.dataset.mode; s.error=''; this.render(); }
-      else if (target.dataset.serverMode) { s.serverMode=target.dataset.serverMode; s.error='';this.render(); }
-      else if (target.dataset.tab) { s.tab=target.dataset.tab; if(s.tab==='feed')await this.loadFeed();else if(s.tab==='map')await this.loadMap();else this.render(); }
-      else if (target.dataset.server) { s.selectedServer=target.dataset.server; const data=await request(`/api/servers/${id(s.selectedServer)}/channels`); s.channels=s.channels.filter(c=>c.server_id!==s.selectedServer).concat(data.channels || []);s.categories=s.categories.filter(c=>c.server_id!==s.selectedServer).concat(data.categories||[]);this.render(); await this.showServerOnboarding(s.selectedServer); }
-      else if (target.dataset.channel) { const c=s.channels.find(x=>x.id===target.dataset.channel); if(c)await this.openChannel(c); }
-      else if (target.dataset.report) { s.reportMessageID=target.dataset.report;s.reportError='';s.page='message-report';this.render(); }
-      else if (target.dataset.remind) { const message=s.messages.find(item=>item.id===target.dataset.remind);s.reminderSourceMessageID=message?.id||null;s.reminderSourceKind=s.conversation?.kind||null;s.reminderDraft=message?.content?.slice(0,500)||'';await this.loadReminders();this.querySelector('#reminder-text')?.focus(); }
-      else if (target.dataset.reminderDelete) { if(!confirm('Cancel this reminder?'))return;await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
+…11003 tokens truncated…await request(`/api/reminders/${id(target.dataset.reminderDelete)}`,{method:'DELETE'});await this.loadReminders();this.toast('Reminder cancelled.'); }
       else if (target.dataset.memberKick) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberKick);if(!member||!confirm(`Remove ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/members/${id(member.id)}`,{method:'DELETE'});await this.refreshServerSettingsMembers();this.toast('Member removed.'); }
       else if (target.dataset.memberBan) { const member=s.serverMembers?.find(item=>item.id===target.dataset.memberBan);if(!member||!confirm(`Ban ${member.display_name||member.username} from this server?`))return;await request(`/api/servers/${id(s.serverSettingsID)}/bans`,{method:'POST',body:{user_id:member.id,reason:''}});await this.refreshServerSettingsMembers();this.toast('Member banned.'); }
       else if (target.dataset.channelPermissions) await this.loadChannelPermissions(target.dataset.channelPermissions);
@@ -511,7 +498,7 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.inviteRevoke) {if(!confirm('Revoke this invite?'))return;await request(`/api/servers/${id(s.serverSettingsID)}/invites/${id(target.dataset.inviteRevoke)}`,{method:'DELETE'});await this.loadServerSettings(s.serverSettingsID);}
       else if (target.dataset.feedChannel) {const channel=s.channels.find(item=>item.id===target.dataset.feedChannel);if(channel){s.tab='servers';s.selectedServer=channel.server_id;await this.openChannel(channel);}else this.toast('This channel is unavailable.');}
       else if (target.dataset.eventDelete) {if(!confirm('Delete this event?'))return;await request(`/api/calendar-events/${id(target.dataset.eventDelete)}`,{method:'DELETE'});await this.loadCalendar();this.toast('Event deleted.');}
-      else if (target.dataset.dm) { const dm=s.dms.find(x=>x.id===target.dataset.dm); await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Message'); }
+      else if (target.dataset.dm) { const dm=s.dms.find(x=>x.id===target.dataset.dm); await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Message',{is_group:!!dm.is_group,owner_id:dm.owner_id}); }
       else if (target.dataset.friend) { const result=await request('/api/dms',{method:'POST',body:{user_id:target.dataset.friend}}); await this.bootstrap(); const dm=s.dms.find(x=>x.id===result.conversation_id); await this.openConversation('dm',result.conversation_id,dm?.display_name||'Message'); }
       else if (target.dataset.userProfile) await this.loadUserProfile(target.dataset.userProfile);
       else if (target.dataset.suggestionAdd) {await request('/api/friends/requests',{method:'POST',body:{user_id:target.dataset.suggestionAdd}});await this.loadFriendSuggestions();this.toast('Friend request sent.');}
@@ -624,6 +611,9 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'support-new') {s.page='support-new';s.supportFormError='';this.render();}
       else if (target.dataset.action === 'support-back') {s.page='support';this.render();}
       else if (target.dataset.action === 'support-articles') {s.supportSection='articles';this.render();}
+      else if (target.dataset.action === 'group-create-open') {s.groupCreateError='';s.page='group-create';this.render();}
+      else if (target.dataset.action === 'group-create-close') {s.groupCreateError='';s.page='app';this.render();}
+      else if (target.dataset.action === 'group-rename') {const dm=s.dms.find(item=>item.id===s.conversation?.id);if(!dm?.is_group||dm.owner_id!==s.me?.id)throw new Error('Only the group owner can rename this chat.');const name=prompt('Group name',dm.name||'');if(name===null)return;await request(`/api/dms/${id(dm.id)}`,{method:'PATCH',body:{name:name.trim()}});await this.bootstrap({onboarding:false});const updated=s.dms.find(item=>item.id===dm.id);if(s.conversation?.id===dm.id)s.conversation.name=updated?.display_name||updated?.name||name.trim()||'Group chat';this.render();}
       else if (target.dataset.action === 'qr-close') { s.page='app';this.render(); }
       else if (target.dataset.action === 'user-profile-close') {s.viewedProfile=null;s.page='app';this.render();}
       else if (target.dataset.action === 'user-profile-message') {const user=s.viewedProfile;if(!user)throw new Error('This profile is unavailable.');const result=await request('/api/dms',{method:'POST',body:{user_id:user.id}});await this.bootstrap({onboarding:false});const dm=s.dms.find(item=>item.id===result.conversation_id);if(dm)await this.openConversation('dm',dm.id,dm.display_name||user.display_name||user.username);}
@@ -683,6 +673,11 @@ class OrbyteApp extends HTMLElement {
         s.surveySaving=true;s.surveyError='';this.renderSurvey();
         try {await request(`/api/surveys/${id(survey.id)}/responses`,{method:'POST',body:{answers}});s.availableSurvey=null;s.surveySaving=false;s.surveyThanks=true;s.page='survey-thanks';this.render();}
         catch(error){s.surveySaving=false;s.surveyError=error.message;this.renderSurvey();}
+      } else if (form.dataset.form === 'group-create') {
+        const data=new FormData(form),userIDs=data.getAll('user_id').map(String);if(userIDs.length<2||userIDs.length>9)throw new Error('Choose between 2 and 9 friends.');
+        s.groupCreating=true;s.groupCreateError='';this.renderGroupCreate();
+        try {const result=await request('/api/group-dms',{method:'POST',body:{user_ids:userIDs,name:String(values.name||'').trim()}});s.groupCreating=false;await this.bootstrap({onboarding:false});s.tab='messages';const dm=s.dms.find(item=>item.id===result.conversation_id);if(dm)await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Group chat',{is_group:true,owner_id:dm.owner_id});else throw new Error('Group chat was created but could not be opened.');}
+        catch(error){s.groupCreating=false;s.groupCreateError=error.message;this.renderGroupCreate();}
       } else if (form.dataset.form === 'support-create') {
         const subject=String(values.subject||'').trim(),message=String(values.message||'').trim();if(subject.length<3||!message)throw new Error('Add a subject and describe what you need help with.');
         s.supportSaving=true;s.supportFormError='';this.renderSupportNew();
@@ -861,9 +856,9 @@ class OrbyteApp extends HTMLElement {
       this.offerInstall();
     } catch(error) {s.page=pending?.returnPage||'auth';s.captcha=null;s.pending=null;s.error=error.message;this.render();}
   }
-  async openConversation(kind, conversationID, name) {
+  async openConversation(kind, conversationID, name, metadata = {}) {
     const data=await request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/messages?limit=50`);
-    this.draft='';this.files=[];this.reply=null;this.editing=null;this.state.conversation={kind,id:conversationID,name,hasMore:!!data.has_more};this.state.messages=data.messages||[];this.render();
+    this.draft='';this.files=[];this.reply=null;this.editing=null;this.state.conversation={kind,id:conversationID,name,hasMore:!!data.has_more,...metadata};this.state.messages=data.messages||[];this.render();
     request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/read`,{method:'POST'}).catch(()=>{});
   }
   async openChannel(channel) {
