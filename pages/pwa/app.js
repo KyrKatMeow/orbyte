@@ -15,7 +15,7 @@ const button = (label, action, style = 'plain') => `<button type="button" class=
 class OrbyteApp extends HTMLElement {
   constructor() {
     super();
-    this.state = { page: 'loading', mode: 'login', tab: 'servers', me: null, servers: [], channels: [], dms: [], friends: [], requests: [], selectedServer: null, conversation: null, messages: [], feed: [], error: '', busy: false, captcha: null, pending: null };
+    this.state = { page: 'loading', mode: 'login', tab: 'servers', me: null, servers: [], channels: [], dms: [], friends: [], requests: [], messageRequests: [], selectedServer: null, conversation: null, messages: [], feed: [], error: '', busy: false, captcha: null, pending: null };
     this.installEvent = null;
     this.calls = new CallService();
     this.refreshTimer = null;
@@ -68,10 +68,12 @@ class OrbyteApp extends HTMLElement {
   }
   async bootstrap({ onboarding = true } = {}) {
     const data = await request('/api/bootstrap/core');
-    Object.assign(this.state, { me: data.me, servers: data.servers || [], channels: data.channels || [], categories: data.categories || [], dms: data.dms || [], friends: data.friends || [], requests: data.friend_requests || [], page: 'app', error: '' });
+    Object.assign(this.state, { me: data.me, servers: data.servers || [], channels: data.channels || [], categories: data.categories || [], dms: data.dms || [], friends: data.friends || [], requests: data.friend_requests || [], sentRequests: data.sent_friend_requests || [], messageRequests: data.message_requests || [], page: 'app', error: '' });
     this.loadServerFolders();
     if (!this.state.servers.some(server => server.id === this.state.selectedServer)) this.state.selectedServer = this.state.servers[0]?.id || null;
     if (!this.state.me) throw new Error('Your account could not be loaded.');
+    this.storeCurrentAccount();
+    this.state.accountAddMode=false;this.state.previousAccountToken='';
     this.calls.monitor();
     this.startRefresh();
     let linkError='';
@@ -96,12 +98,14 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'wallet-guide') { this.renderWalletGuide(); return; }
     if (s.page === 'message-report') { this.renderMessageReport(); return; }
     if (s.page === 'reminders') { this.renderReminders(); return; }
+    if (s.page === 'saved-settings') { this.renderSavedSettings(); return; }
+    if (s.page === 'account-switch') { this.renderAccountSwitcher(); return; }
     if (s.page === 'beta-consent') { this.renderBetaConsent(); return; }
     if (s.page === 'server-entry') { this.renderServerEntry(); return; }
     if (s.page === 'friend-qr') { this.renderFriendQR(); return; }
     if (s.page === 'profile-edit') { this.renderProfileEdit(); return; }
     if (s.page === 'wrapped') { this.renderWrapped(); return; }
-    if (s.page === 'security') { this.renderSecurity(); return; }
+    if (s.page === 'security') { this.renderSecurity(); this.enhanceSecurity(); return; }
     if (s.page === 'password-reset') { this.renderPasswordReset(); return; }
     if (s.page === 'discovery') { this.renderDiscovery(); return; }
     if (s.page === 'discovery-detail') { this.renderDiscoveryDetail(); return; }
@@ -121,7 +125,7 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'thread-create') { this.renderThreadCreate(); return; }
     if (s.page === 'threads-list') { this.renderThreadsList(); return; }
     if (s.page === 'thread') { this.renderThread(); return; }
-    if (s.page === 'auth') { this.renderAuth(); return; }
+    if (s.page === 'auth') { this.renderAuth(); if(s.accountAddMode)this.querySelector('.screen-content')?.insertAdjacentHTML('beforeend',button('Cancel adding account','account-add-cancel','secondary full')); return; }
     this.renderApp();
     } finally {
       if (this.isBetaHost() && !this.querySelector('.beta-banner')) this.insertAdjacentHTML('afterbegin', '<div class="beta-banner" role="status">BETA · This Orbyte client may be unstable</div>');
@@ -189,6 +193,32 @@ class OrbyteApp extends HTMLElement {
     const s=this.state;
     const localDate=new Date(Date.now()+3600000-Date.now()%60000);const dateValue=new Date(localDate.getTime()-localDate.getTimezoneOffset()*60000).toISOString().slice(0,16);
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','reminders-close')}<h1>Reminders</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Your reminders</h2><p class="hint">Reminders are delivered to Saved Messages.</p><form data-form="reminder-create"><div class="card channel-create"><label for="reminder-text">Reminder</label><textarea id="reminder-text" name="text" rows="3" maxlength="1000" required placeholder="What should Orbyte remind you about?">${escape(s.reminderDraft||'')}</textarea><label for="reminder-time">When</label><input id="reminder-time" name="remind_at" type="datetime-local" min="${dateValue}" value="${dateValue}" required><button class="button full">Set reminder</button></div></form>${s.remindersLoading?'<p class="empty">Loading reminders…</p>':s.remindersError?`<p class="error">${escape(s.remindersError)}</p>`:`<div class="card">${(s.personalReminders||[]).map(reminder=>`<div class="row reminder-row"><span class="detail"><strong>${escape(reminder.text)}</strong><small>${escape(new Date(Number(reminder.remind_at)).toLocaleString())} · ${escape(reminder.status)}</small></span>${reminder.status==='pending'?`<button class="button plain" data-reminder-delete="${escape(reminder.id)}">Cancel</button>`:''}</div>`).join('')||'<p class="empty">No reminders yet.</p>'}</div>`}</div></main></div>`;
+  }
+  renderSavedSettings() {
+    const s=this.state,settings=s.savedMessageSettings||{display_name:'Saved Messages',avatar_url:'/assets/icon.png'};
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','saved-settings-close')}<h1>Saved Messages</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Your private chat</h2><p class="hint">Messages and reminders here are private to your account.</p>${s.savedSettingsError?`<p class="error">${escape(s.savedSettingsError)}</p>`:''}${s.savedSettingsLoading?'<p class="empty">Loading your private chat…</p>':`<form data-form="saved-settings"><div class="card channel-create"><label for="saved-name">Saved Messages name</label><input id="saved-name" name="display_name" value="${escape(settings.display_name||'Saved Messages')}" maxlength="40" required><label for="saved-avatar">Change avatar · image up to 2 MB</label><input id="saved-avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><button class="button secondary full">Save</button></form>${button('Open Saved Messages','saved-open','full')}${button('Your reminders','reminders-open','plain full')}<h3>Private by design</h3><p class="hint">Only you can see your Saved Messages and reminders.</p>`}</div></main></div>`;
+  }
+  renderAccountSwitcher() {
+    const s=this.state,accounts=s.savedAccounts||[];
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','account-switch-close')}<h1>Switch account</h1></header><main class="content"><div class="content-inner"><h2 class="large-title">Your accounts</h2><p class="hint">Saved sessions stay in this browser on this device.</p><div class="card">${accounts.map(account=>`<div class="row">${avatar(account)}<span class="detail"><strong>${escape(account.display_name||account.username||'Orbyte account')}</strong><small>@${escape(account.username||'')}</small>${account.id===s.me?.id?'<small class="hint">Current account</small>':''}</span>${account.id!==s.me?.id?`<button class="button plain" data-account-switch="${escape(account.id)}">Switch</button>`:''}<button class="button plain" data-account-forget="${escape(account.id)}">Remove</button></div>`).join('')||'<p class="empty">No saved accounts.</p>'}</div>${button('Add another account','account-add','full')}</div></main></div>`;
+  }
+  savedAccounts() { try {const value=JSON.parse(localStorage.getItem('orbyte.pwa.accounts')||'[]');return Array.isArray(value)?value.filter(item=>item&&item.id&&item.token):[];} catch{return [];} }
+  storeCurrentAccount() {
+    const me=this.state.me,token=session.token;if(!me||!token)return;
+    const accounts=this.savedAccounts().filter(item=>item.id!==me.id);accounts.unshift({id:me.id,username:me.username||'',display_name:me.display_name||me.username||'Orbyte account',avatar_url:me.avatar_url||'',token});
+    localStorage.setItem('orbyte.pwa.accounts',JSON.stringify(accounts.slice(0,8)));this.state.savedAccounts=accounts.slice(0,8);
+  }
+  async switchSavedAccount(accountID) {
+    const s=this.state,account=this.savedAccounts().find(item=>item.id===accountID);if(!account)return;
+    const previousToken=session.token,snapshot={...s};session.token=account.token;s.page='loading';s.conversation=null;this.render();
+    try {await this.bootstrap({onboarding:false});s.conversation=null;s.tab='servers';this.render();}
+    catch(error){session.token=previousToken;Object.assign(s,snapshot);s.page='account-switch';this.render();this.toast(error.message);}
+  }
+  async loadSavedSettings() {
+    const s=this.state;s.page='saved-settings';s.savedSettingsLoading=true;s.savedSettingsError='';this.render();
+    try {const result=await request('/api/saved-messages');s.savedMessageSettings={display_name:result.display_name||'Saved Messages',avatar_url:result.avatar_url||'/assets/icon.png'};}
+    catch(error){s.savedSettingsError=error.message;}
+    finally{s.savedSettingsLoading=false;if(s.page==='saved-settings')this.render();}
   }
   renderNotifications() {
     const status=notificationStatus(this.state.me.id);
@@ -371,9 +401,15 @@ class OrbyteApp extends HTMLElement {
     const s=this.state,settings=s.security;
     this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','security-close')}<h1>Account & security</h1></header><main class="content"><div class="content-inner">${s.securityLoading?'<p class="empty">Loading account security…</p>':s.securityError?`<p class="error">${escape(s.securityError)}</p>${button('Try again','security-open','secondary')}`:settings?`<h2 class="large-title">Security</h2>${s.backupCodes?.length?`<div class="card"><div class="row"><div><strong>Save your recovery codes</strong><p class="hint">These are shown once. Store them somewhere private.</p><code>${s.backupCodes.map(escape).join('<br>')}</code></div></div></div>`:''}<h3>Email verification</h3><div class="card"><div class="row"><span>${settings.email_enabled?'Two-factor authentication enabled':'Two-factor authentication disabled'}</span></div><div class="row"><span class="hint">${settings.email_verified?`Verified email: ${escape(settings.masked_email)}`:'A verified email is required to enable email verification.'}</span></div></div><form data-form="security-email"><div class="card"><div class="row"><label for="twofa-password">Password</label><input id="twofa-password" name="password" type="password" autocomplete="current-password" required></div></div><button class="button secondary full" ${!settings.email_enabled&&!settings.email_verified?'disabled':''}>${settings.email_enabled?'Disable email verification':'Enable email verification'}</button></form><h3>Passkeys</h3><div class="card">${(s.passkeys||[]).map(key=>`<div class="row"><span class="detail">${escape(key.name||'Passkey')}</span><button class="button plain" data-remove-passkey="${escape(key.id)}">Remove</button></div>`).join('')||'<div class="row hint">No passkeys registered.</div>'}</div><form data-form="passkey-add"><div class="card"><div class="row"><label for="passkey-name">Name</label><input id="passkey-name" name="name" value="This device" maxlength="80" required></div><div class="row"><label for="passkey-password">Password</label><input id="passkey-password" name="password" type="password" autocomplete="current-password" required></div></div><button class="button secondary full">Add passkey</button></form>${s.removePasskey?`<form data-form="passkey-remove"><p>Enter your password to remove this passkey.</p><div class="card"><div class="row"><label for="remove-key-password">Password</label><input id="remove-key-password" name="password" type="password" autocomplete="current-password" required></div></div><button class="button danger">Remove passkey</button>${button('Cancel','remove-passkey-cancel')}</form>`:''}<h3>Recovery codes</h3><p class="hint">${Number(settings.backup_codes_remaining||0)} codes remaining. Creating new codes invalidates the old ones.</p><form data-form="backup-codes"><div class="card"><div class="row"><label for="backup-password">Password</label><input id="backup-password" name="password" type="password" autocomplete="current-password" required></div></div><button class="button secondary full">Create new recovery codes</button></form><h3>Active sessions</h3><div class="card">${(s.sessions||[]).map(item=>`<div class="row"><span class="detail">${escape(item.device_name||'Orbyte device')}${item.current?' · This device':''}</span>${item.current?'':`<button class="button plain" data-end-session="${escape(item.id)}">Sign out</button>`}</div>`).join('')||'<div class="row hint">No sessions available.</div>'}</div>`:''}</div></main></div>`;
   }
+  enhanceSecurity() {
+    const s=this.state,inner=this.querySelector('.content-inner');if(!inner||s.securityLoading||s.securityError||!s.security)return;
+    const section=document.createElement('section');section.className='security-maintenance';
+    section.innerHTML=`<h3>Change password</h3><form data-form="password-change"><div class="card channel-create"><label for="current-password">Current password</label><input id="current-password" name="current_password" type="password" autocomplete="current-password" required><label for="replacement-password">New password</label><input id="replacement-password" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><label for="confirm-password">Confirm new password</label><input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required><button class="button secondary full">Update password</button></div></form><h3>Verified email</h3>${s.emailChangePending?`<p class="hint">Enter the verification code sent to ${escape(s.emailChangeAddress||'your new email address')}.</p><form data-form="email-change-verify"><div class="card channel-create"><label for="email-change-code">Verification code</label><input id="email-change-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required><button class="button secondary full">Verify email</button></div></form>${button('Use another email','email-change-reset','plain')}`:`<form data-form="email-change-start"><div class="card channel-create"><label for="replacement-email">New email address</label><input id="replacement-email" name="email" type="email" autocomplete="email" required><button class="button secondary full">Send verification code</button></div></form>`}${button('Sign out all other devices','security-logout-others','danger full')}`;
+    inner.append(section);
+  }
   renderProfileEdit() {
     const me=this.state.me;
-    this.innerHTML=`<div class="shell"><header class="toolbar">${button('Cancel','profile-close')}<h1>Edit profile</h1></header><main class="content"><div class="content-inner"><form data-form="profile"><div class="card"><div class="row"><label for="profile-name">Display name</label><input id="profile-name" name="display_name" value="${escape(me.display_name||'')}" maxlength="32" required></div></div><label for="profile-about">About me</label><div class="card"><div class="row"><textarea id="profile-about" name="about" maxlength="600" rows="5">${escape(me.about||me.bio||'')}</textarea></div></div><p class="hint">Your bio can have up to 190 visible characters.</p><p class="error" role="alert">${escape(this.state.error)}</p><button class="button full">Save</button></form></div></main></div>`;
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('Cancel','profile-close')}<h1>Edit profile</h1></header><main class="content"><div class="content-inner"><form data-form="profile"><h3>Identity</h3><div class="card channel-create"><label for="profile-username">Username</label><input id="profile-username" name="username" value="${escape(me.username||'')}" minlength="2" maxlength="24" autocomplete="username" required><label for="profile-name">Display name</label><input id="profile-name" name="display_name" value="${escape(me.display_name||'')}" maxlength="32" required><label for="profile-about">About me</label><textarea id="profile-about" name="about" maxlength="600" rows="5">${escape(me.about||me.bio||'')}</textarea><p class="hint">Your bio can have up to 190 visible characters.</p></div><h3>Profile images</h3><div class="card channel-create"><label for="profile-avatar">Avatar · PNG, JPEG, WebP or GIF · up to 4 MB</label><input id="profile-avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><label for="profile-banner">Banner · PNG, JPEG, WebP or GIF · up to 8 MB</label><input id="profile-banner" name="banner" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><h3>Profile appearance</h3><div class="card channel-create"><label for="profile-color-1">Banner color</label><input id="profile-color-1" name="banner_color_1" type="color" value="${escape(me.banner_color_1||'#5865f2')}"><label for="profile-color-2">Gradient color</label><input id="profile-color-2" name="banner_color_2" type="color" value="${escape(me.banner_color_2||'#3b3f8f')}"><label for="profile-gradient">Gradient angle</label><input id="profile-gradient" name="profile_gradient_angle" type="range" min="0" max="360" value="${Number(me.profile_gradient_angle||135)}"><label class="legal"><input type="checkbox" name="profile_theme_enabled" ${(me.profile_theme_enabled===undefined||me.profile_theme_enabled===null||!(me.profile_theme_enabled===false||Number(me.profile_theme_enabled)===0))?'checked':''}><span>Use my profile theme</span></label></div><p class="error" role="alert">${escape(this.state.error)}</p><button class="button full">Save profile</button></form></div></main></div>`;
   }
   renderWrapped() {
     const s=this.state, w=s.wrapped;
@@ -403,7 +439,7 @@ class OrbyteApp extends HTMLElement {
       const channels = s.channels.filter(channel => channel.server_id === s.selectedServer && !['map','location'].includes(String(channel.channel_kind || channel.type || '').toLowerCase()));
       body = `<h2 class="large-title">Servers</h2>${this.folderMarkup()}<div class="server-row">${s.servers.filter(server=>!s.serverFolders?.some(folder=>folder.server_ids.includes(server.id))).map(server => `<button data-server="${escape(server.id)}" class="${s.selectedServer===server.id?'selected':''}">${avatar(server)}<span>${escape(server.name)}</span></button>`).join('')}<button data-action="server-entry"><span class="avatar">＋</span><span>Add</span></button><button data-action="folder-create"><span class="avatar">▰</span><span>Folder</span></button><button data-action="discovery-open"><span class="avatar">⌕</span><span>Explore</span></button></div><h3>${escape(s.servers.find(x => x.id === s.selectedServer)?.name || 'Your servers')}</h3><div class="card">${channels.map(channel => `<button class="list-button" data-channel="${escape(channel.id)}"><span>${({voice:'◖',forum:'▤',calendar:'▦',stage:'♫'}[channelKind(channel)]||'#')}</span><span class="detail">${escape(channel.name)}</span><span class="chevron">›</span></button>`).join('') || '<p class="empty">Your channels will appear here.</p>'}</div>`;
     } else if (s.tab === 'messages') {
-      body = `<h2 class="large-title">Messages</h2><div class="card">${s.dms.map(dm => `<button class="list-button" data-dm="${escape(dm.id)}">${avatar(dm)}<span class="detail">${escape(dm.display_name || dm.name || dm.username || 'Conversation')}<small>${escape(dm.last_message || 'Conversation')}</small></span><span class="chevron">›</span></button>`).join('') || '<p class="empty">Your conversations will appear here.</p>'}</div>`;
+      body = `<h2 class="large-title">Messages</h2>${button('Open Saved Messages','saved-open','secondary full')}${s.messageRequests?.length?`<h3>Message requests · ${s.messageRequests.length}</h3><div class="card">${s.messageRequests.map(item=>`<div class="row">${avatar(item)}<span class="detail"><strong>${escape(item.display_name||item.username)}</strong><small>${escape(item.last_message||'Wants to message you')}</small></span><button class="button plain" data-message-request-accept="${escape(item.id)}">Accept</button><button class="button plain" data-message-request-decline="${escape(item.id)}">Decline</button></div>`).join('')}</div>`:''}<div class="card">${s.dms.map(dm => `<button class="list-button" data-dm="${escape(dm.id)}">${avatar(dm)}<span class="detail">${escape(dm.display_name || dm.name || dm.username || 'Conversation')}<small>${escape(dm.last_message || 'Conversation')}</small></span><span class="chevron">›</span></button>`).join('') || '<p class="empty">Your conversations will appear here.</p>'}</div>`;
     } else if (s.tab === 'friends') {
       body = `<h2 class="large-title">Friends</h2><form data-form="friend"><div class="card"><div class="row"><input name="tag" placeholder="Add by username" aria-label="Username" required><button class="button plain">Add</button></div></div></form>${s.requests.length?`<h3>Requests</h3><div class="card">${s.requests.map(person=>`<div class="row">${avatar(person)}<span class="detail">${escape(person.display_name||person.username)}</span><button class="button plain" data-friend-accept="${escape(person.id)}">Accept</button><button class="button plain" data-friend-decline="${escape(person.id)}">Decline</button></div>`).join('')}</div>`:''}<div class="card">${s.friends.map(friend => `<button class="list-button" data-friend="${escape(friend.user_id)}">${avatar(friend)}<span class="detail">${escape(friend.display_name || friend.username)}<small>@${escape(friend.username)}</small></span><span class="chevron">›</span></button>`).join('') || '<p class="empty">Your friends will appear here.</p>'}</div>`;
     } else if (s.tab === 'map') {
@@ -411,9 +447,10 @@ class OrbyteApp extends HTMLElement {
     } else if (s.tab === 'feed') {
       body = this.feedHTML();
     } else {
-      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="reminders-open">Reminders <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button><button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
+      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="saved-settings">Saved Messages & Reminders <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button><button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
     }
     this.innerHTML = `<div class="shell"><header class="toolbar"><h1>${names[s.tab]}</h1>${s.tab==='servers'&&s.selectedServer?button('Settings','server-settings','plain'):''}</header><main class="content"><div class="content-inner">${body}</div></main><nav class="tabbar" aria-label="Main navigation">${Object.entries(names).map(([key,name]) => `<button data-tab="${key}" class="${s.tab===key?'active':''}" ${s.tab===key?'aria-current="page"':''}><span>${{servers:'▦',messages:'◉',friends:'♧',map:'⌖',feed:'▤',you:'●'}[key]}</span>${name}</button>`).join('')}</nav></div>`;
+    if(s.tab==='you')this.querySelector('.content-inner .card:last-child')?.insertAdjacentHTML('beforeend','<button class="list-button" data-action="account-switch-open">Switch account <span class="chevron">›</span></button>');
     if(s.tab==='map'&&!s.mapError)this.drawMap();
   }
   renderConversation() {
@@ -485,10 +522,14 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.dm) { const dm=s.dms.find(x=>x.id===target.dataset.dm); await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Message'); }
       else if (target.dataset.friend) { const result=await request('/api/dms',{method:'POST',body:{user_id:target.dataset.friend}}); await this.bootstrap(); const dm=s.dms.find(x=>x.id===result.conversation_id); await this.openConversation('dm',result.conversation_id,dm?.display_name||'Message'); }
       else if (target.dataset.friendAccept || target.dataset.friendDecline) { const accept=!!target.dataset.friendAccept;const requestID=target.dataset.friendAccept||target.dataset.friendDecline;await request(`/api/friends/requests/${id(requestID)}/${accept?'accept':'decline'}`,{method:'POST'});await this.bootstrap(); }
+      else if (target.dataset.messageRequestAccept || target.dataset.messageRequestDecline) {const accept=!!target.dataset.messageRequestAccept,requestID=target.dataset.messageRequestAccept||target.dataset.messageRequestDecline;await request(`/api/message-requests/${id(requestID)}/${accept?'accept':'decline'}`,{method:'POST'});s.messageRequests=(s.messageRequests||[]).filter(item=>item.id!==requestID);if(accept){await this.bootstrap({onboarding:false});s.tab='messages';const dm=s.dms.find(item=>item.id===requestID);this.render();if(dm)await this.openConversation('dm',dm.id,dm.display_name||dm.name||'Message');}else this.render();this.toast(accept?'Message request accepted.':'Message request declined.');}
       else if (target.dataset.reply) { this.reply=s.messages.find(m=>m.id===target.dataset.reply);this.render();this.querySelector('.composer textarea')?.focus(); }
       else if (target.dataset.edit) { this.editing=s.messages.find(m=>m.id===target.dataset.edit);this.render();this.querySelector('[data-form="edit-message"] textarea')?.focus(); }
       else if (target.dataset.action === 'report-close') {s.reportMessageID=null;s.reportError='';s.page='app';this.render();}
       else if (target.dataset.action === 'reminders-open') await this.loadReminders();
+      else if (target.dataset.action === 'saved-open') {await request('/api/saved-messages');await this.bootstrap({onboarding:false});const dm=s.dms.find(item=>item.is_saved_messages);if(dm)await this.openConversation('dm',dm.id,dm.display_name||'Saved Messages');else throw new Error('Saved Messages could not be opened.');}
+      else if (target.dataset.action === 'saved-settings') await this.loadSavedSettings();
+      else if (target.dataset.action === 'saved-settings-close') {s.page='app';this.render();}
       else if (target.dataset.action === 'reminders-close') {s.page='app';s.reminderSourceMessageID=null;s.reminderSourceKind=null;s.reminderDraft='';this.render();}
       else if (target.dataset.delete) { if(!confirm('Delete this message?'))return;const c=s.conversation;await request(messagePath(c,target.dataset.delete),{method:'DELETE'});if(s.conversation===c){s.messages=s.messages.filter(m=>m.id!==target.dataset.delete);this.render();} }
       else if (target.dataset.react) { const c=s.conversation,message=s.messages.find(m=>m.id===target.dataset.react),emoji=target.dataset.emoji,existing=(message?.reactions||[]).find(r=>r.emoji===emoji),mine=(existing?.user_ids||[]).includes(s.me?.id);await request(`${messagePath(c,target.dataset.react)}/reactions`,{method:mine?'DELETE':'POST',body:{emoji}});if(s.conversation===c && message){const reactions=message.reactions||[];if(existing){existing.user_ids=mine?(existing.user_ids||[]).filter(user=>user!==s.me.id):[...(existing.user_ids||[]),s.me.id];existing.count=Math.max(0,Number(existing.count||0)+(mine?-1:1));message.reactions=reactions.filter(r=>r.count>0);}else message.reactions=[...reactions,{emoji,count:1,user_ids:[s.me.id]}];this.render();} }
@@ -501,6 +542,8 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.discoverServer) {s.discoverySelected=s.discovery.find(server=>server.id===target.dataset.discoverServer);if(s.discoverySelected){s.page='discovery-detail';s.error='';this.render();}}
       else if (target.dataset.removePasskey) {s.removePasskey=target.dataset.removePasskey;this.render();}
       else if (target.dataset.endSession) {if(!confirm('Sign out this device?'))return;await request(`/api/account/sessions/${id(target.dataset.endSession)}`,{method:'DELETE'});await this.loadSecurity();this.toast('Session signed out.');}
+      else if (target.dataset.action === 'email-change-reset') {s.emailChangePending=false;s.emailChangeAddress='';this.render();}
+      else if (target.dataset.action === 'security-logout-others') {if(!confirm('Sign out every other Orbyte session?'))return;const result=await request('/api/account/sessions/logout-others',{method:'POST'});await this.loadSecurity();this.toast(`Signed out ${Number(result.logged_out||0)} other session${Number(result.logged_out)===1?'':'s'}.`);}
       else if (target.dataset.captcha) await this.verifyCaptcha(target.dataset.captcha);
       else if (target.dataset.action === 'install') { s.previousPage=s.page; s.page='install'; this.render(); }
       else if (target.dataset.action === 'server-entry') { s.serverMode='create';s.page='server-entry';s.error='';this.render(); }
@@ -606,7 +649,13 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'back') { s.conversation=null;this.draft='';this.files=[];this.reply=null;this.editing=null;this.render(); }
       else if (target.dataset.action === 'retry') { s.page='loading';this.render();await this.start(); }
       else if (target.dataset.action === 'forget') { session.token='';s.page='auth';this.render(); }
-      else if (target.dataset.action === 'logout') { if(notificationStatus(s.me.id).registered)await disableNotifications(s.me.id);this.calls.stopMonitor();clearInterval(this.refreshTimer);this.refreshTimer=null;await this.calls.end();await request('/api/auth/logout',{method:'POST'}).catch(()=>{});session.token='';s.me=null;s.backupCodes=[];s.security=null;s.passkeys=[];s.sessions=[];s.page='auth';this.render(); }
+      else if (target.dataset.action === 'account-switch-open') {this.storeCurrentAccount();s.savedAccounts=this.savedAccounts();s.page='account-switch';this.render();}
+      else if (target.dataset.action === 'account-switch-close') {s.page='app';this.render();}
+      else if (target.dataset.accountSwitch) await this.switchSavedAccount(target.dataset.accountSwitch);
+      else if (target.dataset.accountForget) {if(target.dataset.accountForget===s.me?.id){this.toast('Sign out before removing the current account.');return;}s.savedAccounts=this.savedAccounts().filter(item=>item.id!==target.dataset.accountForget);localStorage.setItem('orbyte.pwa.accounts',JSON.stringify(s.savedAccounts));this.render();this.toast('Saved account removed from this browser.');}
+      else if (target.dataset.action === 'account-add') {s.previousAccountToken=session.token;this.storeCurrentAccount();s.accountAddMode=true;session.token='';s.mode='login';s.error='';s.page='auth';this.render();}
+      else if (target.dataset.action === 'account-add-cancel') {session.token=s.previousAccountToken||'';s.previousAccountToken='';s.accountAddMode=false;s.page='app';this.render();}
+      else if (target.dataset.action === 'logout') { if(notificationStatus(s.me.id).registered)await disableNotifications(s.me.id);this.calls.stopMonitor();clearInterval(this.refreshTimer);this.refreshTimer=null;await this.calls.end();await request('/api/auth/logout',{method:'POST'}).catch(()=>{});s.savedAccounts=this.savedAccounts().filter(item=>item.id!==s.me?.id);localStorage.setItem('orbyte.pwa.accounts',JSON.stringify(s.savedAccounts));session.token='';s.me=null;s.backupCodes=[];s.security=null;s.passkeys=[];s.sessions=[];s.page='auth';this.render(); }
     } catch (error) { if(error.name!=='AbortError' && error.name!=='NotAllowedError')this.toast(error.message);else this.toast('The request was cancelled.'); }
   }
   async onSubmit(event) {
@@ -720,10 +769,26 @@ class OrbyteApp extends HTMLElement {
       } else if (form.dataset.form === 'edit-message') {
         const c=s.conversation,editing=this.editing;const result=await request(messagePath(c,editing.id),{method:'PATCH',body:{content:values.content}});if(s.conversation===c){s.messages=s.messages.map(m=>m.id===editing.id?{...m,...result.message,content:values.content,edited_at:result.edited_at||Date.now()}:m);this.editing=null;this.render();}
       } else if (form.dataset.form === 'profile') {
-        await request('/api/profile',{method:'PATCH',body:{display_name:values.display_name,about:values.about}});await this.bootstrap();s.tab='you';this.render();this.toast('Profile saved.');
+        const avatarFile=values.avatar,bannerFile=values.banner;for(const [kind,file,limit] of [['avatar',avatarFile,4*1024*1024],['banner',bannerFile,8*1024*1024]])if(file?.size){if(file.size>limit)throw new Error(`${kind==='avatar'?'Avatar':'Banner'} image is too large.`);if(!/^image\/(png|jpeg|webp|gif)$/i.test(file.type))throw new Error('Use a PNG, JPEG, WebP or GIF image.');}
+        const username=String(values.username||'').trim();if(username.length<2||username.length>24)throw new Error('Username must be 2–24 characters.');
+        const result=await request('/api/profile',{method:'PATCH',body:{username,migrate_username:username.toLowerCase()!==String(s.me.username||'').toLowerCase(),display_name:String(values.display_name||'').trim(),about:String(values.about||''),banner_color_1:values.banner_color_1,banner_color_2:values.banner_color_2,profile_gradient_angle:Number(values.profile_gradient_angle),profile_theme_enabled:values.profile_theme_enabled==='on'}});
+        if(result.user)s.me=result.user;
+        for(const [kind,file] of [['avatar',avatarFile],['banner',bannerFile]])if(file?.size)await request(`/api/profile/media?kind=${kind}`,{method:'POST',body:file});
+        await this.bootstrap({onboarding:false});s.page='app';s.tab='you';this.render();this.toast('Profile saved.');
+      } else if (form.dataset.form === 'saved-settings') {
+        const name=String(values.display_name||'').trim(),file=values.avatar;if(!name||name.length>40)throw new Error('Enter a Saved Messages name up to 40 characters.');
+        if(file?.size){if(file.size>2*1024*1024)throw new Error('Saved Messages avatars must be 2 MB or smaller.');if(!/^image\/(png|jpeg|webp|gif)$/i.test(file.type))throw new Error('Use a PNG, JPEG, WebP or GIF image.');}
+        let result=await request('/api/saved-messages',{method:'PATCH',body:{display_name:name}});if(file?.size)result=await request('/api/saved-messages/avatar',{method:'POST',body:file});s.savedMessageSettings={display_name:result.display_name||name,avatar_url:result.avatar_url||s.savedMessageSettings?.avatar_url};this.render();this.toast('Saved Messages updated.');
       } else if (form.dataset.form === 'security-email') {
         const enable=!s.security.email_enabled;if(!enable&&!confirm('Disable email two-factor authentication?'))return;
         const result=await request(`/api/account/2fa/email/${enable?'enable':'disable'}`,{method:'POST',body:{password:values.password}});s.backupCodes=result.backup_codes||[];await this.loadSecurity();this.toast(enable?'Email verification enabled.':'Email verification disabled.');
+      } else if (form.dataset.form === 'password-change') {
+        if(values.new_password!==values.confirm_password)throw new Error('The new passwords do not match.');
+        await request('/api/account/password',{method:'POST',body:{current_password:values.current_password,new_password:values.new_password}});form.reset();this.toast('Password changed.');
+      } else if (form.dataset.form === 'email-change-start') {
+        const email=String(values.email||'').trim().toLowerCase();await request('/api/email/start',{method:'POST',body:{email}});s.emailChangePending=true;s.emailChangeAddress=email;this.render();this.toast('Verification code sent.');
+      } else if (form.dataset.form === 'email-change-verify') {
+        await request('/api/email/verify',{method:'POST',body:{code:String(values.code||'').trim()}});s.emailChangePending=false;s.emailChangeAddress='';await this.bootstrap({onboarding:false});s.tab='you';await this.loadSecurity();this.toast('Email verified.');
       } else if (form.dataset.form === 'passkey-add') {
         const result=await registerPasskey(values.password,values.name);s.backupCodes=result.backup_codes||[];await this.loadSecurity();this.toast(result.warning||'Passkey added.');
       } else if (form.dataset.form === 'passkey-remove') {
@@ -965,8 +1030,8 @@ class OrbyteApp extends HTMLElement {
         } else {
           const result=await request('/api/sync/cursor',{method:'POST',body:{views:[],include_social:true}});
           if(s.conversation || s.page!=='app')return;
-          const changed=JSON.stringify(s.dms)!==JSON.stringify(result.dms||s.dms)||JSON.stringify(s.requests)!==JSON.stringify(result.friend_requests||s.requests);
-          if(result.dms)s.dms=result.dms;if(result.friend_requests)s.requests=result.friend_requests;if(result.friends)s.friends=result.friends;
+          const changed=JSON.stringify(s.dms)!==JSON.stringify(result.dms||s.dms)||JSON.stringify(s.requests)!==JSON.stringify(result.friend_requests||s.requests)||JSON.stringify(s.messageRequests)!==JSON.stringify(result.message_requests||s.messageRequests);
+          if(result.dms)s.dms=result.dms;if(result.friend_requests)s.requests=result.friend_requests;if(result.friends)s.friends=result.friends;if(result.message_requests)s.messageRequests=result.message_requests;
           if(changed && ['servers','messages'].includes(s.tab))this.render();
         }
       } catch { /* Keep the current view and retry on the next interval. */ }
@@ -974,5 +1039,7 @@ class OrbyteApp extends HTMLElement {
   }
 }
 customElements.define('orbyte-app', OrbyteApp);
+
+
 
 
