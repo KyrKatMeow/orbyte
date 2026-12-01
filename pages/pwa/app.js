@@ -1,4 +1,4 @@
-Warning: truncated output (original token count: 46191)
+Warning: truncated output (original token count: 46150)
 Total output lines: 1127
 
 import { request, saveSession, session } from './api.js';
@@ -460,7 +460,7 @@ class OrbyteApp extends HTMLElement {
   }
   renderSecurity() {
     const s=this.state,settings=s.security;
-    this.innerHTML=`<div class="shell"><header…6191 tokens truncated…]).map(reaction=>`<button type="button" class="reaction" data-react="${escape(message.id)}" data-emoji="${escape(reaction.emoji)}">${escape(reaction.emoji)} ${Number(reaction.count||0)}</button>`).join('');
+    this.innerHTML=`<div class="shell"><header…6150 tokens truncated…]).map(reaction=>`<button type="button" class="reaction" data-react="${escape(message.id)}" data-emoji="${escape(reaction.emoji)}">${escape(reaction.emoji)} ${Number(reaction.count||0)}</button>`).join('');
     const poll=message.poll?`<div class="poll"><strong>${escape(message.poll.question)}</strong>${(message.poll.options||[]).map(option=>`<button type="button" data-poll-vote="${escape(message.poll.id)}" data-poll-option="${escape(option.id)}" class="poll-choice ${option.mine?'selected':''}"><span>${escape(option.label)}</span><span>${Number(option.votes||0)}</span></button>`).join('')}<small>${message.poll.multiple?'Choose more than one option':'Choose one option'}</small></div>`:'';
     return `<article class="message ${mine?'mine':''}"><small>${escape(message.display_name||message.username||'')}${message.edited_at?' · edited':''}</small>${message.reply?`<div class="reply-preview">${escape(message.reply.display_name||'Reply')}: ${escape(message.reply.content||'')}</div>`:''}<span>${message.poll&&message.content===message.poll.question?'':escape(message.content||'')}</span>${attachments}${poll}<div class="message-actions">${reactions}${this.state.conversation?.kind==='channel'?`<button type="button" data-message-thread="${escape(message.id)}">${message.thread_id?'Open thread':'Start thread'}</button>`:''}<button type="button" data-reply="${escape(message.id)}">Reply</button><button type="button" data-react="${escape(message.id)}" data-emoji="👍" aria-label="React with thumbs up">👍</button><button type="button" data-report="${escape(message.id)}">Report</button><button type="button" data-remind="${escape(message.id)}">Remind me</button>${mine?`<button type="button" data-edit="${escape(message.id)}">Edit</button><button type="button" data-delete="${escape(message.id)}">Delete</button>`:''}</div></article>`;
   }
