@@ -5,7 +5,7 @@ Check each feature against the current SwiftUI app and its actual API contract,
 then verify the interaction in both iOS Safari and Android Chrome.
 
 - [ ] Authentication: login, signup, CAPTCHA, MFA, passkeys, reset, account switch, recovery.
-- [ ] Servers: create, join, discovery, member onboarding, basic settings, channel and category creation, channel/category editing and deletion, server deletion, searchable member lists with kick/ban actions, role creation/edit/delete/assignment, channel permission overwrites, joining requirements, invites, notifications and boosts are implemented; role ordering and more settings remain. Authenticated checks are still needed.
+- [ ] Servers: create, join, discovery, member onboarding, basic settings, channel and category creation, channel/category editing and deletion, server deletion, searchable member lists with kick/ban actions, role creation/edit/delete/assignment/reordering, channel permission overwrites, joining requirements, invites, notifications and boosts are implemented; more settings remain. Authenticated checks are still needed.
 - [ ] Conversations: history, refresh, attachments, editing, replies, reactions, forum posts, calendar events, polls and threads are implemented; rich content and more conversation controls remain. These flows need authenticated end-to-end checks.
 - [ ] Friends, requests, profiles, QR display/share/save and PWA add links are implemented; wallet guidance explains that Orbyte does not yet issue signed Wallet passes.
 - [ ] Message reporting and personal reminders now use the same backend endpoints as the native app; reports have a PWA form and reminders can be created from a message or the profile tab. Authenticated end-to-end checks remain.
@@ -36,8 +36,9 @@ brings channel/category administration and server deletion into the PWA, and add
 member search with moderation actions and role permissions/assignment. It also adds
 channel-level permission overrides for supported role/member targets with server
 permission-bit limits and backend hierarchy validation, plus owner/manager controls
-for minimum joining account age and verified-email requirements. These flows are
-not yet authenticated end-to-end checked on real devices.
+for minimum joining account age and verified-email requirements. Role order controls
+submit sequential position updates with rollback attempts on failure. These flows
+are not yet authenticated end-to-end checked on real devices.
 
 ## Beta rollout
 
