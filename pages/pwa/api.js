@@ -14,7 +14,7 @@ export const session = {
 export async function request(path, { method = 'GET', body, signal } = {}) {
   const headers = new Headers({ Accept: 'application/json' });
   if (session.token) headers.set('Authorization', `Bearer ${session.token}`);
-  if (body !== undefined && !(body instanceof FormData)) {
+  if (body !== undefined && !(body instanceof FormData) && !(body instanceof Blob)) {
     headers.set('Content-Type', 'application/json');
     body = JSON.stringify(body);
   }
@@ -33,3 +33,4 @@ export function saveSession(result) {
   if (!token) throw new Error('The server did not return a session.');
   session.token = token;
 }
+
