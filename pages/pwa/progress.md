@@ -54,3 +54,5 @@ switching for up to eight saved sessions and a sign-out-all-other-sessions actio
 
 The PWA now loads published account surveys, allows a seven-day snooze, validates and submits answers, and shows a confirmation screen. Social coverage now includes suggested friends, sent and received requests, public profile cards with profile links and mutual servers, report actions, and block/unblock controls. API authorization and profile visibility remain enforced by the existing backend. These interactions still need authenticated device verification.
 
+Account Safety now has a client view for standing level/score, active and expired violations, prior appeals, and submitted reports. Appeal submission uses the backend CAPTCHA challenge and the existing per-violation appeal route. This flow must still be checked with an authenticated account, including restricted-account behavior.
+
