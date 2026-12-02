@@ -1,6 +1,7 @@
 import { beginOperationActivity, finishOperationActivity, getOperationActivity, isReconnecting, noteNetworkFailure, noteNetworkRecovery } from '../ui/operation-activity';
 
-export const API_BASE_URL = 'https://api.orbyte.fun';
+const betaWebHost = typeof window !== 'undefined' && window.location.hostname.toLowerCase().startsWith('beta.');
+export const API_BASE_URL = betaWebHost ? 'https://beta.api.orbyte.fun' : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
 
 /** Normalize Orbyte's mix of absolute CDN URLs and API-relative media paths. */
 export function resolveMediaURL(value?: string | null): string | null {

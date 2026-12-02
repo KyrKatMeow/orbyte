@@ -1,4 +1,6 @@
-const ORIGIN = 'https://api.orbyte.fun';
+const isBetaHost = typeof location !== 'undefined' && location.hostname.toLowerCase().startsWith('beta.');
+export const API_ORIGIN = isBetaHost ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';
+const ORIGIN = API_ORIGIN;
 const TOKEN = 'orbyte.pwa.session';
 
 export const session = {

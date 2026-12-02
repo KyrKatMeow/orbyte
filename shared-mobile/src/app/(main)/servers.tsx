@@ -51,7 +51,7 @@ export default function ServersRoute() {
 }
 
 async function fetchServerChannels(id: string, token: string): Promise<{ channels: Channel[]; categories: any[] }> {
-  const response = await fetch(`https://api.orbyte.fun/api/servers/${encodeURIComponent(id)}/channels`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
+  const response = await fetch(`${API_BASE_URL}/api/servers/${encodeURIComponent(id)}/channels`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || `Could not load channels (${response.status}).`);
   return { channels: result.channels || [], categories: result.categories || [] };

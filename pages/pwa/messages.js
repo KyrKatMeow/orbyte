@@ -1,3 +1,5 @@
+import { API_ORIGIN } from './api.js';
+
 export const conversationPath = conversation => `/api/${conversation.kind === 'dm' ? 'dms' : 'channels'}/${encodeURIComponent(conversation.id)}/messages`;
 export const messagePath = (conversation, messageID) => `/api/${conversation.kind === 'dm' ? 'dm-messages' : 'messages'}/${encodeURIComponent(messageID)}`;
 
@@ -21,7 +23,7 @@ export function mergeMessages(older, current) {
 
 // Only send the session token to Orbyte's own media origin.
 export function protectedMediaURL(value) {
-  const url = new URL(String(value || ''), 'https://api.orbyte.fun');
-  if (url.origin !== 'https://api.orbyte.fun' || !url.pathname.startsWith('/media/')) throw new Error('This attachment address is not supported.');
+  const url = new URL(String(value || ''), API_ORIGIN);
+  if (url.origin !== API_ORIGIN || !url.pathname.startsWith('/media/')) throw new Error('This attachment address is not supported.');
   return url.href;
 }

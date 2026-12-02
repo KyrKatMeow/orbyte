@@ -5,6 +5,7 @@ export default {
         const method = request.method.toUpperCase();
         const isPushHost = url.hostname.toLowerCase() === 'push.orbyte.fun';
         const isBetaHost = url.hostname.toLowerCase().startsWith('beta.');
+        const apiOrigin = isBetaHost ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';
         const isIOSHost = url.hostname.toLowerCase() === 'ios.orbyte.fun';
         const isAltStoreHost = url.hostname.toLowerCase() === 'as.orbyte.fun';
         const isDownloadHost = url.hostname.toLowerCase() === 'download.orbyte.fun';
@@ -20,8 +21,8 @@ export default {
             "img-src 'self' data: blob: https:",
             "media-src 'self' data: blob: https:",
             "font-src 'self' data:",
-            "connect-src 'self' https://api.orbyte.fun wss://api.orbyte.fun https://api.github.com https://api.whop.com https://*.whop.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com",
-            "frame-src 'self' https://*.whop.com https://whop.com https://api.orbyte.fun",
+            "connect-src 'self' https://api.orbyte.fun wss://api.orbyte.fun https://beta.api.orbyte.fun wss://beta.api.orbyte.fun https://api.github.com https://api.whop.com https://*.whop.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com",
+            "frame-src 'self' https://*.whop.com https://whop.com https://api.orbyte.fun https://beta.api.orbyte.fun",
             "worker-src 'self' blob:",
             "manifest-src 'self'",
             "form-action 'self' https://*.whop.com https://whop.com",
@@ -503,7 +504,7 @@ export default {
             const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
             let event = null;
             try {
-                const response = await fetch(`https://api.orbyte.fun/api/events/${encodeURIComponent(decodeURIComponent(eventShareMatch[1]))}`, { headers: { Accept: 'application/json' } });
+                const response = await fetch(`${apiOrigin}/api/events/${encodeURIComponent(decodeURIComponent(eventShareMatch[1]))}`, { headers: { Accept: 'application/json' } });
                 if (response.ok) event = (await response.json()).event || null;
             } catch {}
             if (!event) return friendlyErrorPage('Event unavailable', 'This event may have been removed or the link may be incomplete.', 404);
@@ -513,7 +514,7 @@ export default {
             const host = escapeHTML(event.host_display_name || event.host_username || 'Orbyte member');
             const date = new Date(Number(event.starts_at || 0)).toLocaleString('en', { dateStyle: 'full', timeStyle: 'short' });
             const price = event.is_paid ? escapeHTML(event.price_text || 'Paid') : 'Free';
-            const image = event.cover_image_url ? (String(event.cover_image_url).startsWith('http') ? event.cover_image_url : `https://api.orbyte.fun${event.cover_image_url}`) : '';
+            const image = event.cover_image_url ? (String(event.cover_image_url).startsWith('http') ? event.cover_image_url : `${apiOrigin}${event.cover_image_url}`) : '';
             const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10111a"><title>${title} · Orbyte Events</title><meta name="description" content="${description}"><meta property="og:type" content="website"><meta property="og:title" content="${title} · Orbyte Events"><meta property="og:description" content="${description}">${image ? `<meta property="og:image" content="${escapeHTML(image)}">` : ''}<style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#29245a,#10111a 55%);color:#f7f7fb;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(620px,100%);overflow:hidden;border:1px solid #ffffff20;border-radius:28px;background:#181923;box-shadow:0 30px 100px #0008}.cover{height:250px;background:linear-gradient(135deg,#535cf2,#9d55d9);background-size:cover;background-position:center}.content{padding:26px}.brand{color:#aeb3ff;font-size:12px;letter-spacing:.18em;font-weight:800}.top{display:flex;align-items:center;gap:10px;margin:14px 0}.pill{border-radius:99px;padding:5px 11px;background:#ffffff12;color:#d9dbff;font-size:13px;font-weight:700}h1{font-size:32px;line-height:1.15;margin:10px 0 8px}p{color:#c5c6d0}.meta{display:grid;gap:10px;margin:22px 0;color:#e0e1eb}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.button{display:inline-block;padding:12px 17px;border-radius:13px;background:#5865f2;color:white;text-decoration:none;font-weight:750}.secondary{background:#292a37;color:#ededf6}.host{color:#aeb0bf;font-size:14px}@media(max-width:520px){body{padding:12px}.card{border-radius:21px}.cover{height:190px}.content{padding:21px}h1{font-size:27px}}</style></head><body><main class="card"><div class="cover" ${image ? `style="background-image:linear-gradient(#0002,#0002),url('${escapeHTML(image)}')"` : ''}></div><div class="content"><div class="brand">ORBYTE · EVENTS</div><div class="top"><span class="pill">${price}</span><span class="pill">${Number(event.going_count || 0)} going</span></div><h1>${title}</h1><div class="host">Hosted by ${host}</div><p>${description}</p><div class="meta"><div>◷ &nbsp;${escapeHTML(date)}</div><div>⌖ &nbsp;${location}</div></div><div class="actions"><a class="button" href="https://orbyte.fun/mobile?event=${encodeURIComponent(event.id)}">Open Orbyte</a>${event.lat != null && event.lng != null ? `<a class="button secondary" href="https://maps.apple.com/?daddr=${encodeURIComponent(event.lat)},${encodeURIComponent(event.lng)}">Directions</a>` : ''}</div></div></main></body></html>`;
             const headers = applySecurityHeaders(new Headers({'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=30, stale-while-revalidate=60'}), 'text/html');
             return new Response(method === 'HEAD' ? null : body, {status:200,headers});
