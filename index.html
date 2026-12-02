@@ -16862,7 +16862,7 @@ void 0;
                                 <div class="policy-kicker">Orbyte policies</div>
                                 <h1>Terms of Service</h1>
                                 <p>These Terms are the agreement between you and the operator of Orbyte. They explain who may use the service, what you may do, how your content is handled, and what can happen when the rules are broken.</p>
-                                <div class="policy-updated">● Effective August 30, 2026 · Version 2026-08-30-r3</div>
+                                <div class="policy-updated">● Effective November 30, 2026 · Version 2026-11-30-r1</div>
                             </div>
                             <div class="policy-content">
                                 <article>
@@ -16909,7 +16909,7 @@ void 0;
                                 <div class="policy-kicker">Orbyte policies</div>
                                 <h1>Community Guidelines</h1>
                                 <p>Be decent to people, protect others from scams and harm, and use common sense. These guidelines are intentionally clear without being unnecessarily strict.</p>
-                                <div class="policy-updated">● Effective July 26, 2026</div>
+                                <div class="policy-updated">● Effective September 25, 2026 · Version 2026-09-25-r2</div>
                             </div>
                             <div class="policy-content">
                                 <article>
@@ -16965,7 +16965,7 @@ void 0;
 <div class="policy-kicker">Orbyte policies</div>
 <h1>Privacy Policy</h1>
 <p>This policy explains what information Orbyte handles, why it is used, when it may be shared, how long it may be kept, and the choices available to you.</p>
-<div class="policy-updated">● Effective August 9, 2026 · Version 2026-08-09</div>
+<div class="policy-updated">● Effective November 30, 2026 · Version 2026-11-30-r1</div>
 </div>
 <div class="policy-content">
 <article>
@@ -17835,6 +17835,11 @@ async function api(path, options = {}) {
 
 let activeCaptchaOverlay = null;
 
+let lastCaptchaLegalVersions = null;
+
+const CURRENT_TERMS_VERSION = '2026-11-30-r1';
+const CURRENT_GUIDELINES_VERSION = '2026-09-25-r2';
+
 let captchaConfigPromise = null;
 
 async function captchaIsEnabled(action) {
@@ -17864,24 +17869,33 @@ function ensureCaptchaStyles() {
                 .orbyte-captcha-card{width:min(390px,100%);overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--bg-2);box-shadow:0 24px 80px rgba(0,0,0,.55)}
                 .orbyte-captcha-head{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line)}
                 .orbyte-captcha-head strong{font-size:16px}.orbyte-captcha-head span{display:block;margin-top:2px;color:var(--muted);font-size:12px}.orbyte-captcha-close{margin-left:auto;width:34px;height:34px;border:0;border-radius:50%;background:var(--bg-4);color:var(--text);font-size:21px;cursor:pointer}
-                .orbyte-captcha-frame{display:block;width:100%;height:285px;border:0;background:transparent}
-                @media(max-width:380px){.orbyte-captcha-overlay{padding-inline:9px}.orbyte-captcha-card{border-radius:15px}.orbyte-captcha-frame{height:300px}}
+                .orbyte-captcha-prompt{padding:18px 18px 10px;font-size:14px;color:var(--text);text-align:center;min-height:44px}
+                .orbyte-captcha-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 18px 14px}
+                .orbyte-captcha-choice{height:70px;border:1px solid var(--line);border-radius:14px;background:var(--bg-3);color:var(--text);font-size:36px;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
+                .orbyte-captcha-choice:hover,.orbyte-captcha-choice:focus-visible{border-color:var(--brand);outline:none}.orbyte-captcha-choice:active{transform:scale(.95)}.orbyte-captcha-choice:disabled{opacity:.55;cursor:wait}
+                .orbyte-captcha-status{min-height:34px;padding:0 18px 15px;color:var(--muted);font-size:12px;text-align:center}
+                .orbyte-captcha-retry{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer}
+                @media(max-width:380px){.orbyte-captcha-overlay{padding-inline:9px}.orbyte-captcha-card{border-radius:15px}.orbyte-captcha-choice{height:64px}}
               `;
     document.head.appendChild(style);
 }
 
 async function requestCaptcha(action, title = 'Human verification') {
+    if (action === 'signup')
+        lastCaptchaLegalVersions = null;
     if (!(await captchaIsEnabled(action)))
         return '';
     ensureCaptchaStyles();
     activeCaptchaOverlay?.remove();
     return new Promise((resolve, reject) => {
-        const expectedOrigin = new URL(API_BASE).origin;
         const overlay = document.createElement('div');
         overlay.className = 'orbyte-captcha-overlay';
         activeCaptchaOverlay = overlay;
         const card = document.createElement('section');
         card.className = 'orbyte-captcha-card';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-label', title);
         const head = document.createElement('header');
         head.className = 'orbyte-captcha-head';
         const text = document.createElement('div');
@@ -17891,18 +17905,19 @@ async function requestCaptcha(action, title = 'Human verification') {
         close.className = 'orbyte-captcha-close';
         setLucideIcon(close, 'x');
         close.setAttribute('aria-label', 'Cancel verification');
-        const frame = document.createElement('iframe');
-        frame.className = 'orbyte-captcha-frame';
-        frame.title = 'Human verification';
-        frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin');
-        frame.src = `${API_BASE}/captcha?action=${encodeURIComponent(action)}&theme=dark&_=${Date.now()}`;
+        const prompt = document.createElement('div');
+        prompt.className = 'orbyte-captcha-prompt';
+        const choices = document.createElement('div');
+        choices.className = 'orbyte-captcha-choices';
+        const status = document.createElement('div');
+        status.className = 'orbyte-captcha-status';
         head.append(text, close);
-        card.append(head, frame);
+        card.append(head, prompt, choices, status);
         overlay.appendChild(card);
         document.body.appendChild(overlay);
         let settled = false;
+        let loading = false;
         const cleanup = () => {
-            window.removeEventListener('message', onMessage);
             clearTimeout(timeout);
             if (activeCaptchaOverlay === overlay)
                 activeCaptchaOverlay = null;
@@ -17915,24 +17930,67 @@ async function requestCaptcha(action, title = 'Human verification') {
             cleanup();
             fn(value);
         };
-        const onMessage = event => {
-            if (event.origin !== expectedOrigin || event.source !== frame.contentWindow)
+        const loadChallenge = async (message = '') => {
+            if (settled || loading)
                 return;
-            const data = event.data || {};
-            if (data.action !== action)
-                return;
-            if (data.type === 'orbyte-captcha-success' && data.token)
-                finish(resolve, String(data.token));
-            else if (data.type === 'orbyte-captcha-error')
-                finish(reject, new Error(data.message || 'Human verification failed.'));
+            loading = true;
+            choices.replaceChildren();
+            prompt.textContent = 'Loading verification…';
+            status.textContent = message;
+            try {
+                const challenge = await api(`/api/captcha/challenge?action=${encodeURIComponent(action)}`, { orbyteNoCache: true });
+                if (!challenge?.challenge_id || !Array.isArray(challenge.choices) || !challenge.choices.length)
+                    throw new Error('Verification could not be loaded. Please try again.');
+                if (action === 'signup') {
+                    lastCaptchaLegalVersions = {
+                        terms_version: String(challenge.terms_version || ''),
+                        guidelines_version: String(challenge.guidelines_version || ''),
+                    };
+                }
+                prompt.textContent = challenge.prompt || 'Choose the emoji that matches the description.';
+                status.textContent = message || 'Choose the matching emoji.';
+                for (const choice of challenge.choices) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'orbyte-captcha-choice';
+                    button.textContent = String(choice.value || '');
+                    button.setAttribute('aria-label', String(choice.accessibility_label || 'Verification choice'));
+                    button.onclick = async () => {
+                        if (settled)
+                            return;
+                        choices.querySelectorAll('button').forEach(item => item.disabled = true);
+                        status.textContent = 'Checking…';
+                        try {
+                            const verified = await api('/api/captcha/verify', { method: 'POST', body: { challenge_id: challenge.challenge_id, choice: choice.value } });
+                            if (!verified?.token)
+                                throw new Error('Verification did not return a token. Try again.');
+                            finish(resolve, String(verified.token));
+                        } catch (error) {
+                            await loadChallenge(error?.message || 'That choice did not match. Try a new check.');
+                        }
+                    };
+                    choices.appendChild(button);
+                }
+            } catch (error) {
+                prompt.textContent = 'Human verification is temporarily unavailable.';
+                status.replaceChildren(document.createTextNode(`${error?.message || 'Could not load a verification check.'} `));
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.className = 'orbyte-captcha-retry';
+                retry.textContent = 'Try again';
+                retry.onclick = () => loadChallenge();
+                status.appendChild(retry);
+            } finally {
+                loading = false;
+            }
         };
         const timeout = setTimeout(() => finish(reject, new Error('Human verification timed out. Try again.')), 2 * 60 * 1000);
-        window.addEventListener('message', onMessage);
         close.onclick = () => finish(reject, new Error('Human verification was cancelled.'));
         overlay.addEventListener('click', event => {
             if (event.target === overlay)
                 finish(reject, new Error('Human verification was cancelled.'));
         });
+        loadChallenge();
     });
 }
 
@@ -19098,6 +19156,11 @@ $('#signupForm').onsubmit = async (e) => {
             throw new Error(usernameCheck.error || 'That username is already taken.');
         createButton.textContent = 'Verifying…';
         const captcha_token = await requestCaptcha('signup', 'Create an Orbyte account');
+        const legalVersions = captcha_token ? lastCaptchaLegalVersions : null;
+        const acceptedTermsVersion = legalVersions?.terms_version || CURRENT_TERMS_VERSION;
+        const acceptedGuidelinesVersion = legalVersions?.guidelines_version || CURRENT_GUIDELINES_VERSION;
+        if (!acceptedTermsVersion || !acceptedGuidelinesVersion)
+            throw new Error('Could not confirm the current Terms and Community Guidelines. Please try again.');
         createButton.textContent = 'Creating account…';
         const data = await api('/api/auth/signup', {
             method: 'POST',
@@ -19107,8 +19170,8 @@ $('#signupForm').onsubmit = async (e) => {
                 password: $('#signupPassword').value,
                 referral_code: REFERRAL_CODE,
                 accept_terms: true,
-                terms_version: '2026-08-06-r2',
-                guidelines_version: '2026-08-06',
+                terms_version: acceptedTermsVersion,
+                guidelines_version: acceptedGuidelinesVersion,
                 birth_date: String($('#signupBirthday')?.value || '').trim(),
                 captcha_token
             }
@@ -45833,8 +45896,8 @@ body.orbyte-terms-required #legalOverlay .policy-center-modal {
     if (window.__orbyteR54Installed)
         return;
     window.__orbyteR54Installed = true;
-    const TERMS_VERSION = '2026-08-06-r2';
-    const GUIDELINES_VERSION = '2026-08-06';
+    const TERMS_VERSION = '2026-11-30-r1';
+    const GUIDELINES_VERSION = '2026-09-25-r2';
     const q = (selector, root = document) => root.querySelector(selector);
     const qa = (selector, root = document) => [...root.querySelectorAll(selector)];
     const permissionOptions = [
@@ -46428,7 +46491,7 @@ body.orbyte-terms-required #legalOverlay .policy-center-modal {
             <input id="orbyteBirthday" class="field" type="date" autocomplete="bday">
             <div id="orbyteAgeDeclarationNote" class="age-declaration-note">Your birthday stays in this form. Orbyte stores only the resulting age group and transition dates.</div>
           </div>
-          <label class="signup-terms-check"><input id="orbyteAcceptCurrentTerms" type="checkbox"><span>I accept Terms version 2026-08-06-r2 and Community Guidelines version 2026-08-06.</span></label>
+          <label class="signup-terms-check"><input id="orbyteAcceptCurrentTerms" type="checkbox"><span>I accept Terms version 2026-11-30-r1 and Community Guidelines version 2026-09-25-r2.</span></label>
           <div id="orbyteTermsAcceptanceError" class="error"></div>
           <div class="terms-acceptance-actions">
             <button class="btn secondary" type="button" data-acceptance-legal="tos">Read Terms</button>
@@ -47171,7 +47234,7 @@ catch (e) {
                 $('#maPasswordSave').onclick = async () => { await call('/api/minimum-age/password', { method: 'POST', body: { password: $('#maNewPassword').value } }); box.innerHTML = '<p>Password changed.</p>'; toast('Password changed'); };
             }
             if (a === 'reactivate') {
-                await call('/api/minimum-age/reactivate', { method: 'POST', body: { accept_terms: true, terms_version: '2026-07-24', guidelines_version: '2026-07-24' } });
+                await call('/api/minimum-age/reactivate', { method: 'POST', body: { accept_terms: true, terms_version: TERMS_VERSION, guidelines_version: GUIDELINES_VERSION } });
                 location.reload();
             }
         };
