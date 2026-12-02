@@ -20,17 +20,18 @@ on:
       - 'Scripts/stage-pages-deploy.mjs'
       - '.github/workflows/deploy-cloudflare.yml'
       - 'AGENTS.md'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: orbyte-pages-${{ github.event_name == 'push' && 'beta' || 'production' }}
+  group: orbyte-pages-${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'beta' || 'production' }}
   cancel-in-progress: true
 
 jobs:
   deploy:
-    if: github.event_name == 'push' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta') || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
