@@ -502,6 +502,15 @@ export default {
             headers.set('Location', `https://orbyte.fun/mobile.html?add_friend=${target}`);
             return new Response(null, { status: 302, headers });
         }
+        const mobileGiftMatch = path.match(/^\/gifts\/([A-Za-z0-9_-]{1,128})\/?$/i);
+        const userAgent = request.headers.get('user-agent') || '';
+        if (mobileGiftMatch && /android|iphone|ipad|ipod|mobile/i.test(userAgent)) {
+            const target = new URL('/pwa/', url);
+            target.searchParams.set('gift', mobileGiftMatch[1]);
+            const headers = applySecurityHeaders(new Headers({ 'Cache-Control': 'no-store' }));
+            headers.set('Location', target.toString());
+            return new Response(null, { status: 302, headers });
+        }
         const APP_ROUTE = path === '/friends' || path === '/friends/' ||
             path === '/feed' || path === '/feed/' ||
             path === '/plus' || path === '/plus/' ||
@@ -539,3 +548,4 @@ export default {
         return wrapped(asset);
     }
 };
+
