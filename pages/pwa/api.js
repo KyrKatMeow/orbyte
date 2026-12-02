@@ -11,21 +11,41 @@ export const session = {
   }
 };
 
-export async function request(path, { method = 'GET', body, signal } = {}) {
+export async function request(path, { method = 'GET', body, signal, timeoutMs } = {}) {
   const headers = new Headers({ Accept: 'application/json' });
   if (session.token) headers.set('Authorization', `Bearer ${session.token}`);
   if (body !== undefined && !(body instanceof FormData) && !(body instanceof Blob)) {
     headers.set('Content-Type', 'application/json');
     body = JSON.stringify(body);
   }
-  const response = await fetch(ORIGIN + path, { method, headers, body, signal, cache: 'no-store', credentials: 'omit' });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.message || data.error || `Request failed (${response.status})`);
-    error.status = response.status;
+  const controller = new AbortController();
+  const upload = body instanceof FormData || body instanceof Blob;
+  const timeout = Number.isFinite(Number(timeoutMs)) ? Math.max(1000, Number(timeoutMs)) : (upload ? 90000 : 20000);
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeout);
+  const abortFromCaller = () => controller.abort(signal?.reason);
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener('abort', abortFromCaller, { once: true });
+  try {
+    const response = await fetch(ORIGIN + path, { method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.message || data.error || `Request failed (${response.status})`);
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    if (timedOut) {
+      const timeoutError = new Error('Orbyte took too long to respond. Check your connection and try again.');
+      timeoutError.name = 'TimeoutError';
+      throw timeoutError;
+    }
     throw error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abortFromCaller);
   }
-  return data;
 }
 
 export function saveSession(result) {
