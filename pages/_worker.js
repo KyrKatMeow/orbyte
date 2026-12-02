@@ -227,10 +227,12 @@ export default {
             const upstreamHeaders = new Headers(request.headers);
             upstreamHeaders.delete('Origin');
             upstreamHeaders.delete('Host');
+            upstreamHeaders.delete('Content-Length');
+            const upstreamBody = method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
             const upstreamRequest = new Request(`${apiOrigin}${path}${url.search}`, {
                 method,
                 headers: upstreamHeaders,
-                body: method === 'GET' || method === 'HEAD' ? undefined : request.body,
+                body: upstreamBody,
                 redirect: 'manual'
             });
             return wrapped(await fetch(upstreamRequest), { 'Cache-Control': 'no-store', 'X-Orbyte-Beta-API-Proxy': '1' });
