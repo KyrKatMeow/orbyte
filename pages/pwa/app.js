@@ -817,6 +817,7 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'rewards-open' || target.dataset.action === 'rewards-refresh') await this.loadRewards();
       else if (target.dataset.action === 'rewards-close') {s.page='app';s.tab='you';this.render();}
       else if (target.dataset.rewardsSection) {s.rewardsSection=target.dataset.rewardsSection;this.renderRewards();}
+      else if (target.dataset.action?.startsWith('rewards-section-')) {s.rewardsSection=target.dataset.action.slice('rewards-section-'.length);this.renderRewards();}
       else if (target.dataset.action === 'rewards-daily') {await request('/api/diamonds/daily',{method:'POST',body:{}});await this.loadRewards();this.toast('Your free Diamond is ready.');}
       else if (target.dataset.cosmeticBuy) {const price=Number(target.dataset.cosmeticPrice||0),name=target.dataset.cosmeticName||'this design';if(!confirm(`${price?`Spend ${price} Diamonds to unlock`:'Unlock'} ${name}?`))return;await request('/api/cosmetics/purchase',{method:'POST',body:{id:target.dataset.cosmeticBuy}});await this.loadRewards();this.toast('Design added to your collection.');}
       else if (target.dataset.cosmeticEquip) {await request('/api/cosmetics/equip',{method:'PUT',body:{type:target.dataset.cosmeticType,id:target.dataset.cosmeticEquip}});await this.loadRewards();this.toast('Profile design equipped.');}
