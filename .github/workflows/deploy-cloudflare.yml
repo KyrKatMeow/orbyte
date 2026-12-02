@@ -49,7 +49,7 @@ jobs:
         run: |
           cd shared-mobile
           test -s package-lock.json
-          npm ci --package-lock=true
+          npm install --package-lock=true --no-audit --no-fund
 
       - name: Export shared React Native web client
         working-directory: shared-mobile
