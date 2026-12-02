@@ -46,8 +46,10 @@ jobs:
           node-version: 22
 
       - name: Install shared app dependencies
-        working-directory: shared-mobile
-        run: npm ci
+        run: |
+          cd shared-mobile
+          test -s package-lock.json
+          npm ci --package-lock=true
 
       - name: Export shared React Native web client
         working-directory: shared-mobile
@@ -77,3 +79,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy workspace-site --project-name orbyte-workspace --branch ${{ github.event_name == 'push' && 'beta' || 'main' }}
+
