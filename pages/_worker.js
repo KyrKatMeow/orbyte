@@ -85,18 +85,6 @@ export default {
             }), { 'X-Orbyte-Beta': '1' });
         }
 
-        // Keep a directly reachable beta route for exercising the classic
-        // desktop client while the beta root remains on the React Native app.
-        if (['GET', 'HEAD'].includes(method) && isBetaHost && (path === '/desktop' || path === '/desktop/')) {
-            const shellUrl = new URL('/index.html', url);
-            const response = await env.ASSETS.fetch(new Request(shellUrl, request));
-            return secureResponse(response, {
-                'Cache-Control': 'no-store',
-                'X-Orbyte-Beta': '1',
-                'X-Orbyte-Client': 'classic-desktop'
-            });
-        }
-
         // The beta site runs the shared Expo / React Native Web client. Serve
         // real exported assets first, then route client-side paths to its SPA shell.
         if (['GET', 'HEAD'].includes(method) && (path === '/rn' || path.startsWith('/rn/'))) {
@@ -358,6 +346,17 @@ export default {
                 shellHeaders['Cache-Control'] = 'no-store';
             return wrapped(response, shellHeaders);
         };
+
+        // Keep a directly reachable beta route for exercising the classic
+        // desktop client while the beta root remains on the React Native app.
+        if (['GET', 'HEAD'].includes(method) && isBetaHost && (path === '/desktop' || path === '/desktop/')) {
+            const response = await serveAppShell({ forceDesktop: true });
+            const headers = new Headers(response.headers);
+            headers.set('Cache-Control', 'no-store');
+            headers.set('X-Orbyte-Beta', '1');
+            return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+        }
+
         const serveServerPage = async (encodedSlug) => {
             let slug = encodedSlug;
             try {
