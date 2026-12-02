@@ -10,6 +10,14 @@ on:
       - 'Scripts/stage-pages-deploy.mjs'
       - '.github/workflows/deploy-cloudflare.yml'
       - 'AGENTS.md'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment target (beta only)
+        required: true
+        type: choice
+        options:
+          - beta
   pull_request:
     types: [closed]
     branches: [main]
@@ -30,7 +38,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'push' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta' && inputs.target == 'beta') || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -72,7 +80,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .pages-deploy-staging --project-name orbytechat --branch ${{ github.event_name == 'push' && 'beta' || 'main' }}
+          command: pages deploy .pages-deploy-staging --project-name orbytechat --branch ${{ github.event_name == 'pull_request' && 'main' || 'beta' }}
 
       - name: Deploy Orbyte Workspace
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
@@ -80,5 +88,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy workspace-site --project-name orbyte-workspace --branch ${{ github.event_name == 'push' && 'beta' || 'main' }}
+          command: pages deploy workspace-site --project-name orbyte-workspace --branch ${{ github.event_name == 'pull_request' && 'main' || 'beta' }}
+
 
