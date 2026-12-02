@@ -62,6 +62,14 @@ jobs:
           node Scripts/stage-pages-deploy.mjs .pages-deploy-staging
           test -s .pages-deploy-staging/rn/index.html
 
+      - name: Validate Cloudflare token formatting
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          if [[ "$CLOUDFLARE_API_TOKEN" =~ [[:space:]] ]]; then
+            echo "::error::CLOUDFLARE_API_TOKEN contains whitespace; save the raw token value without spaces or line breaks."
+            exit 1
+          fi
+
       - name: Require Cloudflare deployment secrets
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: |
