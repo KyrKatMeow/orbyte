@@ -17170,7 +17170,10 @@ void 0;
 window.__orbyteLucidePlaceholder = true;
 </script>
     <script>
-const API_BASE = 'https://api.orbyte.fun'.replace(/\/+$/, '');
+const API_BASE = (/^beta\./i.test(location.hostname) || /\.orbytechat\.pages\.dev$/i.test(location.hostname))
+    ? location.origin
+    : 'https://api.orbyte.fun';
+window.ORBYTE_API_BASE = API_BASE.replace(/\/+$/, '');
 
 const WEB_ASSET_BASE = 'https://orbytechat.pages.dev';
 
@@ -42413,7 +42416,7 @@ html[data-theme="light"] #profileOverlay .orbyte-social-profile .orbyte-post-car
     if (window.__orbyteSocialR28)
         return;
     window.__orbyteSocialR28 = true;
-    const API_BASE = 'https://api.orbyte.fun';
+    const API_BASE = window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     const TOKEN_KEY = 'orbyte_auth_token';
     const mobile = document.documentElement.dataset.orbyteClient === 'mobile' || /orbyte-mobile/i.test(document.title + location.pathname);
     const $ = (s, root = document) => root.querySelector(s);
@@ -49600,7 +49603,7 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
         return;
     window.__orbyteR97AuthDeviceLogin = true;
     const q = (selector, root = document) => root?.querySelector?.(selector) || null;
-    const API = 'https://api.orbyte.fun';
+    const API = window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     let statusTimer = 0;
     let statusBusy = false;
     let lastPromptedToken = '';
@@ -52771,7 +52774,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
     if (window.__orbyteServerPagesV1)
         return;
     window.__orbyteServerPagesV1 = true;
-    const API_BASE = 'https://api.orbyte.fun';
+    const API_BASE = window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     const WEB_ROOT = 'https://orbytechat.pages.dev';
     const q = (s, r = document) => r.querySelector(s);
     const qa = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81147,7 +81150,7 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
     if (window.__orbyteR434OAuth)
         return;
     window.__orbyteR434OAuth = true;
-    const API = 'https://api.orbyte.fun';
+    const API = window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     const FRONTEND = 'https://orbytechat.pages.dev';
     const DOCS = 'https://support.orbytechat.pages.dev/articles/oauth2-app-authorization';
     const q = (s, r = document) => r?.querySelector?.(s) || null, qa = (s, r = document) => [...(r?.querySelectorAll?.(s) || [])];
