@@ -4,6 +4,7 @@ on:
   push:
     branches: [beta]
     paths:
+      - 'index.html'
       - 'pages/**'
       - 'shared-mobile/**'
       - 'workspace-site/**'
@@ -14,6 +15,7 @@ on:
     types: [closed]
     branches: [main]
     paths:
+      - 'index.html'
       - 'pages/**'
       - 'shared-mobile/**'
       - 'workspace-site/**'
