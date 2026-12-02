@@ -67,3 +67,6 @@ The PWA Messages tab can create group DMs from two to nine accepted friends and 
 Map coverage now includes place search via the existing OpenStreetMap-backed endpoint, community nearby suggestions and visit counts, photo lists, and JPG/PNG/WebP photo uploads within the backend's 8 MB limit. Friend-location sharing remains opt-in and audience-limited.
 
 Server search now mirrors the native search flow for accessible messages and members. Message search supports a channel filter, and opening a result loads its timestamp context and highlights the matching message. Search results stay within the selected server and use the backend's channel visibility checks.
+
+The PWA rewards hub now connects the Diamond wallet, daily claim, built-in and creator cosmetic catalog, cosmetic ownership/equipping, classic frame and badge shop, quests, Orbyte Plus checkout, Diamond-funded 7-day Plus passes, Plus gift links, and Diamond gifting to friends. Spend, checkout, gift, and revoke actions require a confirmation; Plus checkout URLs are restricted to HTTPS Whop hosts. Rewards appear in the You tab. API responses and authorization remain authoritative. These account flows still need authenticated end-to-end checks on iOS Safari and Android Chrome.
+
