@@ -5,6 +5,7 @@ on:
     branches: [beta]
     paths:
       - 'pages/**'
+      - 'shared-mobile/**'
       - 'workspace-site/**'
       - 'Scripts/stage-pages-deploy.mjs'
       - '.github/workflows/deploy-cloudflare.yml'
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'pages/**'
+      - 'shared-mobile/**'
       - 'workspace-site/**'
       - 'Scripts/stage-pages-deploy.mjs'
       - '.github/workflows/deploy-cloudflare.yml'
@@ -42,6 +44,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Install shared app dependencies
+        working-directory: shared-mobile
+        run: npm ci
+
+      - name: Export shared React Native web client
+        working-directory: shared-mobile
+        env:
+          EXPO_PUBLIC_ORBYTE_BETA: '1'
+        run: npm run export:web
 
       - name: Stage Pages assets
         run: node Scripts/stage-pages-deploy.mjs .pages-deploy-staging

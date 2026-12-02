@@ -8,12 +8,12 @@ Before merging, open `https://beta.orbyte.fun` (or `https://beta.orbytechat.page
 
 ## GitHub Actions setup
 
-The repository is currently a Cloudflare Pages Direct Upload project (`orbytechat`), not a Git-integrated Pages project. `.github/workflows/deploy-cloudflare.yml` provides the GitHub push-to-deploy path. Add these repository Actions secrets in GitHub Settings → Secrets and variables → Actions:
+The repository is currently a Cloudflare Pages Direct Upload project (`orbytechat`), not a Git-integrated Pages project. `.github/workflows/deploy-cloudflare.yml` provides the GitHub push-to-deploy path. It installs and exports the shared Expo app from `shared-mobile/` into the generated `pages/rn/` directory before staging Pages; the build output is ignored by Git. Add these repository Actions secrets in GitHub Settings → Secrets and variables → Actions:
 
 - `CLOUDFLARE_API_TOKEN`: scoped to the Orbyte account with Cloudflare Pages edit/deploy permission.
 - `CLOUDFLARE_ACCOUNT_ID`: Orbyte's Cloudflare account ID.
 
-After the secrets are present, pushing a `pages/**` or `workspace-site/**` change to `beta` deploys both beta previews. Merging a `beta` → `main` pull request deploys the production Pages projects. The workflow never deploys `api.js`, the API Worker, or D1 migrations.
+After the secrets are present, pushing a `pages/**`, `shared-mobile/**`, or `workspace-site/**` change to `beta` deploys both beta previews. The React Native Web preview is served at `/rn/` on the Orbyte Pages beta host. The current desktop and PWA clients remain in place while the shared client reaches feature parity. Merging a `beta` → `main` pull request deploys the production Pages projects. The workflow never deploys `api.js`, the API Worker, or D1 migrations.
 
 ## Beta hostnames
 
