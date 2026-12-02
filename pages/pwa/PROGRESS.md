@@ -70,3 +70,5 @@ Server search now mirrors the native search flow for accessible messages and mem
 
 The PWA rewards hub now connects the Diamond wallet, daily claim, built-in and creator cosmetic catalog, cosmetic ownership/equipping, classic frame and badge shop, quests, Orbyte Plus checkout, Diamond-funded 7-day Plus passes, Plus gift links, and Diamond gifting to friends. Spend, checkout, gift, and revoke actions require a confirmation; Plus checkout URLs are restricted to HTTPS Whop hosts. Rewards appear in the You tab. API responses and authorization remain authoritative. These account flows still need authenticated end-to-end checks on iOS Safari and Android Chrome.
 
+Plus gift links opened on mobile now route to the PWA, show a public gift preview before sign-in, and resume the same gift after login so the recipient can redeem it from iOS Safari or Android Chrome. Gift owners can edit the note, copy the link, and revoke an unclaimed gift. The Wrapped view can also send the recap directly to a selected DM. These remain unverified with live accounts.
+
