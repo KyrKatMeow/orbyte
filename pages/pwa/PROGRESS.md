@@ -72,6 +72,8 @@ The PWA rewards hub now connects the Diamond wallet, daily claim, built-in and c
 
 Recurring Plus subscribers can turn renewal off at the end of the billing period or resume it from the PWA. Both actions confirm intent first and call the existing subscription management endpoints.
 
+Orbyte owners and admins now see an Activity Logs entry in the PWA's You tab. It reads the protected admin activity-log endpoint, displays actor/account/channel/server context and structured details, supports exact event filtering, and can page to older records. Both the UI affordance and backend enforce administrator access.
+
 Plus gift links opened on mobile now route to the PWA, show a public gift preview before sign-in, and resume the same gift after login so the recipient can redeem it from iOS Safari or Android Chrome. Gift owners can edit the note, copy the link, and revoke an unclaimed gift. The Wrapped view can also send the recap directly to a selected DM. These remain unverified with live accounts.
 
 PWA API requests now time out after 20 seconds by default (90 seconds for multipart/blob uploads), so a stalled bootstrap reaches the existing retry screen instead of leaving the startup indicator spinning indefinitely. Caller cancellation still passes through unchanged.
