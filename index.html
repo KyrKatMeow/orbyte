@@ -38783,8 +38783,8 @@ html[data-orbyte-client="mobile"] #legalOverlay .policy-main {
 }
 
 html[data-orbyte-client="mobile"] #legalOverlay .policy-scroll {
-  flex: 1 1 0 !important;
-  height: auto !important;
+  flex: 1 1 auto !important;
+  height: 0 !important;
   min-height: 0 !important;
   max-height: none !important;
   overflow-y: scroll !important;
@@ -46655,17 +46655,29 @@ body.orbyte-terms-required #legalOverlay .policy-center-modal {
 
 #legalOverlay .policy-scroll {
   display: block !important;
-  flex: 1 1 0 !important;
+  flex: 1 1 auto !important;
   min-width: 0 !important;
   min-height: 0 !important;
-  height: auto !important;
+  height: 0 !important;
   max-height: none !important;
-  overflow-y: auto !important;
+  overflow-y: scroll !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior: contain !important;
+  overscroll-behavior-y: contain !important;
   touch-action: pan-y !important;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #697083 #1b1d22;
+}
+
+#legalOverlay .policy-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+
+#legalOverlay .policy-scroll::-webkit-scrollbar-thumb {
+  background: #697083;
+  border: 3px solid #1b1d22;
+  border-radius: 999px;
 }
 
 #legalOverlay #tosLegal,#legalOverlay #guidelinesLegal {
