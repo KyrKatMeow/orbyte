@@ -10,14 +10,6 @@ on:
       - 'Scripts/stage-pages-deploy.mjs'
       - '.github/workflows/deploy-cloudflare.yml'
       - 'AGENTS.md'
-  workflow_dispatch:
-    inputs:
-      target:
-        description: Deployment target (beta only)
-        required: true
-        type: choice
-        options:
-          - beta
   pull_request:
     types: [closed]
     branches: [main]
@@ -38,7 +30,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta' && inputs.target == 'beta') || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
+    if: github.event_name == 'push' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -66,7 +58,9 @@ jobs:
         run: npm run export:web
 
       - name: Stage Pages assets
-        run: node Scripts/stage-pages-deploy.mjs .pages-deploy-staging
+        run: |
+          node Scripts/stage-pages-deploy.mjs .pages-deploy-staging
+          test -s .pages-deploy-staging/rn/index.html
 
       - name: Require Cloudflare deployment secrets
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
