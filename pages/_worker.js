@@ -72,11 +72,13 @@ export default {
             return new Response(method === 'HEAD' ? null : body, { status, headers });
         };
 
-        if (isBetaHost && ['GET', 'HEAD'].includes(method) && ['/', '/mobile', '/mobile/', '/mobile.html'].includes(path)) {
+        if (['GET', 'HEAD'].includes(method) && (isBetaHost && path === '/' || ['/mobile', '/mobile/', '/mobile.html'].includes(path))) {
+            const destination = new URL('/pwa/', url);
+            destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
-                headers: { Location: '/pwa/', 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Beta': '1' });
+                headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
+            }), isBetaHost ? { 'X-Orbyte-Beta': '1' } : { 'X-Orbyte-Mobile-PWA': '1' });
         }
 
         const VENDOR = Object.freeze({
@@ -261,9 +263,9 @@ export default {
             // users back into the incomplete replacement clients.
             const desktopPath = '/index.html';
             const mobileShell = useMobile && !forceDesktop;
-            let response = await fetchAssetFinal(mobileShell ? '/mobile' : desktopPath);
+            let response = await fetchAssetFinal(mobileShell ? '/pwa/' : desktopPath);
             if (response.status === 404) {
-                response = await fetchAssetFinal(mobileShell ? '/mobile.html' : '/index.html');
+                response = await fetchAssetFinal(mobileShell ? '/pwa/index.html' : '/index.html');
             }
             if (!response.ok) {
                 return friendlyErrorPage('Orbyte could not load', `The app shell returned HTTP ${response.status}. Please reload and try again.`, response.status || 500);
@@ -345,10 +347,9 @@ export default {
             return wrapped(response);
         }
         if (path === '/mobile.html') {
-            let response = await fetchAssetFinal('/mobile');
-            if (response.status === 404)
-                response = await fetchAssetFinal('/mobile.html');
-            return wrapped(response);
+            const destination = new URL('/pwa/', url);
+            destination.search = url.search;
+            return wrapped(new Response(null, { status: 302, headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' } }), { 'X-Orbyte-Mobile-PWA': '1' });
         }
         if (path === '/push-helper' || path === '/push-helper/') {
             const response = await fetchAssetFinal('/push-helper/index.html');
