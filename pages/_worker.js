@@ -72,13 +72,36 @@ export default {
             return new Response(method === 'HEAD' ? null : body, { status, headers });
         };
 
-        if (['GET', 'HEAD'].includes(method) && (isBetaHost && path === '/' || ['/mobile', '/mobile/', '/mobile.html'].includes(path))) {
+        if (['GET', 'HEAD'].includes(method) && isBetaHost && (path === '/' || path === '/index.html')) {
+            const destination = new URL('/rn/', url);
+            destination.search = url.search;
+            return secureResponse(new Response(null, {
+                status: 302,
+                headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
+            }), { 'X-Orbyte-Beta': '1' });
+        }
+
+        // The beta site runs the shared Expo / React Native Web client. Serve
+        // real exported assets first, then route client-side paths to its SPA shell.
+        if (['GET', 'HEAD'].includes(method) && (path === '/rn' || path.startsWith('/rn/'))) {
+            const response = await env.ASSETS.fetch(request);
+            if (response.status !== 404 || !(request.headers.get('accept') || '').includes('text/html')) {
+                return secureResponse(response, { 'X-Orbyte-Beta': '1', 'X-Orbyte-Client': 'react-native-web' });
+            }
+            const shellUrl = new URL(request.url);
+            shellUrl.pathname = '/rn/index.html';
+            shellUrl.search = '';
+            const shell = await env.ASSETS.fetch(new Request(shellUrl, { method, headers: request.headers }));
+            return secureResponse(shell, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta': '1', 'X-Orbyte-Client': 'react-native-web' });
+        }
+
+        if (['GET', 'HEAD'].includes(method) && ['/mobile', '/mobile/', '/mobile.html'].includes(path)) {
             const destination = new URL('/pwa/', url);
             destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
                 headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
-            }), isBetaHost ? { 'X-Orbyte-Beta': '1' } : { 'X-Orbyte-Mobile-PWA': '1' });
+            }), { 'X-Orbyte-Mobile-PWA': '1' });
         }
 
         const VENDOR = Object.freeze({
@@ -548,4 +571,5 @@ export default {
         return wrapped(asset);
     }
 };
+
 
