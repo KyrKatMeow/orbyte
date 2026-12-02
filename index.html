@@ -46574,24 +46574,27 @@ body.orbyte-terms-required #legalOverlay .policy-center-modal {
 }
 
 #legalOverlay .policy-main {
-  display: grid !important;
-  grid-template-rows: 64px minmax(0, 1fr) !important;
+  display: flex !important;
+  flex-direction: column !important;
   height: 100% !important;
+  min-width: 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
 }
 
 #legalOverlay .policy-topbar {
-  flex: 0 0 auto !important;
+  flex: 0 0 64px !important;
+  min-height: 64px !important;
 }
 
 #legalOverlay .policy-scroll {
   display: block !important;
+  flex: 1 1 0 !important;
   min-width: 0 !important;
   min-height: 0 !important;
-  height: 100% !important;
-  max-height: 100% !important;
-  overflow-y: scroll !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
