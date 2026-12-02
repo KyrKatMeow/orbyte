@@ -9,21 +9,6 @@ export default {
         // A separate beta API/database has not been provisioned yet. Beta web
         // stays usable by proxying through Pages to the currently supported API.
         const apiOrigin = 'https://api.orbyte.fun';
-        if (isBetaHost && (path === '/api' || path.startsWith('/api/') || path.startsWith('/media/'))) {
-            const upstreamHeaders = new Headers(request.headers);
-            upstreamHeaders.delete('Origin');
-            upstreamHeaders.delete('Host');
-            upstreamHeaders.delete('Content-Length');
-            const upstreamBody = method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
-            const upstreamRequest = new Request(`${apiOrigin}${path}${url.search}`, {
-                method,
-                headers: upstreamHeaders,
-                body: upstreamBody,
-                redirect: 'manual'
-            });
-            const upstreamResponse = await fetch(upstreamRequest);
-            return secureResponse(upstreamResponse, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta-API-Proxy': '1' });
-        }
         const isIOSHost = url.hostname.toLowerCase() === 'ios.orbyte.fun';
         const isAltStoreHost = url.hostname.toLowerCase() === 'as.orbyte.fun';
         const isDownloadHost = url.hostname.toLowerCase() === 'download.orbyte.fun';
@@ -79,6 +64,22 @@ export default {
                 headers
             });
         };
+
+        if (isBetaHost && (path === '/api' || path.startsWith('/api/') || path.startsWith('/media/'))) {
+            const upstreamHeaders = new Headers(request.headers);
+            upstreamHeaders.delete('Origin');
+            upstreamHeaders.delete('Host');
+            upstreamHeaders.delete('Content-Length');
+            const upstreamBody = method === 'GET' || method === 'HEAD' ? undefined : await request.arrayBuffer();
+            const upstreamRequest = new Request(`${apiOrigin}${path}${url.search}`, {
+                method,
+                headers: upstreamHeaders,
+                body: upstreamBody,
+                redirect: 'manual'
+            });
+            const upstreamResponse = await fetch(upstreamRequest);
+            return secureResponse(upstreamResponse, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta-API-Proxy': '1' });
+        }
 
         const friendlyErrorPage = (title, message, status = 500) => {
             const safeTitle = String(title || 'Orbyte could not open this page').replace(/[<>&\"']/g, '');
