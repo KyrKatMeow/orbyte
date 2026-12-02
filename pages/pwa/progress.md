@@ -66,3 +66,4 @@ The PWA Messages tab can create group DMs from two to nine accepted friends and 
 
 Map coverage now includes place search via the existing OpenStreetMap-backed endpoint, community nearby suggestions and visit counts, photo lists, and JPG/PNG/WebP photo uploads within the backend's 8 MB limit. Friend-location sharing remains opt-in and audience-limited.
 
+Server search now mirrors the native search flow for accessible messages and members. Message search supports a channel filter, and opening a result loads its timestamp context and highlights the matching message. Search results stay within the selected server and use the backend's channel visibility checks.
