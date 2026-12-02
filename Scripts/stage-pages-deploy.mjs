@@ -36,4 +36,10 @@ await cp(source, destination, {
   },
 });
 
+// Cloudflare Pages now deploys from `pages/`, while the complete classic
+// desktop client remains the maintained root `index.html`. Overlay it into
+// the Pages artifact so the Worker can serve the intended desktop experience.
+await cp(path.resolve(root, 'index.html'), path.join(destination, 'index.html'));
+await cp(path.resolve(root, 'sw.js'), path.join(destination, 'sw.js'));
+
 console.log(destination);
