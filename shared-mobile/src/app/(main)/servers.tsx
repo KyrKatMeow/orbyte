@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface, EmptyState } from '../../components/AppChrome';
 import { Channel, Server, useApp } from '../../core/state/app-context';
-import { resolveMediaURL } from '../../core/api/client';
+import { API_BASE_URL, resolveMediaURL } from '../../core/api/client';
 import { OrbyteImage } from '../../components/OrbyteImage';
 import { NativeGradient } from '../../components/NativeGradient';
 import { GlassSurface } from '../../components/GlassSurface';
