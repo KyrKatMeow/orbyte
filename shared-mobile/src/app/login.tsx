@@ -1,5 +1,5 @@
 import { Link, router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GlassSurface } from '../components/GlassSurface';
@@ -11,6 +11,7 @@ export default function LoginRoute() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { router.prefetch('/signup'); }, []);
   async function submit() {
     if (busy || !identity.trim() || !password) return;
     setBusy(true); clearError();
