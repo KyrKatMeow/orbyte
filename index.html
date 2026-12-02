@@ -15243,6 +15243,13 @@ void 0;
                     <span>New to Orbyte?</span>
                     <button id="loginCreateAccountBtn" class="auth-text-link" type="button">Create an account</button>
                 </div>
+                <nav class="auth-policy-links" aria-label="Orbyte policies">
+                    <button class="auth-text-link" type="button" data-open-legal="tos">Terms</button>
+                    <span aria-hidden="true">·</span>
+                    <button class="auth-text-link" type="button" data-open-legal="guidelines">Community Guidelines</button>
+                    <span aria-hidden="true">·</span>
+                    <button class="auth-text-link" type="button" data-open-legal="privacy">Privacy</button>
+                </nav>
             </form>
 
             <section class="modern-login-options" id="modernLoginOptions">
@@ -49548,6 +49555,31 @@ html[data-orbyte-client="mobile"] body.r90-server-settings-detail #serverSetting
 .auth-create-account-row .auth-text-link {
   padding: 2px 0;
   font-weight: 850;
+}
+
+.auth-policy-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.auth-policy-links .auth-text-link {
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: inherit;
+  font-weight: 650;
+}
+
+.auth-policy-links .auth-text-link:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 
 .r97-qr-finish-row {
