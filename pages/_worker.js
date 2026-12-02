@@ -4,8 +4,11 @@ export default {
         let path = url.pathname;
         const method = request.method.toUpperCase();
         const isPushHost = url.hostname.toLowerCase() === 'push.orbyte.fun';
-        const isBetaHost = url.hostname.toLowerCase().startsWith('beta.');
-        const apiOrigin = isBetaHost ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';
+        const hostname = url.hostname.toLowerCase();
+        const isBetaHost = hostname.startsWith('beta.') || hostname.endsWith('.orbytechat.pages.dev');
+        // A separate beta API/database has not been provisioned yet. Beta web
+        // stays usable by proxying through Pages to the currently supported API.
+        const apiOrigin = 'https://api.orbyte.fun';
         const isIOSHost = url.hostname.toLowerCase() === 'ios.orbyte.fun';
         const isAltStoreHost = url.hostname.toLowerCase() === 'as.orbyte.fun';
         const isDownloadHost = url.hostname.toLowerCase() === 'download.orbyte.fun';
@@ -220,6 +223,18 @@ export default {
             });
         };
         const wrapped = (response, extra = {}) => secureResponse(response, extra);
+        if (isBetaHost && (path === '/api' || path.startsWith('/api/') || path.startsWith('/media/'))) {
+            const upstreamHeaders = new Headers(request.headers);
+            upstreamHeaders.delete('Origin');
+            upstreamHeaders.delete('Host');
+            const upstreamRequest = new Request(`${apiOrigin}${path}${url.search}`, {
+                method,
+                headers: upstreamHeaders,
+                body: method === 'GET' || method === 'HEAD' ? undefined : request.body,
+                redirect: 'manual'
+            });
+            return wrapped(await fetch(upstreamRequest), { 'Cache-Control': 'no-store', 'X-Orbyte-Beta-API-Proxy': '1' });
+        }
         if (isIOSHost && (method === 'GET' || method === 'HEAD')) {
             if (path === '/' || path === '/index.html') {
                 const iosUrl = new URL(request.url);

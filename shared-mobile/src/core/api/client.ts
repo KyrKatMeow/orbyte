@@ -1,14 +1,19 @@
 import { beginOperationActivity, finishOperationActivity, getOperationActivity, isReconnecting, noteNetworkFailure, noteNetworkRecovery } from '../ui/operation-activity';
 
-const betaWebHost = typeof window !== 'undefined' && window.location.hostname.toLowerCase().startsWith('beta.');
-export const API_BASE_URL = betaWebHost ? 'https://beta.api.orbyte.fun' : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
+const betaWebHost = typeof window !== 'undefined' && (
+  window.location.hostname.toLowerCase().startsWith('beta.') ||
+  window.location.hostname.toLowerCase().endsWith('.orbytechat.pages.dev')
+);
+// The beta API is not isolated yet. Route beta web requests through the same
+// Pages origin so the Worker can forward them to the currently supported API.
+export const API_BASE_URL = betaWebHost ? window.location.origin : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
 
 /** Normalize Orbyte's mix of absolute CDN URLs and API-relative media paths. */
 export function resolveMediaURL(value?: string | null): string | null {
   if (!value?.trim()) return null;
   const input = value.trim();
   if (/^(https?:|data:|file:|content:|blob:)/i.test(input)) return input;
-  try { return new URL(input, API_BASE_URL).toString(); } catch { return null; }
+  try { return new URL(input, API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : 'https://api.orbyte.fun')).toString(); } catch { return null; }
 }
 
 export type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';

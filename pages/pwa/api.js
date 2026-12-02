@@ -1,5 +1,10 @@
-const isBetaHost = typeof location !== 'undefined' && location.hostname.toLowerCase().startsWith('beta.');
-export const API_ORIGIN = isBetaHost ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';
+const isBetaHost = typeof location !== 'undefined' && (
+  location.hostname.toLowerCase().startsWith('beta.') ||
+  location.hostname.toLowerCase().endsWith('.orbytechat.pages.dev')
+);
+// Until the beta API has its own isolated database, Pages proxies beta requests
+// to the supported API so preview hosts do not fail its browser CORS allowlist.
+export const API_ORIGIN = isBetaHost ? location.origin : 'https://api.orbyte.fun';
 const ORIGIN = API_ORIGIN;
 const TOKEN = 'orbyte.pwa.session';
 
