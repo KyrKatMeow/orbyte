@@ -1,0 +1,94 @@
+name: Deploy Orbyte Pages
+
+on:
+  push:
+    branches: [beta]
+    paths:
+      - 'pages/**'
+      - 'shared-mobile/**'
+      - 'workspace-site/**'
+      - 'Scripts/stage-pages-deploy.mjs'
+      - '.github/workflows/deploy-cloudflare.yml'
+      - 'AGENTS.md'
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths:
+      - 'pages/**'
+      - 'shared-mobile/**'
+      - 'workspace-site/**'
+      - 'Scripts/stage-pages-deploy.mjs'
+      - '.github/workflows/deploy-cloudflare.yml'
+      - 'AGENTS.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbyte-pages-${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'beta' || 'production' }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/beta') || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install shared app dependencies
+        run: |
+          cd shared-mobile
+          test -s package-lock.json
+          npm install --package-lock=true --no-audit --no-fund
+
+      - name: Export shared React Native web client
+        working-directory: shared-mobile
+        env:
+          EXPO_PUBLIC_ORBYTE_BETA: '1'
+        run: npm run export:web
+
+      - name: Stage Pages assets
+        run: |
+          node Scripts/stage-pages-deploy.mjs .pages-deploy-staging
+          test -s .pages-deploy-staging/rn/index.html
+
+      - name: Validate Cloudflare token formatting
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          if [[ "$CLOUDFLARE_API_TOKEN" =~ [[:space:]] ]]; then
+            echo "::error::CLOUDFLARE_API_TOKEN contains whitespace; save the raw token value without spaces or line breaks."
+            exit 1
+          fi
+
+      - name: Require Cloudflare deployment secrets
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: |
+          echo "::error::Cloudflare deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to repository Actions secrets."
+          exit 1
+
+      - name: Deploy Orbyte Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .pages-deploy-staging --project-name orbytechat --branch ${{ github.event_name == 'pull_request' && 'main' || 'beta' }}
+
+      - name: Deploy Orbyte Workspace
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy workspace-site --project-name orbyte-workspace --branch ${{ github.event_name == 'pull_request' && 'main' || 'beta' }}
