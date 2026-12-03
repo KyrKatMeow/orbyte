@@ -4,9 +4,10 @@ const betaWebHost = typeof window !== 'undefined' && (
   window.location.hostname.toLowerCase().startsWith('beta.') ||
   window.location.hostname.toLowerCase().endsWith('.orbytechat.pages.dev')
 );
-// The beta API is not isolated yet. Route beta web requests through the same
-// Pages origin so the Worker can forward them to the currently supported API.
-export const API_BASE_URL = betaWebHost ? window.location.origin : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
+const betaBuild = process.env.EXPO_PUBLIC_ORBYTE_BETA === '1';
+// Browser beta traffic uses Pages' same-origin proxy; native beta builds call
+// the isolated beta API directly and keep beta accounts separate from release.
+export const API_BASE_URL = betaWebHost ? window.location.origin : betaBuild ? 'https://beta.api.orbyte.fun' : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
 
 /** Normalize Orbyte's mix of absolute CDN URLs and API-relative media paths. */
 export function resolveMediaURL(value?: string | null): string | null {
