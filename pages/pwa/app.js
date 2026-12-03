@@ -71,7 +71,19 @@ class OrbyteApp extends HTMLElement {
     }
   }
   async bootstrap({ onboarding = true } = {}) {
-    const data = await request('/api/bootstrap/core');
+    let data;
+    const retryDelays=[0,500,1400];
+    for(let attempt=0;attempt<retryDelays.length;attempt++){
+      if(retryDelays[attempt])await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+      try{
+        try{data=await request('/api/bootstrap/core');}
+        catch(error){if(error.status===404)data=await request('/api/bootstrap');else throw error;}
+        break;
+      }catch(error){
+        const status=Number(error?.status||0),transient=status===0||status===408||status===425||status===429||status>=500||error?.name==='TimeoutError';
+        if(!transient||attempt===retryDelays.length-1)throw error;
+      }
+    }
     Object.assign(this.state, { me: data.me, servers: data.servers || [], channels: data.channels || [], categories: data.categories || [], dms: data.dms || [], friends: data.friends || [], requests: data.friend_requests || [], sentRequests: data.sent_friend_requests || [], blockedUsers:data.blocked_users||[], messageRequests: data.message_requests || [], page: 'app', error: '' });
     this.loadServerFolders();
     if (!this.state.servers.some(server => server.id === this.state.selectedServer)) this.state.selectedServer = this.state.servers[0]?.id || null;

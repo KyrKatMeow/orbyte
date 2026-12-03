@@ -52,11 +52,22 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const [error, setError] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async (sessionToken: string) => {
-    let result: Bootstrap;
-    try { result = await api.get<Bootstrap>('/api/bootstrap/core', sessionToken); }
-    catch (err) {
-      if ('status' in (err as object) && (err as { status?: number }).status === 404) result = await api.get<Bootstrap>('/api/bootstrap', sessionToken);
-      else throw err;
+    let result: Bootstrap | null = null;
+    const retryDelays = [0, 500, 1400];
+    for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+      if (retryDelays[attempt]) await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+      try {
+        try { result = await api.get<Bootstrap>('/api/bootstrap/core', sessionToken); }
+        catch (err) {
+          if (err instanceof ApiError && err.status === 404) result = await api.get<Bootstrap>('/api/bootstrap', sessionToken);
+          else throw err;
+        }
+        break;
+      } catch (err) {
+        const status = err instanceof ApiError ? err.status : 0;
+        const transient = status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
+        if (!transient || attempt === retryDelays.length - 1) throw err;
+      }
     }
     if (!result?.me) throw new Error('Orbyte returned an account response this app cannot read.');
     await writeSession(sessionToken, result.me.id);
