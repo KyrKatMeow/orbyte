@@ -48,7 +48,7 @@ export default function Settings() {
       } catch { /* A transient status request should not discard a live code. */ }
     };
     void poll();
-    const timer = setInterval(() => { void poll(); }, 2500);
+    const timer = setInterval(() => { void poll(); }, 5000);
     return () => { active = false; clearInterval(timer); };
   }, [pairing, pairingStatus, token]);
 

@@ -29269,7 +29269,7 @@ else {
     };
     function nextSyncDelay() { if (document.visibilityState !== 'visible')
         return 60000; const active = Date.now() - lastUserActivity < 30000; if (state.mode === 'server' || state.mode === 'dm')
-        return active ? 3500 : 9000; return 20000; }
+        return active ? 8000 : 15000; return 30000; }
     runLeaderSync = async function () { if (!isSyncLeader || state.syncing || !localStorage.getItem(TOKEN_KEY))
         return; state.syncing = true; try {
         const includeSocial = (compactCycle++ % 6) === 0;
@@ -50181,7 +50181,7 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
         addQrCodeButton();
         ensureApprovalModal();
         clearInterval(statusTimer);
-        statusTimer = setInterval(pollQrApproval, 1500);
+        statusTimer = setInterval(pollQrApproval, 3500);
         setTimeout(pollQrApproval, 900);
     }
     if (document.readyState === 'loading')

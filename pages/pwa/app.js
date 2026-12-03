@@ -19,6 +19,7 @@ class OrbyteApp extends HTMLElement {
     this.installEvent = null;
     this.calls = new CallService();
     this.refreshTimer = null;
+    this.refreshBusy = false;
     this.draft = ''; this.files = []; this.reply = null; this.editing = null; this.loadingOlder = false; this.mediaURL = null;
     this.calls.addEventListener('change', () => this.renderCallOverlay());
     this.onClick = this.onClick.bind(this);
@@ -1333,6 +1334,8 @@ class OrbyteApp extends HTMLElement {
     this.refreshTimer=setInterval(async()=>{
       const s=this.state;
       if (!session.token || document.hidden || s.page!=='app') return;
+      if (this.refreshBusy) return;
+      this.refreshBusy=true;
       const current=s.conversation;
       try {
         if (current) {
@@ -1353,7 +1356,8 @@ class OrbyteApp extends HTMLElement {
           if(changed && ['servers','messages'].includes(s.tab))this.render();
         }
       } catch { /* Keep the current view and retry on the next interval. */ }
-    },12000);
+      finally { this.refreshBusy=false; }
+    },18000);
   }
 }
 customElements.define('orbyte-app', OrbyteApp);

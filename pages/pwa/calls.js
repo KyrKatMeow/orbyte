@@ -177,7 +177,7 @@ export class CallService extends EventTarget {
           if (next?.id !== this.incoming?.id) { this.incoming=next; this.changed(); }
         }
       } catch {}
-      await delay(5000);
+      await delay(10000);
     }
   }
   stopMonitor() { this.monitoring=false; this.monitorGeneration++; this.incoming=null; this.changed(); }

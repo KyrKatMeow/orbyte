@@ -57,7 +57,7 @@ export default function ConversationRoute() {
       await markRead();
     } catch { /* Reopening or pull-to-refresh recovers if cursor sync is offline. */ }
   }, [id, kind, markRead, token]);
-  useFocusEffect(useCallback(() => { const timer = setInterval(() => { void sync(); }, 15000); return () => clearInterval(timer); }, [sync]));
+  useFocusEffect(useCallback(() => { const timer = setInterval(() => { void sync(); }, 20000); return () => clearInterval(timer); }, [sync]));
 
   async function loadOlder() {
     if (!token || !hasMore || olderLoading || !messages.length) return;
