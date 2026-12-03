@@ -11,6 +11,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp
 const id = value => encodeURIComponent(value);
 const avatar = item => { const url=safeImageURL(item?.avatar_url||item?.icon_url);return `<span class="avatar">${url ? `<img src="${escape(url)}" alt="" loading="lazy">` : escape((item?.display_name || item?.name || item?.username || '?').slice(0, 1).toUpperCase())}</span>`; };
 const button = (label, action, style = 'plain') => `<button type="button" class="button ${style}" data-action="${action}">${label}</button>`;
+const messageCursor = messages => (messages||[]).reduce((cursor,message)=>Math.max(cursor,Number(message.created_at||0),Number(message.edited_at||0)),0);
 
 class OrbyteApp extends HTMLElement {
   constructor() {
@@ -22,6 +23,8 @@ class OrbyteApp extends HTMLElement {
     this.refreshBusy = false;
     this.lastRefreshAt = 0;
     this.refreshFailures = 0;
+    this.messageSyncAfter = 0;
+    this.messageRefreshCycle = 0;
     this.clipCapture = null;
     this.clipChunks = [];
     this.clipURLs = [];
@@ -1233,7 +1236,7 @@ class OrbyteApp extends HTMLElement {
   }
   async openConversation(kind, conversationID, name, metadata = {}) {
     const data=await request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/messages?limit=50`);
-    this.draft='';this.files=[];this.reply=null;this.editing=null;this.state.conversation={kind,id:conversationID,name,hasMore:!!data.has_more,...metadata};this.state.messages=data.messages||[];this.render();
+    this.draft='';this.files=[];this.reply=null;this.editing=null;this.state.conversation={kind,id:conversationID,name,hasMore:!!data.has_more,...metadata};this.state.messages=data.messages||[];this.messageSyncAfter=messageCursor(this.state.messages);this.messageRefreshCycle=0;this.render();
     request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/read`,{method:'POST'}).catch(()=>{});
   }
   async openChannel(channel) {
@@ -1412,7 +1415,7 @@ class OrbyteApp extends HTMLElement {
   }
   async reloadMessages() {
     const c=this.state.conversation;if(!c)return;const data=await request(`${conversationPath(c)}?limit=50`);if(this.state.conversation!==c)return;
-    const retained=this.state.messages.filter(m=>Number(m.created_at)<Number(data.messages?.[0]?.created_at||0));this.state.messages=mergeMessages(retained,data.messages||[]);c.hasMore=c.hasMore||!!data.has_more;this.render();
+    const retained=this.state.messages.filter(m=>Number(m.created_at)<Number(data.messages?.[0]?.created_at||0));this.state.messages=mergeMessages(retained,data.messages||[]);this.messageSyncAfter=messageCursor(this.state.messages);c.hasMore=c.hasMore||!!data.has_more;this.render();
   }
   async loadOlder() {
     const c=this.state.conversation,oldest=this.state.messages[0];if(!c||!oldest||this.loadingOlder)return;
@@ -1434,22 +1437,31 @@ class OrbyteApp extends HTMLElement {
   async refreshOnce() {
       const s=this.state;
       if (!session.token || document.hidden) {this.refreshTimer=null;return;}
-      if(s.page!=='app') {this.scheduleRefresh(90000);return;}
-      if (this.refreshBusy) {this.scheduleRefresh(5000);return;}
+      if(s.page!=='app') {this.scheduleRefresh(180000);return;}
+      if (this.refreshBusy) {this.scheduleRefresh(10000);return;}
       const current=s.conversation;
-      let nextDelay=current?20000:(Date.now()-this.lastUserActivity<30000?60000:120000);
+      let nextDelay=current?30000:(Date.now()-this.lastUserActivity<60000?90000:300000);
       this.refreshBusy=true;
       this.lastRefreshAt=Date.now();
       try {
         if (current) {
-          const result=await request(`/api/${current.kind==='dm'?'dms':'channels'}/${id(current.id)}/messages?limit=50`);
+          // Prefer the backend's small message delta response. A full window
+          // every fourth refresh also reconciles deletions and missed updates.
+          const fullRefresh=++this.messageRefreshCycle%4===0||!this.messageSyncAfter;
+          const messageURL=`/api/${current.kind==='dm'?'dms':'channels'}/${id(current.id)}/messages`;
+          const result=await request(fullRefresh?`${messageURL}?limit=50`:`${messageURL}?after=${encodeURIComponent(this.messageSyncAfter)}`);
           this.refreshFailures=0;
-          const latest=result.messages||[], existingLatest=latest.length?s.messages.slice(-latest.length):[];
-          if (s.conversation!==current || s.page!=='app' || JSON.stringify(existingLatest)===JSON.stringify(latest)) return;
+          const latest=result.messages||[];
+          if (s.conversation!==current || s.page!=='app') return;
           if(this.editing || this.loadingOlder)return;
+          const merged=fullRefresh
+            ?mergeMessages(s.messages.filter(m=>Number(m.created_at)<Number(latest[0]?.created_at||0)),latest)
+            :[...new Map([...s.messages,...latest].map(message=>[message.id,message])).values()].sort((a,b)=>Number(a.created_at)-Number(b.created_at)||String(a.id).localeCompare(String(b.id)));
+          this.messageSyncAfter=Math.max(this.messageSyncAfter,messageCursor(latest));
+          if(JSON.stringify(merged)===JSON.stringify(s.messages))return;
           const input=this.querySelector('.composer textarea'), focused=document.activeElement===input;
           const scroll=this.querySelector('.messages'), nearBottom=scroll && scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<80, oldTop=scroll?.scrollTop||0;
-          const retained=s.messages.filter(m=>Number(m.created_at)<Number(result.messages?.[0]?.created_at||0));s.messages=mergeMessages(retained,result.messages||[]);this.render();
+          s.messages=merged;this.render();
           const next=this.querySelector('.composer textarea'), nextScroll=this.querySelector('.messages');
           if(next && focused)next.focus();if(nextScroll&&!nearBottom)nextScroll.scrollTop=oldTop;
         } else {

@@ -7,6 +7,7 @@ const isBetaHost = typeof location !== 'undefined' && (
 export const API_ORIGIN = isBetaHost ? location.origin : 'https://api.orbyte.fun';
 const ORIGIN = API_ORIGIN;
 const TOKEN = 'orbyte.pwa.session';
+const inFlightGets = new Map();
 
 export const session = {
   get token() { return localStorage.getItem(TOKEN) || ''; },
@@ -18,7 +19,23 @@ export const session = {
   }
 };
 
-export async function request(path, { method = 'GET', body, signal, timeoutMs } = {}) {
+export async function request(path, options = {}) {
+  const method=options.method||'GET';
+  // Several screens can ask for the same read while bootstrapping or rendering.
+  // Share only the in-flight GET; never cache the response beyond that request.
+  if(method==='GET'&&!options.signal){
+    const key=`${session.token}\n${path}`;
+    let pending=inFlightGets.get(key);
+    if(!pending){pending=requestOnce(path,options);inFlightGets.set(key,pending);}
+    try{
+      const data=await pending;
+      return typeof structuredClone==='function'?structuredClone(data):JSON.parse(JSON.stringify(data));
+    }finally{if(inFlightGets.get(key)===pending)inFlightGets.delete(key);}
+  }
+  return requestOnce(path,options);
+}
+
+async function requestOnce(path, { method = 'GET', body, signal, timeoutMs } = {}) {
   const headers = new Headers({ Accept: 'application/json' });
   if (session.token) headers.set('Authorization', `Bearer ${session.token}`);
   if (body !== undefined && !(body instanceof FormData) && !(body instanceof Blob)) {
