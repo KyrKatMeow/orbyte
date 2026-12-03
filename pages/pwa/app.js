@@ -21,6 +21,10 @@ class OrbyteApp extends HTMLElement {
     this.refreshTimer = null;
     this.refreshBusy = false;
     this.lastRefreshAt = 0;
+    this.refreshFailures = 0;
+    this.clipCapture = null;
+    this.clipChunks = [];
+    this.clipURLs = [];
     this.lastUserActivity = Date.now();
     this.draft = ''; this.files = []; this.reply = null; this.editing = null; this.loadingOlder = false; this.mediaURL = null;
     this.calls.addEventListener('change', () => this.renderCallOverlay());
@@ -34,6 +38,7 @@ class OrbyteApp extends HTMLElement {
     this.addEventListener('keydown', () => { this.lastUserActivity=Date.now(); });
     this.addEventListener('input', event => { this.lastUserActivity=Date.now(); if (event.target.matches('.composer textarea')) this.draft=event.target.value; });
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
+    this.addEventListener('change', event => { if (event.target.matches('[name="clip-file"]')) this.uploadSelectedClip(event.target.files?.[0]).catch(error=>this.setClipError(error.message)); });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
     this.addEventListener('change', event => { if(event.target.matches('#map-audience')){this.state.mapAudience=event.target.value;this.render();} });
@@ -53,6 +58,7 @@ class OrbyteApp extends HTMLElement {
         this.renderInstall();
       }
     });
+    document.addEventListener('visibilitychange', () => { if(document.hidden){clearTimeout(this.refreshTimer);this.refreshTimer=null;}else this.scheduleRefresh(1000); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: '/pwa/' }).catch(console.error);
     navigator.serviceWorker?.addEventListener('message', event => {if(event.data?.type==='ORBYTE_OPEN'){const query=new URLSearchParams(event.data.query||'');history.replaceState({},'',`${location.pathname}?${query}`);if(this.state.me)this.openDeepLink(query).catch(error=>this.toast(error.message));}});
     this.start();
@@ -116,6 +122,7 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'install') { this.renderInstall(); return; }
     if (s.page === 'qr') { this.renderQR(); return; }
     if (s.page === 'wallet-guide') { this.renderWalletGuide(); return; }
+    if (s.page === 'clips') { this.renderClips(); return; }
     if (s.page === 'message-report') { this.renderMessageReport(); return; }
     if (s.page === 'reminders') { this.renderReminders(); return; }
     if (s.page === 'saved-settings') { this.renderSavedSettings(); return; }
@@ -162,6 +169,7 @@ class OrbyteApp extends HTMLElement {
     if (s.page === 'thread') { this.renderThread(); return; }
     if (s.page === 'auth') { this.renderAuth(); if(s.accountAddMode)this.querySelector('.screen-content')?.insertAdjacentHTML('beforeend',button('Cancel adding account','account-add-cancel','secondary full')); return; }
     this.renderApp();
+    if(session.token)this.scheduleRefresh(5000);
     } finally {
       if (this.isBetaHost() && !this.querySelector('.beta-banner')) this.insertAdjacentHTML('afterbegin', '<div class="beta-banner" role="status">BETA · This Orbyte client may be unstable</div>');
       this.renderCallOverlay();
@@ -648,7 +656,7 @@ class OrbyteApp extends HTMLElement {
     } else if (s.tab === 'feed') {
       body = this.feedHTML();
     } else {
-      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button>${["owner","admin"].includes(s.me?.role)?'<button class="list-button" data-action="admin-logs-open">Admin panel · Activity logs <span class="chevron">›</span></button>':''}<button class="list-button" data-action="rewards-open">Orbyte Plus & rewards <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="safety-open">Safety & account standing <span class="chevron">›</span></button><button class="list-button" data-action="support-open">Help & Support <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="saved-settings">Saved Messages & Reminders <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button>${s.availableSurvey?`<button class="list-button" data-action="survey-open">${escape(s.availableSurvey.prompt_title||'Share feedback')} <span class="chevron">›</span></button>`:''}<button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
+      body = `<h2 class="large-title">You</h2><div class="card"><div class="row">${avatar(s.me)}<div><strong>${escape(s.me?.display_name || s.me?.username)}</strong><p class="hint">@${escape(s.me?.username)}</p></div></div></div><div class="card"><button class="list-button" data-action="profile-edit">Edit profile <span class="chevron">›</span></button><button class="list-button" data-action="clips-open">Clips <span class="chevron">›</span></button>${["owner","admin"].includes(s.me?.role)?'<button class="list-button" data-action="admin-logs-open">Admin panel · Activity logs <span class="chevron">›</span></button>':''}<button class="list-button" data-action="rewards-open">Orbyte Plus & rewards <span class="chevron">›</span></button><button class="list-button" data-action="security-open">Account & security <span class="chevron">›</span></button><button class="list-button" data-action="safety-open">Safety & account standing <span class="chevron">›</span></button><button class="list-button" data-action="support-open">Help & Support <span class="chevron">›</span></button><button class="list-button" data-action="notifications-open">Notifications <span class="chevron">›</span></button><button class="list-button" data-action="saved-settings">Saved Messages & Reminders <span class="chevron">›</span></button><button class="list-button" data-action="wrapped-open">Wrapped 2026 <span class="chevron">›</span></button>${s.availableSurvey?`<button class="list-button" data-action="survey-open">${escape(s.availableSurvey.prompt_title||'Share feedback')} <span class="chevron">›</span></button>`:''}<button class="list-button" data-action="qr">My QR code <span class="chevron">›</span></button><button class="list-button" data-action="install">Install Orbyte <span class="chevron">›</span></button><button class="list-button" data-action="logout">Sign out</button></div>`;
     }
     if(s.tab==='map')body=`${button('Search places','map-places-open','secondary full')}${body}`;
     this.innerHTML = `<div class="shell"><header class="toolbar"><h1>${names[s.tab]}</h1>${s.tab==='servers'&&s.selectedServer?button('Settings','server-settings','plain'):''}</header><main class="content"><div class="content-inner">${body}</div></main><nav class="tabbar" aria-label="Main navigation">${Object.entries(names).map(([key,name]) => `<button data-tab="${key}" class="${s.tab===key?'active':''}" ${s.tab===key?'aria-current="page"':''}><span>${{servers:'▦',messages:'◉',friends:'♧',map:'⌖',feed:'▤',you:'●'}[key]}</span>${name}</button>`).join('')}</nav></div>`;
@@ -656,6 +664,57 @@ class OrbyteApp extends HTMLElement {
     if(s.tab==='friends'&&!s.friendSuggestions&&!s.friendSuggestionLoading){s.friendSuggestionLoading=true;this.loadFriendSuggestions().finally(()=>{s.friendSuggestionLoading=false;});}
     if(s.tab==='map'&&!s.mapError)this.drawMap();
   }
+  renderClips() {
+    const s=this.state;
+    const clips=s.clips||[],used=Number(s.clipsUsed||0),limit=Number(s.clipsLimit||1);
+    const recorder=this.clipCapture?`<div class="card"><strong>Screen capture is on</strong><p class="hint">Orbyte keeps only the most recent 30 seconds. Choose a window or screen in the browser’s share prompt.</p>${button('Save last 30 seconds','clip-save','full')}${button('Stop sharing','clip-stop','plain full')}</div>`:`<div class="card"><h3>Clip a live stream</h3><p class="hint">Start sharing a stream window, then save up to its last 30 seconds. Capture starts only after you choose a window.</p>${button('Start screen capture','clip-start','secondary full')}</div>`;
+    const cards=clips.map(clip=>`<article class="card"><div class="row"><strong>${escape(clip.title||'Stream clip')}</strong><span class="hint">${Math.min(30,Number(clip.duration_seconds||0)).toFixed(1)} sec</span></div><p class="hint">${escape(new Date(Number(clip.created_at||Date.now())).toLocaleString())}</p><div data-clip-player="${escape(clip.id)}"><button type="button" class="button secondary full" data-clip-play="${escape(clip.id)}">Play clip</button></div><button type="button" class="button plain full" data-clip-delete="${escape(clip.id)}">Delete clip</button></article>`).join('');
+    this.innerHTML=`<div class="shell"><header class="toolbar">${button('‹ Back','clips-close')}<h1>Your clips</h1>${button('↻','clips-reload','plain')}</header><main class="content"><div class="content-inner"><h2 class="large-title">Clips</h2><p class="hint">${used} of ${limit} saved clip${limit===1?'':'s'} · ${s.clipsPlus?'Orbyte Plus':'Free plan'} · up to 30 seconds each</p><p class="error" role="alert">${escape(s.clipsError||'')}</p><p class="hint">${escape(s.clipsStatus||'')}</p>${recorder}<div class="card"><h3>Upload a clip</h3><p class="hint">Choose a video up to 30 seconds (30 MB max).</p>${button('Choose video','clip-upload-open','secondary full')}<input type="file" name="clip-file" accept="video/webm,video/mp4,video/quicktime" hidden></div><h3>Saved clips</h3>${cards||'<div class="card"><p class="empty">Your saved clips will appear here.</p></div>'}</div></main></div>`;
+  }
+  async loadClips() {
+    const s=this.state;s.clipsLoading=true;s.clipsError='';s.clipsStatus='Loading your clips…';this.renderClips();
+    try {const result=await request('/api/clips');s.clips=result.clips||[];s.clipsLimit=Number(result.limit||1);s.clipsUsed=Number(result.used??s.clips.length);s.clipsPlus=!!result.plus_active;s.clipsStatus='';}
+    catch(error){s.clipsError=error.message;s.clipsStatus='';}
+    finally{s.clipsLoading=false;if(s.page==='clips')this.renderClips();}
+  }
+  setClipError(message) { this.state.clipsError=message;this.state.clipsStatus='';if(this.state.page==='clips')this.renderClips(); }
+  async uploadSelectedClip(file) {
+    if(!file)return;
+    const s=this.state;
+    if(Number(s.clipsUsed||0)>=Number(s.clipsLimit||1))throw new Error('You have reached your saved clip limit. Delete a clip or upgrade to Orbyte Plus.');
+    if(file.size>30*1024*1024)throw new Error('Clips must be 30 MB or smaller.');
+    if(!['video/webm','video/mp4','video/quicktime'].includes(file.type))throw new Error('Choose a WebM, MP4, or QuickTime video.');
+    const probe=document.createElement('video');probe.preload='metadata';probe.src=URL.createObjectURL(file);
+    try {await new Promise((resolve,reject)=>{probe.onloadedmetadata=resolve;probe.onerror=()=>reject(new Error('Could not read the selected video.'));});if(!Number.isFinite(probe.duration)||probe.duration<=0||probe.duration>30.05)throw new Error('Choose a video that is 30 seconds or shorter.');}
+    finally {URL.revokeObjectURL(probe.src);}
+    s.clipsStatus='Uploading clip…';s.clipsError='';this.renderClips();
+    const body=new FormData();body.set('clip',file);body.set('duration_seconds',String(Math.min(30,probe.duration)));body.set('title',file.name.replace(/\.[^.]+$/,'').slice(0,120));
+    try {await request('/api/clips',{method:'POST',body});s.clipsStatus='Clip saved.';await this.loadClips();}
+    catch(error){this.setClipError(error.message);}
+  }
+  async startClipCapture() {
+    if(Number(this.state.clipsUsed||0)>=Number(this.state.clipsLimit||1))throw new Error('You have reached your saved clip limit. Delete a clip or upgrade to Orbyte Plus.');
+    if(!navigator.mediaDevices?.getDisplayMedia||!window.MediaRecorder)throw new Error('This browser does not support screen capture. You can upload a clip instead.');
+    const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+    const mimeType=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type))||'';
+    const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);this.clipChunks=[];this.clipStartedAt=Date.now();
+    recorder.ondataavailable=event=>{if(!event.data?.size)return;this.clipChunks.push({blob:event.data,at:Date.now()});const cutoff=Date.now()-31000;while(this.clipChunks.length>2&&this.clipChunks[1].at<cutoff)this.clipChunks.splice(1,1);};
+    recorder.onstop=()=>{stream.getTracks().forEach(track=>track.stop());this.clipCapture=null;this.clipChunks=[];if(this.state.page==='clips')this.renderClips();};
+    stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(recorder.state!=='inactive')recorder.stop();});
+    recorder.start(1000);this.clipCapture={recorder,stream};this.state.clipsError='';this.state.clipsStatus='';this.renderClips();
+  }
+  async saveCapturedClip() {
+    const chunks=this.clipChunks.slice(),capture=this.clipCapture;if(!capture||chunks.length<2)throw new Error('Wait a few seconds so Orbyte can build a clip.');
+    if(Number(this.state.clipsUsed||0)>=Number(this.state.clipsLimit||1))throw new Error('You have reached your saved clip limit. Delete a clip or upgrade to Orbyte Plus.');
+    const now=Date.now(),recent=chunks.filter((item,index)=>index===0||item.at>=now-30000),blob=new Blob(recent.map(item=>item.blob),{type:capture.recorder.mimeType||'video/webm'});
+    if(blob.size>30*1024*1024)throw new Error('This capture is larger than 30 MB. Try a shorter clip or a lower resolution.');
+    const duration=Math.min(30,Math.max(1,(now-Math.max(this.clipStartedAt,now-30000))/1000));
+    const file=new File([blob],`orbyte-clip-${Date.now()}.webm`,{type:blob.type||'video/webm'});const body=new FormData();body.set('clip',file);body.set('duration_seconds',String(duration));body.set('title','Stream clip');
+    this.state.clipsStatus='Saving the last 30 seconds…';this.state.clipsError='';this.renderClips();
+    try {await request('/api/clips',{method:'POST',body});this.state.clipsStatus='Clip saved.';await this.loadClips();}
+    catch(error){this.setClipError(error.message);}
+  }
+  stopClipCapture() {if(this.clipCapture?.recorder?.state!=='inactive')this.clipCapture?.recorder?.stop();else this.clipCapture?.stream?.getTracks().forEach(track=>track.stop());this.clipCapture=null;this.clipChunks=[];}
   renderConversation() {
     const s = this.state, c = s.conversation, dm=c?.kind==='dm'?s.dms.find(item=>item.id===c.id):null;
     this.innerHTML = `<div class="shell"><header class="toolbar">${button('‹ Back','back')}<h1>${escape(c.name)}</h1>${dm?.is_group&&dm.owner_id===s.me?.id?button('Rename','group-rename','plain'):''}${c.kind==='dm'&&!dm?.is_group?button('Call','start-call'):''}${button('Poll','poll-open')}${c.kind==='channel'?button('Threads','threads-open'):''}</header><main class="content chat"><div class="messages" aria-live="polite">${c.hasMore?button(this.loadingOlder?'Loading…':'Load older messages','load-older'):''}${s.messages.map(message => this.messageHTML(message)).join('') || '<p class="empty">No messages yet.</p>'}</div>${this.reply?`<div class="reply-bar">Replying to ${escape(this.reply.display_name||this.reply.username||'a message')}${button('Cancel','cancel-reply')}</div>`:''}${this.files.length?`<div class="reply-bar">${this.files.map(file=>escape(file.name)).join(', ')} ${button('Remove files','clear-files')}</div>`:''}<form class="composer" data-form="message"><label class="attach-button" aria-label="Attach files">＋<input type="file" name="files" multiple hidden></label><textarea name="content" aria-label="Message" placeholder="Message" rows="1" maxlength="2000">${escape(this.draft)}</textarea><button class="button" aria-label="Send message">↑</button></form>${this.editing?`<div class="message-modal" role="dialog" aria-modal="true" aria-label="Edit message"><form class="message-modal-card" data-form="edit-message"><h2>Edit message</h2><textarea name="content" maxlength="2000" rows="5" aria-label="Message text">${escape(this.editing.content||'')}</textarea><div>${button('Cancel','cancel-edit')}<button class="button">Save</button></div></form></div>`:''}</main></div>`;
@@ -838,6 +897,19 @@ class OrbyteApp extends HTMLElement {
         this.renderInstall();
       }
       else if (target.dataset.action === 'qr') { s.page='qr';this.render(); }
+      else if (target.dataset.action === 'clips-open') {s.clipsError='';s.clipsStatus='';s.page='clips';await this.loadClips();}
+      else if (target.dataset.action === 'clips-close') {this.stopClipCapture();this.clipURLs.forEach(url=>URL.revokeObjectURL(url));this.clipURLs=[];s.page='app';this.render();}
+      else if (target.dataset.action === 'clips-reload') await this.loadClips();
+      else if (target.dataset.action === 'clip-start') await this.startClipCapture();
+      else if (target.dataset.action === 'clip-upload-open') this.querySelector('[name="clip-file"]')?.click();
+      else if (target.dataset.action === 'clip-stop') {this.stopClipCapture();this.renderClips();}
+      else if (target.dataset.action === 'clip-save') await this.saveCapturedClip();
+      else if (target.dataset.clipPlay) {
+        const clip=s.clips?.find(item=>String(item.id)===target.dataset.clipPlay),host=this.querySelector(`[data-clip-player="${CSS.escape(target.dataset.clipPlay)}"]`);if(!clip||!host)return;
+        const mediaPath=clip.media_url||`/api/clips/${id(clip.id)}/media`,url=new URL(mediaPath,location.origin);if(url.origin!==location.origin)throw new Error('Clip media address is invalid.');
+        target.disabled=true;target.textContent='Loading…';const response=await fetch(url.href,{headers:{Authorization:`Bearer ${session.token}`},cache:'no-store'});if(!response.ok)throw new Error('Could not load this clip.');const mediaURL=URL.createObjectURL(await response.blob());this.clipURLs.push(mediaURL);host.innerHTML=`<video controls playsinline preload="metadata" src="${escape(mediaURL)}" style="width:100%;border-radius:14px"></video>`;
+      }
+      else if (target.dataset.clipDelete) {if(!confirm('Delete this clip? This cannot be undone.'))return;await request(`/api/clips/${id(target.dataset.clipDelete)}`,{method:'DELETE'});s.clips=(s.clips||[]).filter(clip=>String(clip.id)!==target.dataset.clipDelete);s.clipsUsed=Math.max(0,Number(s.clipsUsed||0)-1);this.renderClips();this.toast('Clip deleted.');}
       else if (target.dataset.action === 'admin-logs-open' || target.dataset.action === 'admin-logs-reload') await this.loadAdminLogs();
       else if (target.dataset.action === 'admin-logs-close') {s.adminLogs=null;s.page='app';s.tab='you';this.render();}
       else if (target.dataset.action === 'admin-logs-more') {if(s.adminLogsNextBefore)await this.loadAdminLogs({before:s.adminLogsNextBefore,append:true});}
@@ -1345,20 +1417,26 @@ class OrbyteApp extends HTMLElement {
     const link=document.createElement('a');link.href=this.mediaURL;link.download=attachment.file_name||'attachment';link.target='_blank';link.rel='noopener';link.click();
   }
   startRefresh() {
-    if (this.refreshTimer) return;
-    this.refreshTimer=setInterval(async()=>{
+    this.scheduleRefresh(5000);
+  }
+  scheduleRefresh(delay) {
+    clearTimeout(this.refreshTimer);
+    if(!session.token||document.hidden)return;
+    this.refreshTimer=setTimeout(()=>this.refreshOnce(),Math.max(1000,delay));
+  }
+  async refreshOnce() {
       const s=this.state;
-      if (!session.token || document.hidden || s.page!=='app') return;
-      if (this.refreshBusy) return;
-      const recentActivity=Date.now()-this.lastUserActivity<30000;
-      const minimumInterval=s.conversation||recentActivity?18000:36000;
-      if(Date.now()-this.lastRefreshAt<minimumInterval)return;
+      if (!session.token || document.hidden) {this.refreshTimer=null;return;}
+      if(s.page!=='app') {this.scheduleRefresh(90000);return;}
+      if (this.refreshBusy) {this.scheduleRefresh(5000);return;}
+      const current=s.conversation;
+      let nextDelay=current?20000:(Date.now()-this.lastUserActivity<30000?60000:120000);
       this.refreshBusy=true;
       this.lastRefreshAt=Date.now();
-      const current=s.conversation;
       try {
         if (current) {
           const result=await request(`/api/${current.kind==='dm'?'dms':'channels'}/${id(current.id)}/messages?limit=50`);
+          this.refreshFailures=0;
           const latest=result.messages||[], existingLatest=latest.length?s.messages.slice(-latest.length):[];
           if (s.conversation!==current || s.page!=='app' || JSON.stringify(existingLatest)===JSON.stringify(latest)) return;
           if(this.editing || this.loadingOlder)return;
@@ -1369,14 +1447,19 @@ class OrbyteApp extends HTMLElement {
           if(next && focused)next.focus();if(nextScroll&&!nearBottom)nextScroll.scrollTop=oldTop;
         } else {
           const result=await request('/api/sync/cursor',{method:'POST',body:{views:[],include_social:true}});
+          this.refreshFailures=0;
           if(s.conversation || s.page!=='app')return;
           const changed=JSON.stringify(s.dms)!==JSON.stringify(result.dms||s.dms)||JSON.stringify(s.requests)!==JSON.stringify(result.friend_requests||s.requests)||JSON.stringify(s.messageRequests)!==JSON.stringify(result.message_requests||s.messageRequests);
           if(result.dms)s.dms=result.dms;if(result.friend_requests)s.requests=result.friend_requests;if(result.friends)s.friends=result.friends;if(result.message_requests)s.messageRequests=result.message_requests;
           if(changed && ['servers','messages'].includes(s.tab))this.render();
         }
-      } catch { /* Keep the current view and retry on the next interval. */ }
-      finally { this.refreshBusy=false; }
-    },18000);
+        this.refreshFailures=0;
+      } catch { this.refreshFailures=Math.min(8,this.refreshFailures+1); /* Retry with backoff while keeping the current view. */ }
+      finally {
+        if(this.refreshFailures>0)nextDelay=Math.min(300000,Math.max(nextDelay,30000)*(2**Math.min(this.refreshFailures-1,4)));
+        this.refreshBusy=false;
+        if(session.token&&!document.hidden)this.scheduleRefresh(nextDelay);
+      }
   }
 }
 customElements.define('orbyte-app', OrbyteApp);
