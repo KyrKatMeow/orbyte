@@ -17,7 +17,7 @@ export default function ConversationRoute() {
   const [error, setError] = useState<string | null>(null); const [sending, setSending] = useState(false);
   const [replyTo, setReplyTo] = useState<Message | null>(null); const [editing, setEditing] = useState<Message | null>(null);
   const [attachments, setAttachments] = useState<{ uri: string; name: string; type: string }[]>([]);
-  const listRef = useRef<FlatList<Message>>(null); const lastTypingAt = useRef(0); const lastTimestamp = useRef(0);
+  const listRef = useRef<FlatList<Message>>(null); const lastTypingAt = useRef(0); const lastTimestamp = useRef(0); const syncBusy = useRef(false);
   const title = String(routeTitle || (kind === 'dm' ? 'Direct Message' : 'Channel'));
   const serverChannels = useMemo(() => bootstrap?.channels.filter(channel => channel.server_id === String(serverId || '') && (!channel.type || !['voice', 'stage'].includes(channel.type))) || [], [bootstrap?.channels, serverId]);
   const knownUsers = useMemo(() => {
@@ -42,7 +42,8 @@ export default function ConversationRoute() {
   useFocusEffect(useCallback(() => { void load(true); return () => undefined; }, [load]));
 
   const sync = useCallback(async () => {
-    if (!token || !id) return;
+    if (!token || !id || syncBusy.current) return;
+    syncBusy.current = true;
     try {
       const result = await api.post<{ updates?: { kind: string; id: string; messages?: Message[] }[] }>('/api/sync/cursor', { views: [{ kind, id, after: lastTimestamp.current }] }, token);
       const update = result.updates?.find(item => item.kind === kind && item.id === id);
@@ -56,6 +57,7 @@ export default function ConversationRoute() {
       });
       await markRead();
     } catch { /* Reopening or pull-to-refresh recovers if cursor sync is offline. */ }
+    finally { syncBusy.current = false; }
   }, [id, kind, markRead, token]);
   useFocusEffect(useCallback(() => { const timer = setInterval(() => { void sync(); }, 20000); return () => clearInterval(timer); }, [sync]));
 
