@@ -69,7 +69,7 @@ class OrbyteApp extends HTMLElement {
       try { await this.bootstrap(); this.offerInstall(); return; }
       catch (error) {
         if (error.status === 401) session.token = '';
-        else { this.state.page = 'restore'; this.state.error = error.message; this.render(); return; }
+        else { this.state.page = 'restore'; this.state.error = error.message; this.state.errorID=error.errorID||''; this.render(); return; }
       }
     }
     if(this.state.plusGiftCode){await this.loadPlusGift(this.state.plusGiftCode);return;}
@@ -82,14 +82,16 @@ class OrbyteApp extends HTMLElement {
   }
   async bootstrap({ onboarding = true } = {}) {
     let data;
-    const retryDelays=[0,500,1400];
+    const retryDelays=[0,1000,2500,5000];
+    let lastError=null;
     for(let attempt=0;attempt<retryDelays.length;attempt++){
-      if(retryDelays[attempt])await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+      if(attempt){const retryAfter=Math.max(0,Number(lastError?.retryAfterSeconds||0)*1000);await new Promise(resolve=>setTimeout(resolve,Math.max(retryDelays[attempt],Math.min(10000,retryAfter))));}
       try{
         try{data=await request('/api/bootstrap/core');}
         catch(error){if(error.status===404)data=await request('/api/bootstrap');else throw error;}
         break;
       }catch(error){
+        lastError=error;
         const status=Number(error?.status||0),transient=status===0||status===408||status===425||status===429||status>=500||error?.name==='TimeoutError';
         if(!transient||attempt===retryDelays.length-1)throw error;
       }
@@ -114,11 +116,17 @@ class OrbyteApp extends HTMLElement {
     if(onboarding && this.state.page === 'app' && !this.state.conversation) await this.showServerOnboarding(this.state.selectedServer);
     this.loadSurveyPrompt().catch(()=>{});
   }
+  async finishAuthentication(result) {
+    const s=this.state;
+    saveSession(result);s.pending=null;s.errorID='';s.error='';s.page='loading';this.render();
+    try { await this.bootstrap(); this.offerInstall(); }
+    catch(error) {s.page='restore';s.error=error.message;s.errorID=error.errorID||'';this.render();}
+  }
   render() {
     const s = this.state;
     try {
     if (s.page === 'loading') { this.innerHTML = '<div class="boot" role="status">Opening Orbyte…</div>'; return; }
-    if (s.page === 'restore') { this.innerHTML = `<main class="screen"><div class="screen-content"><h1>Couldn’t open Orbyte</h1><p class="hint">${escape(s.error)}</p>${button('Try again','retry','full')}${button('Sign out','forget','plain')}</div></main>`; return; }
+    if (s.page === 'restore') { this.innerHTML = `<main class="screen"><div class="screen-content"><h1>Couldn’t open Orbyte</h1><p class="hint">${escape(s.error)}</p>${s.errorID?`<p class="hint">Reference ${escape(s.errorID)} · include this if you contact Orbyte support.</p>`:''}${button('Try again','retry','full')}${button('Sign out','forget','plain')}</div></main>`; return; }
     if (s.page === 'install') { this.renderInstall(); return; }
     if (s.page === 'qr') { this.renderQR(); return; }
     if (s.page === 'wallet-guide') { this.renderWalletGuide(); return; }
@@ -949,7 +957,7 @@ class OrbyteApp extends HTMLElement {
       else if (target.dataset.action === 'remove-passkey-cancel') {s.removePasskey=null;this.render();}
       else if (target.dataset.action === 'reset-open') {s.resetEmail='';s.resetSent=false;s.error='';s.page='password-reset';this.render();}
       else if (target.dataset.action === 'reset-close') {s.error='';s.page='auth';this.render();}
-      else if (target.dataset.action === 'login-passkey') {const result=await useLoginPasskey(s.pending.challenge_id);saveSession(result);s.pending=null;await this.bootstrap();this.offerInstall();}
+      else if (target.dataset.action === 'login-passkey') {const result=await useLoginPasskey(s.pending.challenge_id);await this.finishAuthentication(result);}
       else if (target.dataset.action === 'wrapped-open') {s.page='wrapped';s.wrappedLoading=true;s.wrappedError='';this.render();try{s.wrapped=await request('/api/wrapped/2026');}catch(error){s.wrappedError=error.message;}finally{s.wrappedLoading=false;if(s.page==='wrapped')this.render();}}
       else if (target.dataset.action === 'wrapped-close') {s.page='app';this.render();}
       else if (target.dataset.action === 'wrapped-share') {const w=s.wrapped;const text=`My Orbyte Wrapped 2026: ${Number(w.messages_sent||0).toLocaleString()} messages, ${Number(w.servers_joined||0).toLocaleString()} servers joined, and ${Number(w.days_on_orbyte||0).toLocaleString()} days on Orbyte.`;if(navigator.share)await navigator.share({title:'Orbyte Wrapped 2026',text});else{await navigator.clipboard.writeText(text);this.toast('Recap copied.');}}
@@ -1153,7 +1161,7 @@ class OrbyteApp extends HTMLElement {
       } else if (form.dataset.form === 'map-place-photo') {
         const place=s.selectedMapPlace,file=values.photo;if(!place||!file?.size)throw new Error('Choose a photo first.');if(file.size>8*1024*1024)throw new Error('Photos must be 8 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose a JPG, PNG or WebP photo.');await request(`/api/map/places/${id(place.place_id)}/photos`,{method:'POST',body:file});await this.loadMapPlace(place);this.toast('Photo added.');
       } else if (form.dataset.form === 'mfa') {
-        const result=await request('/api/auth/2fa/verify',{method:'POST',body:{challenge_id:s.pending.challenge_id,code:values.code,device_id:session.device}}); saveSession(result);s.pending=null;await this.bootstrap();this.offerInstall();
+        const result=await request('/api/auth/2fa/verify',{method:'POST',body:{challenge_id:s.pending.challenge_id,code:values.code,device_id:session.device}}); await this.finishAuthentication(result);
       } else if (form.dataset.form === 'message') {
         const c=s.conversation,content=this.draft,files=this.files,reply=this.reply;const body=messagePayload(content,files,reply?.id);const send=form.querySelector('button[type="submit"],button:not([type])');if(send)send.disabled=true;const result=await request(conversationPath(c),{method:'POST',body});if(s.conversation!==c)return;if(this.draft===content)this.draft='';if(this.files===files)this.files=[];if(this.reply===reply)this.reply=null;if(result.message && !s.messages.some(m=>m.id===result.message.id))s.messages.push(result.message);this.render();this.reloadMessages().catch(()=>this.toast('Message sent. The conversation will refresh when connected.'));
       } else if (form.dataset.form === 'message-report') {
@@ -1220,9 +1228,8 @@ class OrbyteApp extends HTMLElement {
       } else body={identity:pending.identity,password:pending.password,device_id:session.device,captcha_token:verification.token};
       const result=await request(`/api/auth/${pending.kind}`,{method:'POST',body});s.captcha=null;
       if(result.two_factor_required && result.challenge_id) { s.pending={kind:'mfa',challenge_id:result.challenge_id,methods:result.methods||[]};this.render();return; }
-      saveSession(result);s.pending=null;await this.bootstrap();
-      this.offerInstall();
-    } catch(error) {s.page=pending?.returnPage||'auth';s.captcha=null;s.pending=null;s.error=error.message;this.render();}
+      await this.finishAuthentication(result);
+    } catch(error) {s.page=pending?.returnPage||'auth';s.captcha=null;s.pending=null;s.error=error.message;s.errorID=error.errorID||'';this.render();}
   }
   async openConversation(kind, conversationID, name, metadata = {}) {
     const data=await request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/messages?limit=50`);

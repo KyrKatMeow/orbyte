@@ -39,6 +39,11 @@ export async function request(path, { method = 'GET', body, signal, timeoutMs } 
     if (!response.ok) {
       const error = new Error(data.message || data.error || `Request failed (${response.status})`);
       error.status = response.status;
+      error.code = data.code || '';
+      error.errorID = data.error_id || '';
+      const retryHeader=Number(response.headers.get('Retry-After'));
+      const retryBody=Number(data.retry_after||0);
+      error.retryAfterSeconds = Number.isFinite(retryHeader)&&retryHeader>0?retryHeader:Number.isFinite(retryBody)&&retryBody>0?retryBody:0;
       throw error;
     }
     return data;
