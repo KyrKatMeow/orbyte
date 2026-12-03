@@ -36,6 +36,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# generated native folders
-/ios
+# Generated native build output. Keep the iOS Xcode project source in version control.
+/ios/Pods/
+/ios/build/
+/ios/Orbyte.xcworkspace/
+/ios/.xcode.env.local
 /android

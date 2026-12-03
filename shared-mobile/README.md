@@ -24,6 +24,18 @@ npx expo run:ios
 npx expo run:android
 ```
 
+## Open the iOS project in Xcode
+
+The checked-in native project is `ios/Orbyte.xcodeproj`. Install the CocoaPods dependencies once, then open the generated workspace:
+
+```sh
+cd ios
+pod install
+open Orbyte.xcworkspace
+```
+
+Select the `Orbyte` scheme and an iPhone or iPad simulator. To regenerate the native project after changing Expo config or native modules, run `npx expo prebuild --platform ios` from this directory, then run `pod install` again. Device builds require your own Apple Developer signing team and provisioning profile.
+
 ## Web build
 
 The web export uses the shared screens and is staged at `/rn/` so it can be reviewed on the beta Pages site without replacing the current release client:

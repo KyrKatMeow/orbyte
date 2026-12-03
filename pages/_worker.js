@@ -405,13 +405,15 @@ export default {
             target.search = url.search;
             return Response.redirect(target.toString(), 302);
         }
-        if (path === '/') {
-            return serveAppShell();
+        // Keep the beta website and installed PWA on the same React Native
+        // screens as the iOS and Android apps. The legacy desktop client stays
+        // available on production while beta feedback is collected.
+        if (isBetaHost && (path === '/index.html' || path === '/mobile' || path === '/mobile.html' || path === '/servers' || path === '/servers/' || path === '/friends' || path === '/friends/' || path === '/feed' || path === '/feed/' || path === '/plus' || path === '/plus/' || path === '/map' || path === '/map/' || path === '/dms' || path === '/dms/' || path === '/profile' || path === '/profile/' || path === '/settings' || path.startsWith('/settings/'))) {
+            const target = new URL('/rn/', url);
+            target.search = url.search;
+            return Response.redirect(target.toString(), 302);
         }
-        if (path === '/index.html') {
-            const response = await fetchAssetFinal('/');
-            return wrapped(response);
-        }
+        if (path === '/index.html') return serveAppShell();
         if (path === '/mobile.html') {
             const destination = new URL(isBetaHost ? '/rn/' : '/pwa/', url);
             destination.search = url.search;
