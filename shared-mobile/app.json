@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Orbyte",
+    "slug": "orbyte-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.kyrri.orbyte",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Choose photos and videos to share on Orbyte.",
+        "NSCameraUsageDescription": "Capture photos and videos to share on Orbyte.",
+        "NSMicrophoneUsageDescription": "Record voice messages and video audio on Orbyte.",
+        "NSLocationWhenInUseUsageDescription": "Show nearby places and friend location features you choose to use."
+      }
+    },
+    "android": {
+      "package": "com.kyrylo89.orbyte",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/rn"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "./plugins/with-expo-jsi-swift-concurrency-fix",
+      ["expo-image-picker", { "photosPermission": "Choose photos and videos to share on Orbyte.", "cameraPermission": "Capture photos and videos to share on Orbyte." }],
+      ["expo-location", { "locationWhenInUsePermission": "Show nearby places and friend location features you choose to use." }]
+    ],
+    "scheme": "orbyte"
+  }
+}
