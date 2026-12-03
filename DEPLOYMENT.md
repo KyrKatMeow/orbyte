@@ -18,6 +18,6 @@ After the secrets are present, pushing a `pages/**`, `shared-mobile/**`, or `wor
 ## Beta hostnames
 
 - `beta.orbyte.fun` can alias the `orbytechat` beta branch. `beta.admin.orbyte.fun` can alias the `orbyte-workspace` beta branch. `beta.as.orbyte.fun` needs a product-specific route for the AltStore site before it can alias beta safely.
-- `beta.api.orbyte.fun` needs a separately deployed `chat-beta` Worker and an isolated beta D1 database, plus beta API secrets. Do not route it to the production Worker or database.
-- Until that isolated API environment exists, the PWA uses `https://api.orbyte.fun`; the beta warning explains that the client itself is experimental.
-- Native iOS and Android binaries require a beta API/base URL build setting before they can use an isolated beta backend. The PWA is usable in iOS Safari/Home Screen and Android Chrome/install mode.
+- `beta.api.orbyte.fun` is served by the separately deployed `chat-beta` Worker, bound to the isolated `orbyte-beta-db` database and `orbyte-beta-media` bucket. The Pages proxy routes beta `/api/*` and `/media/*` traffic there; release Pages continue to use `https://api.orbyte.fun`.
+- Keep the beta Worker’s secrets, D1 database, media storage, queues, and other bindings isolated. The Pages GitHub workflow deploys Pages only; it does not deploy the API Worker or run D1 migrations.
+- Native iOS and Android binaries need a beta API/base URL build setting before they can use the isolated beta backend. The PWA is usable in iOS Safari/Home Screen and Android Chrome/install mode.

@@ -6,9 +6,9 @@ export default {
         const isPushHost = url.hostname.toLowerCase() === 'push.orbyte.fun';
         const hostname = url.hostname.toLowerCase();
         const isBetaHost = hostname.startsWith('beta.') || hostname.endsWith('.orbytechat.pages.dev');
-        // A separate beta API/database has not been provisioned yet. Beta web
-        // stays usable by proxying through Pages to the currently supported API.
-        const apiOrigin = 'https://api.orbyte.fun';
+        // Keep beta accounts, messages, and uploads isolated from release data.
+        // The chat-beta Worker is bound to the separate orbyte-beta-db database.
+        const apiOrigin = isBetaHost ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';
         const isIOSHost = url.hostname.toLowerCase() === 'ios.orbyte.fun';
         const isAltStoreHost = url.hostname.toLowerCase() === 'as.orbyte.fun';
         const isDownloadHost = url.hostname.toLowerCase() === 'download.orbyte.fun';
