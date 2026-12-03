@@ -399,6 +399,8 @@ html[data-orbyte-client="legal"] .foot { max-width: 760px; margin: 18px auto 0; 
   min-height: 0 !important;
 }
 #legalOverlay .policy-main {
+  display: flex !important;
+  flex-direction: column !important;
   min-width: 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
