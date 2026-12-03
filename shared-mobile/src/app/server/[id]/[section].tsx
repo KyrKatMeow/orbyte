@@ -101,7 +101,7 @@ export default function ServerSectionRoute() {
 
   useEffect(() => { void Promise.resolve().then(load); }, [load]);
 
-  const visibleItems = useMemo(() => items.filter(item => `${item.name || ''} ${item.display_name || ''} ${item.username || ''} ${item.code || ''}`.toLowerCase().includes(query.toLowerCase())), [items, query]);
+  const visibleItems = useMemo(() => items.filter(item => (section !== 'channels' || !['map', 'location'].includes(String((item as any).channel_kind || (item as any).type || (item as any).kind || '').toLowerCase())) && `${item.name || ''} ${item.display_name || ''} ${item.username || ''} ${item.code || ''}`.toLowerCase().includes(query.toLowerCase())), [items, query, section]);
   const channelGroups = useMemo(() => {
     const groups = categories.map(category => ({ category, channels: visibleItems.filter(item => item.category_id === category.id) }));
     const unassigned = visibleItems.filter(item => !item.category_id || !categories.some(category => category.id === item.category_id));

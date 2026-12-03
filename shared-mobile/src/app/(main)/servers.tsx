@@ -30,7 +30,7 @@ export default function ServersRoute() {
     })();
     return () => { active = false; };
   }, [selected, token]);
-  const visibleChannels = useMemo(() => channels.filter(channel => channel.server_id === selected?.id), [channels, selected?.id]);
+  const visibleChannels = useMemo(() => channels.filter(channel => channel.server_id === selected?.id && !['map', 'location'].includes(String((channel as any).channel_kind || channel.type || (channel as any).kind || '').toLowerCase())), [channels, selected?.id]);
   const grouped = useMemo(() => {
     const byCategory = categories.filter(category => category.server_id === selected?.id).map((category: any) => ({ category, items: visibleChannels.filter(channel => channel.category_id === category.id) }));
     const uncategorized = visibleChannels.filter(channel => !channel.category_id || !byCategory.some(group => group.category.id === channel.category_id));

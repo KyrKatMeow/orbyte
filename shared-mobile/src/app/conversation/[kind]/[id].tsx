@@ -19,7 +19,7 @@ export default function ConversationRoute() {
   const [attachments, setAttachments] = useState<{ uri: string; name: string; type: string }[]>([]);
   const listRef = useRef<FlatList<Message>>(null); const lastTypingAt = useRef(0); const lastTimestamp = useRef(0); const syncBusy = useRef(false);
   const title = String(routeTitle || (kind === 'dm' ? 'Direct Message' : 'Channel'));
-  const serverChannels = useMemo(() => bootstrap?.channels.filter(channel => channel.server_id === String(serverId || '') && (!channel.type || !['voice', 'stage'].includes(channel.type))) || [], [bootstrap?.channels, serverId]);
+  const serverChannels = useMemo(() => bootstrap?.channels.filter(channel => channel.server_id === String(serverId || '') && !['voice', 'stage', 'map', 'location'].includes(String((channel as any).channel_kind || channel.type || (channel as any).kind || '').toLowerCase())) || [], [bootstrap?.channels, serverId]);
   const knownUsers = useMemo(() => {
     const result = new Map<string, User>();
     for (const user of [...(bootstrap?.friends || []), ...messages.flatMap(message => message.user ? [message.user] : []), ...(me ? [me] : [])]) result.set(user.id, user);

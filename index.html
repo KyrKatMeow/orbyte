@@ -19414,7 +19414,7 @@ async function startApp() {
         state.serverId = state.serverId && state.servers.some(server => server.id === state.serverId)
             ? state.serverId
             : state.servers[0]?.id;
-        state.channelId = state.channels.find(channel => channel.server_id === state.serverId && !['voice', 'stage'].includes(channel.type))?.id || null;
+        state.channelId = state.channels.find(channel => channel.server_id === state.serverId && isServerMessageChannel(channel))?.id || null;
         $('#authScreen').classList.add('hidden');
         $('#inviteScreen').classList.add('hidden');
         $('#giftScreen')?.classList.add('hidden');
@@ -20210,7 +20210,7 @@ function refreshServerUnreadState(serverId) {
     const server = state.servers.find(x => x.id === serverId);
     if (!server)
         return;
-    const serverChannels = state.channels.filter(channel => channel.server_id === serverId && channel.type !== 'voice');
+    const serverChannels = state.channels.filter(channel => channel.server_id === serverId && isServerMessageChannel(channel));
     server.has_unread = serverChannels.some(channel => Boolean(Number(channel.has_unread || 0)));
     server.mention_count = serverChannels.reduce((sum, channel) => sum + Number(channel.mention_count || 0), 0);
     server.unread_count = state.notifications.filter(n => n.server_id === serverId).length;
@@ -20568,7 +20568,7 @@ async function deleteChannel(channel) {
             force: true
         });
         if (state.serverId) {
-            const next = state.channels.find(c => c.server_id === state.serverId && !['voice', 'stage'].includes(c.type));
+            const next = state.channels.find(c => c.server_id === state.serverId && isServerMessageChannel(c));
             if (!state.channelId && next)
                 await selectChannel(next.id);
             else if (!next) {
@@ -20655,8 +20655,8 @@ async function selectServer(serverId) {
     state.dmId = null;
     state.serverId = serverId;
     state.messages = [];
-    const first = state.channels.find(c => c.server_id === serverId && !['voice', 'stage'].includes(c.type));
-    if (!state.channels.some(c => c.id === state.channelId && c.server_id === serverId && !['voice', 'stage'].includes(c.type)))
+    const first = state.channels.find(c => c.server_id === serverId && isServerMessageChannel(c));
+    if (!state.channels.some(c => c.id === state.channelId && c.server_id === serverId && isServerMessageChannel(c)))
         state.channelId = first?.id || null;
     $('#homeBtn').classList.remove('active');
     $('#serverName').textContent = server.name;
@@ -20693,10 +20693,15 @@ async function selectServer(serverId) {
     }
 }
 
+function isServerMessageChannel(channel) {
+    const type = String(channel?.channel_kind || channel?.type || channel?.kind || 'text').toLowerCase();
+    return !['voice', 'stage', 'map', 'location'].includes(type);
+}
+
 function renderChannels() {
     const wrap = $('#channelList');
     const fragment = document.createDocumentFragment();
-    const channels = state.channels.filter(c => c.server_id === state.serverId).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
+    const channels = state.channels.filter(c => c.server_id === state.serverId && isServerMessageChannel(c)).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
     const categories = state.categories.filter(c => c.server_id === state.serverId).sort((a, b) => Number(a.position || 0) - Number(b.position || 0) || Number(a.created_at || 0) - Number(b.created_at || 0));
     const collapsed = getCollapsedCategories();
     const serverMuted = state.servers.find(server => server.id === state.serverId)?.notification_level === 'mute';
@@ -25726,7 +25731,7 @@ $('#serverRequirementsForm').onsubmit = async (event) => {
 
 function onboardingRoleOptions(selected = '') { return '<option value="">No role</option>' + (state.settingsRoles || []).filter(role => !role.is_default && !(Number(role.permissions || 0) & 220)).map(role => `<option value="${escapeHtml(role.id)}" ${String(selected) === String(role.id) ? 'selected' : ''}>${escapeHtml(role.name)}</option>`).join(''); }
 
-function onboardingChannelOptions(selected = '') { return '<option value="">No recommended channel</option>' + state.channels.filter(channel => channel.server_id === state.serverId && !['voice', 'stage'].includes(channel.type)).map(channel => `<option value="${escapeHtml(channel.id)}" ${String(selected) === String(channel.id) ? 'selected' : ''}># ${escapeHtml(channel.name)}</option>`).join(''); }
+function onboardingChannelOptions(selected = '') { return '<option value="">No recommended channel</option>' + state.channels.filter(channel => channel.server_id === state.serverId && isServerMessageChannel(channel)).map(channel => `<option value="${escapeHtml(channel.id)}" ${String(selected) === String(channel.id) ? 'selected' : ''}># ${escapeHtml(channel.name)}</option>`).join(''); }
 
 function createOnboardingOptionEditor(option = {}) {
     const row = document.createElement('div');
@@ -25954,7 +25959,7 @@ function categoryOptions(selected = '') {
 
 function renderServerChannelSettings() {
     const categories = state.categories.filter(category => category.server_id === state.serverId).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
-    const channels = state.channels.filter(channel => channel.server_id === state.serverId).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
+    const channels = state.channels.filter(channel => channel.server_id === state.serverId && isServerMessageChannel(channel)).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
     $('#newChannelCategory').innerHTML = categoryOptions($('#newChannelCategory').value);
     const list = $('#serverChannelList');
     list.innerHTML = '';
