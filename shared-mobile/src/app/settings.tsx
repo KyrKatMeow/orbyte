@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
 import ProfileSymbol from '../components/ProfileSymbol';
 import { api } from '../core/api/client';
 import { useApp } from '../core/state/app-context';
+import { isVerboseBootEnabled, setVerboseBoot } from '../core/diagnostics/boot-log';
 
 type PushDevice = { id: string; platform: string; device_name?: string; notifications_enabled?: boolean | number };
 type PushStatus = { server_fcm_configured?: boolean; web_configured?: boolean; web_device_count?: number; android_device_count?: number; devices?: PushDevice[] };
@@ -30,6 +31,7 @@ export default function Settings() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [verboseBoot, setVerboseBootState] = useState(() => isVerboseBootEnabled());
 
   useEffect(() => {
     if (!pairing || pairingStatus !== 'pending' || !token) return;
@@ -213,6 +215,16 @@ export default function Settings() {
         <NativeRow title="Account security" subtitle="Password, two-factor authentication, and sessions" symbol="⌑" onPress={() => router.push('/security')} />
         <NativeRow title="Edit profile" subtitle="Avatar, banner, display name, and bio" symbol="◉" onPress={() => router.push('/profile/edit')} />
         <NativeRow title="Account standing" subtitle="Review restrictions, violations, and appeals" symbol="⛨" onPress={() => router.push('/standing')} />
+      </Surface>
+
+      <SectionTitle>Developer & debugging</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <View style={styles.summaryRow}>
+          <ProfileSymbol name="terminal" tint="#7d8cff" />
+          <View style={styles.flex}><Text style={styles.rowTitle}>Verbose boot</Text><Text style={styles.muted}>Keep a local startup log to help diagnose loading problems.</Text></View>
+          <Switch accessibilityLabel="Verbose boot" value={verboseBoot} onValueChange={value => { setVerboseBootState(value); void setVerboseBoot(value); }} />
+        </View>
+        <NativeRow title="View latest boot log" subtitle="Recent startup steps and network status codes" symbol="▤" onPress={() => router.push('/boot-log')} />
       </Surface>
     </ScrollView>
   </ScreenFrame>;

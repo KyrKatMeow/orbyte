@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Header, InlineError, NativeRow, PrimaryButton, ScreenFrame, SectionTitle, Surface, EmptyState } from '../../components/AppChrome';
@@ -8,8 +8,9 @@ import { useApp } from '../../core/state/app-context';
 type FriendTab = 'friends' | 'requests' | 'messages' | 'sent' | 'suggestions';
 type FriendSuggestion = { id: string; username: string; display_name?: string; avatar_url?: string | null; mutual_count?: number };
 export default function FriendsRoute() {
+  const params = useLocalSearchParams<{ add_friend?: string }>();
   const { bootstrap, messageRequests, token, refresh } = useApp();
-  const [tab, setTab] = useState<FriendTab>('friends'); const [query, setQuery] = useState(''); const [friendTag, setFriendTag] = useState('');
+  const [tab, setTab] = useState<FriendTab>('friends'); const [query, setQuery] = useState(''); const [friendTag, setFriendTag] = useState(params.add_friend || '');
   const [busyID, setBusyID] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<FriendSuggestion[]>([]); const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const friends = (bootstrap?.friends || []).filter(user => `${user.display_name || ''} ${user.username}`.toLowerCase().includes(query.toLowerCase()));

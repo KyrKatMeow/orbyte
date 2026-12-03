@@ -5,8 +5,8 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../../core/state/app-context';
 import { Host, Image as NativeSymbol } from '@expo/ui/swift-ui';
 
-const glyphs: Record<string, string> = { servers: '▣', friends: '♧', map: '⌖', feed: '▤', profile: '◉' };
-const symbols: Record<string, string> = { servers: 'bubble.left.and.bubble.right.fill', friends: 'person.2.fill', map: 'map.fill', feed: 'rectangle.stack.fill', profile: 'person.crop.circle.fill' };
+const glyphs: Record<string, string> = { servers: '▣', dms: '✉', friends: '♧', map: '⌖', feed: '▤', profile: '◉' };
+const symbols: Record<string, string> = { servers: 'bubble.left.and.bubble.right.fill', dms: 'bubble.left.and.bubble.right', friends: 'person.2.fill', map: 'map.fill', feed: 'rectangle.stack.fill', profile: 'person.crop.circle.fill' };
 function TabIcon({ route, focused }: { route: string; focused: boolean }) {
   return Platform.OS === 'ios'
     ? <Host style={styles.symbolHost}><NativeSymbol systemName={symbols[route] as never} size={21} color={focused ? '#5865F2' : '#f2f2f7'} /></Host>
@@ -18,6 +18,7 @@ export default function MainLayout() {
   const didOpenWrapped = useRef(false);
   const [showWrappedPrompt, setShowWrappedPrompt] = useState(false);
   const incoming = (bootstrap?.friend_requests?.length || 0) + messageRequests.length;
+  const unreadDMs = bootstrap?.dms?.reduce((total, dm) => total + (dm.unread_count || 0), 0) || 0;
   const nativeGlass = Platform.OS === 'ios' && isGlassEffectAPIAvailable();
   useEffect(() => {
     if (!bootstrap?.me || didOpenWrapped.current) return;
@@ -35,6 +36,7 @@ export default function MainLayout() {
     tabBarBackground: () => nativeGlass ? <GlassView glassEffectStyle="regular" style={[StyleSheet.absoluteFill, styles.glassBar]} /> : <View style={StyleSheet.absoluteFill} />,
   })}>
     <Tabs.Screen name="servers" options={{ title: 'Servers' }}/>
+    <Tabs.Screen name="dms" options={{ title: 'Messages', ...(unreadDMs ? { tabBarBadge: unreadDMs > 99 ? '99+' : unreadDMs } : {}) }}/>
     <Tabs.Screen name="friends" options={{ title: 'Friends', ...(incoming ? { tabBarBadge: incoming > 99 ? '99+' : incoming } : {}) }}/>
     <Tabs.Screen name="map" options={{ title: 'Map' }}/>
     <Tabs.Screen name="feed" options={{ title: 'Feed' }}/>

@@ -3,10 +3,12 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { api, ApiError } from '../api/client';
 import { clearSession, forgetAccount as forgetStoredAccount, readAccountToken, readSavedAccounts, SavedAccount, saveAccount, readSession, writeSession } from '../auth/session';
 import { beginOperationActivity, finishOperationActivity } from '../ui/operation-activity';
+import { appendBootLog, initializeBootLog } from '../diagnostics/boot-log';
 
 export type User = {
   id: string; username: string; display_name?: string; avatar_url?: string | null;
   banner_url?: string | null; banner_color_1?: string | null; banner_color_2?: string | null;
+  profile_gradient_angle?: number; profile_theme_enabled?: boolean; username_migrated?: boolean; previous_username_tag?: string | null;
   bio?: string | null; about?: string | null; status_text?: string | null; online?: boolean; presence_status?: string;
   last_seen_at?: number | null; badges?: string[]; role?: string;
   friendship_id?: string;
@@ -52,6 +54,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const [error, setError] = useState<string | null>(null);
 
   const loadBootstrap = useCallback(async (sessionToken: string) => {
+    appendBootLog('Loading account and app data');
     let result: Bootstrap | null = null;
     const retryDelays = [0, 1000, 2500, 5000];
     let lastRetryAfter = 0;
@@ -60,7 +63,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
       try {
         try { result = await api.get<Bootstrap>('/api/bootstrap/core', sessionToken); }
         catch (err) {
-          if (err instanceof ApiError && err.status === 404) result = await api.get<Bootstrap>('/api/bootstrap', sessionToken);
+          if (err instanceof ApiError && err.status === 404) { appendBootLog('Core bootstrap unavailable; using compatibility endpoint', 'WARN'); result = await api.get<Bootstrap>('/api/bootstrap', sessionToken); }
           else throw err;
         }
         break;
@@ -68,7 +71,8 @@ export function AppProvider({ children }: React.PropsWithChildren) {
         const status = err instanceof ApiError ? err.status : 0;
         lastRetryAfter = err instanceof ApiError ? Math.max(0, err.retryAfterSeconds || 0) : 0;
         const transient = status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
-        if (!transient || attempt === retryDelays.length - 1) throw err;
+        if (!transient || attempt === retryDelays.length - 1) { appendBootLog(`Bootstrap failed${status ? ` (HTTP ${status})` : ''}`, 'ERROR'); throw err; }
+        appendBootLog(`Temporary bootstrap failure${status ? ` (HTTP ${status})` : ''}; retry ${attempt + 1} of ${retryDelays.length - 1}`, 'WARN');
       }
     }
     if (!result?.me) throw new Error('Orbyte returned an account response this app cannot read.');
@@ -77,21 +81,26 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     setSavedAccounts(nextAccounts);
     setToken(sessionToken); setMe(result.me); setBootstrap(result);
     setMessageRequests(result.message_requests || []);
+    appendBootLog(`Account data ready: ${result.servers.length} servers, ${result.dms.length} conversations`);
     return result;
   }, []);
 
   const restore = useCallback(async () => {
     let storedToken: string | null = null;
     try {
+      await initializeBootLog();
+      appendBootLog('Orbyte startup started');
+      appendBootLog('Reading saved sign-in session');
       const stored = await readSession();
       setSavedAccounts(await readSavedAccounts());
       storedToken = stored?.token ?? null;
       if (stored?.token) await loadBootstrap(stored.token);
+      else appendBootLog('No saved session; opening sign-in');
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) { await clearSession(); setToken(null); setMe(null); setBootstrap(null); }
-      else if (storedToken) { setToken(storedToken); setError(errorText(err)); }
+      if (err instanceof ApiError && err.status === 401) { appendBootLog('Saved session was rejected (HTTP 401)', 'WARN'); await clearSession(); setToken(null); setMe(null); setBootstrap(null); }
+      else if (storedToken) { appendBootLog(`Startup failed${err instanceof ApiError ? ` (HTTP ${err.status})` : ''}`, 'ERROR'); setToken(storedToken); setError(errorText(err)); }
     }
-    finally { setReady(true); }
+    finally { appendBootLog('Startup complete'); setReady(true); }
   }, [loadBootstrap]);
 
   const beginAuth = useCallback(async (input: PendingAuth) => {
