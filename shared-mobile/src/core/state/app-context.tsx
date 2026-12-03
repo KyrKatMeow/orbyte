@@ -20,7 +20,7 @@ export type Attachment = { id?: string; url: string; name?: string; content_type
 export type Bootstrap = {
   me?: User; servers: Server[]; channels: Channel[]; categories: any[];
   dms: DM[]; friends: User[]; friend_requests: User[]; sent_friend_requests: User[];
-  restricted?: boolean; restriction?: any; safety?: any;
+  message_requests?: MessageRequest[]; restricted?: boolean; restriction?: any; safety?: any;
 };
 type AuthMode = 'login' | 'signup';
 type PendingAuth = { mode: AuthMode; identity: string; password: string; username?: string; displayName?: string; birthDate?: string };
@@ -53,9 +53,10 @@ export function AppProvider({ children }: React.PropsWithChildren) {
 
   const loadBootstrap = useCallback(async (sessionToken: string) => {
     let result: Bootstrap | null = null;
-    const retryDelays = [0, 500, 1400];
+    const retryDelays = [0, 1000, 2500, 5000];
+    let lastRetryAfter = 0;
     for (let attempt = 0; attempt < retryDelays.length; attempt++) {
-      if (retryDelays[attempt]) await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+      if (attempt) await new Promise(resolve => setTimeout(resolve, Math.max(retryDelays[attempt], Math.min(10000, lastRetryAfter * 1000))));
       try {
         try { result = await api.get<Bootstrap>('/api/bootstrap/core', sessionToken); }
         catch (err) {
@@ -65,6 +66,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
         break;
       } catch (err) {
         const status = err instanceof ApiError ? err.status : 0;
+        lastRetryAfter = err instanceof ApiError ? Math.max(0, err.retryAfterSeconds || 0) : 0;
         const transient = status === 0 || status === 408 || status === 425 || status === 429 || status >= 500;
         if (!transient || attempt === retryDelays.length - 1) throw err;
       }
@@ -74,11 +76,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     const nextAccounts = await saveAccount({ id: result.me.id, username: result.me.username, displayName: result.me.display_name || result.me.username, avatarURL: result.me.avatar_url }, sessionToken);
     setSavedAccounts(nextAccounts);
     setToken(sessionToken); setMe(result.me); setBootstrap(result);
-    // Show the authenticated shell as soon as the core bootstrap is ready. Message
-    // requests are secondary startup data and should not hold the first screen open.
-    void api.get<{ requests?: MessageRequest[] }>('/api/message-requests', sessionToken)
-      .then(requestResult => setMessageRequests(requestResult.requests || []))
-      .catch(() => setMessageRequests([]));
+    setMessageRequests(result.message_requests || []);
     return result;
   }, []);
 

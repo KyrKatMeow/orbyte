@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface, EmptyState } from '../../components/AppChrome';
 import { Channel, Server, useApp } from '../../core/state/app-context';
@@ -15,16 +15,17 @@ export default function ServersRoute() {
   const [channels, setChannels] = useState<Channel[]>(bootstrap?.channels || []);
   const [categories, setCategories] = useState<any[]>(bootstrap?.categories || []);
   const [loading, setLoading] = useState(false); const [loadError, setLoadError] = useState<string | null>(null);
+  const bootstrappedServerIDs = useRef(new Set<string>());
   const { width } = useWindowDimensions(); const tablet = width >= 720;
   const servers = useMemo(() => bootstrap?.servers || [], [bootstrap?.servers]);
   const selected = useMemo(() => servers.find(server => server.id === selectedID) || servers[0] || null, [servers, selectedID]);
   useEffect(() => { if (!selectedID && servers[0]) setSelectedID(servers[0].id); }, [selectedID, servers]);
-  useEffect(() => { setChannels(bootstrap?.channels || []); setCategories(bootstrap?.categories || []); }, [bootstrap]);
+  useEffect(() => { setChannels(bootstrap?.channels || []); setCategories(bootstrap?.categories || []); bootstrappedServerIDs.current = new Set((bootstrap?.servers || []).map(server => server.id)); }, [bootstrap]);
   useEffect(() => {
-    if (!selected || !token) return;
+    if (!selected || !token || bootstrappedServerIDs.current.has(selected.id)) return;
     let active = true; setLoading(true); setLoadError(null);
     void (async () => {
-      try { const result = await fetchServerChannels(selected.id, token); if (active) { setChannels(prev => [...prev.filter(channel => channel.server_id !== selected.id), ...result.channels]); setCategories(prev => [...prev.filter((category: any) => category.server_id !== selected.id), ...result.categories]); } }
+      try { const result = await fetchServerChannels(selected.id, token); if (active) { setChannels(prev => [...prev.filter(channel => channel.server_id !== selected.id), ...result.channels]); setCategories(prev => [...prev.filter((category: any) => category.server_id !== selected.id), ...result.categories]); bootstrappedServerIDs.current.add(selected.id); } }
       catch (err) { if (active) setLoadError(err instanceof Error ? err.message : 'Could not load channels.'); }
       finally { if (active) setLoading(false); }
     })();
