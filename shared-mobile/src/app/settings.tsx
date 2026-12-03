@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
 import ProfileSymbol from '../components/ProfileSymbol';
@@ -33,8 +33,9 @@ export default function Settings() {
 
   useEffect(() => {
     if (!pairing || pairingStatus !== 'pending' || !token) return;
-    let active = true;
+    let active = true, timer: ReturnType<typeof setTimeout> | null = null;
     const poll = async () => {
+      if (!active || AppState.currentState !== 'active') return;
       try {
         const result = await api.get<PushPairingStatus>(`/api/push/pair/${encodeURIComponent(pairing.id)}`, token);
         if (!active) return;
@@ -46,10 +47,11 @@ export default function Settings() {
           setStatus(result.status === 'expired' ? 'The code expired. Create a new one to connect.' : 'The connection was cancelled.');
         }
       } catch { /* A transient status request should not discard a live code. */ }
+      finally { if (active && pairingStatus === 'pending') timer = setTimeout(() => { void poll(); }, 15000); }
     };
     void poll();
-    const timer = setInterval(() => { void poll(); }, 5000);
-    return () => { active = false; clearInterval(timer); };
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active' && active && pairingStatus === 'pending') { if (timer) clearTimeout(timer); void poll(); } });
+    return () => { active = false; if (timer) clearTimeout(timer); subscription.remove(); };
   }, [pairing, pairingStatus, token]);
 
   useEffect(() => {
