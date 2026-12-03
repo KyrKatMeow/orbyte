@@ -85,7 +85,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const retryHeader = Number(response.headers.get('Retry-After'));
     const retryBody = Number(value.retry_after ?? value.retryAfter ?? value.retry_after_seconds);
     const message = typeof value.error === 'string' ? value.error : typeof value.message === 'string' ? value.message : `Orbyte returned ${response.status}.`;
-    const statusMessage = response.status === 401 ? 'Your session expired. Sign in again.'
+    const statusMessage = response.status === 401 && token ? 'Your session expired. Sign in again.'
       : response.status === 403 ? `Permission needed: ${message}`
       : response.status === 429 ? `${message}${Number.isFinite(retryHeader) && retryHeader > 0 ? ` Try again in ${formatRetry(retryHeader)}.` : Number.isFinite(retryBody) && retryBody > 0 ? ` Try again in ${formatRetry(retryBody)}.` : ''}`
       : response.status >= 500 ? 'Orbyte is having trouble right now. Try again shortly.'
