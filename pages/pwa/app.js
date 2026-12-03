@@ -101,7 +101,6 @@ class OrbyteApp extends HTMLElement {
     }
     this.render();
     if(linkError)this.toast(linkError);
-    this.loadFeed().catch(()=>{});
     if(onboarding && this.state.page === 'app' && !this.state.conversation) await this.showServerOnboarding(this.state.selectedServer);
     this.loadSurveyPrompt().catch(()=>{});
   }
