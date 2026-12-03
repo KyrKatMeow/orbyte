@@ -20,6 +20,8 @@ class OrbyteApp extends HTMLElement {
     this.calls = new CallService();
     this.refreshTimer = null;
     this.refreshBusy = false;
+    this.lastRefreshAt = 0;
+    this.lastUserActivity = Date.now();
     this.draft = ''; this.files = []; this.reply = null; this.editing = null; this.loadingOlder = false; this.mediaURL = null;
     this.calls.addEventListener('change', () => this.renderCallOverlay());
     this.onClick = this.onClick.bind(this);
@@ -28,7 +30,9 @@ class OrbyteApp extends HTMLElement {
   connectedCallback() {
     this.addEventListener('click', this.onClick);
     this.addEventListener('submit', this.onSubmit);
-    this.addEventListener('input', event => { if (event.target.matches('.composer textarea')) this.draft=event.target.value; });
+    this.addEventListener('pointerdown', () => { this.lastUserActivity=Date.now(); }, { passive: true });
+    this.addEventListener('keydown', () => { this.lastUserActivity=Date.now(); });
+    this.addEventListener('input', event => { this.lastUserActivity=Date.now(); if (event.target.matches('.composer textarea')) this.draft=event.target.value; });
     this.addEventListener('change', event => { if (event.target.matches('[name="files"]')) { this.files=Array.from(event.target.files); if(this.files.length>4) {this.files=[];this.toast('You can attach up to four files.');} this.render(); } });
     this.addEventListener('change', event => { const move=event.target.closest('[data-folder-move]'); if(move)this.moveServerToFolder(move.dataset.folderMove,move.value); });
     this.addEventListener('change', event => { if(event.target.matches('#report-reason'))this.updateReportSubcategories(event.target.value); });
@@ -1346,7 +1350,11 @@ class OrbyteApp extends HTMLElement {
       const s=this.state;
       if (!session.token || document.hidden || s.page!=='app') return;
       if (this.refreshBusy) return;
+      const recentActivity=Date.now()-this.lastUserActivity<30000;
+      const minimumInterval=s.conversation||recentActivity?18000:36000;
+      if(Date.now()-this.lastRefreshAt<minimumInterval)return;
       this.refreshBusy=true;
+      this.lastRefreshAt=Date.now();
       const current=s.conversation;
       try {
         if (current) {
