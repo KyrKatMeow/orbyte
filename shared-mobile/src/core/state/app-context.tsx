@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../api/client';
-import { clearSession, forgetAccount as forgetStoredAccount, readAccountToken, readSavedAccounts, SavedAccount, saveAccount, readSession, writeSession } from '../auth/session';
+import { clearSession, forgetAccount as forgetStoredAccount, getDeviceID, readAccountToken, readSavedAccounts, SavedAccount, saveAccount, readSession, writeSession } from '../auth/session';
 import { beginOperationActivity, finishOperationActivity } from '../ui/operation-activity';
 import { appendBootLog, initializeBootLog } from '../diagnostics/boot-log';
 
@@ -124,9 +124,10 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     let authStarted = false;
     try {
       const verification = await api.post<{ token: string }>('/api/captcha/verify', { challenge_id: captcha.challenge_id, choice });
+      const deviceID = await getDeviceID();
       const body = pendingAuth.mode === 'signup'
         ? { username: pendingAuth.username, display_name: pendingAuth.displayName || pendingAuth.username, password: pendingAuth.password, birth_date: pendingAuth.birthDate, accept_terms: true, terms_version: captcha.terms_version || '2026-11-07-r6', guidelines_version: captcha.guidelines_version || '2026-09-25-r2', captcha_token: verification.token }
-        : { identity: pendingAuth.identity, password: pendingAuth.password, device_id: 'native-mobile', captcha_token: verification.token };
+        : { identity: pendingAuth.identity, password: pendingAuth.password, device_id: deviceID, captcha_token: verification.token };
       beginOperationActivity(pendingAuth.mode === 'signup' ? 'Creating account' : 'Logging in', pendingAuth.mode === 'signup' ? 'person.badge.plus' : 'faceid'); authStarted = true;
       const result = await api.post<any>(pendingAuth.mode === 'signup' ? '/api/auth/signup' : '/api/auth/login', body);
       if (result.two_factor_required) { setMfa(result); setCaptcha(null); finishOperationActivity('Verify your login', 'lock.shield'); authStarted = false; return; }
@@ -150,7 +151,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     if (!mfa?.challenge_id) return;
     setError(null);
     try {
-      const result = await api.post<any>('/api/auth/2fa/verify', { challenge_id: mfa.challenge_id, code, device_id: 'native-mobile' });
+      const result = await api.post<any>('/api/auth/2fa/verify', { challenge_id: mfa.challenge_id, code, device_id: await getDeviceID() });
       const sessionToken = result.token || result.session_token || result.access_token || result.auth_token;
       if (!sessionToken) throw new Error('The server did not return a login session.');
       await loadBootstrap(sessionToken); setMfa(null); setPendingAuth(null);

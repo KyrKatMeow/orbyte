@@ -4,6 +4,38 @@ import { Platform } from 'react-native';
 const SESSION_KEY = 'orbyte.auth.session';
 const ACCOUNTS_KEY = 'orbyte.auth.accounts.index';
 const ACCOUNT_TOKEN_PREFIX = 'orbyte.auth.account.';
+const DEVICE_KEY = 'orbyte.device.installation-id';
+
+let deviceIDPromise: Promise<string> | null = null;
+
+function createDeviceID(): string {
+  const nativeID = globalThis.crypto?.randomUUID?.();
+  if (nativeID) return nativeID;
+  const bytes = Array.from({ length: 16 }, () => Math.floor(Math.random() * 256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.map(value => value.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** A stable, per-installation identifier used by sign-in and security APIs. */
+export async function getDeviceID(): Promise<string> {
+  if (!deviceIDPromise) {
+    deviceIDPromise = (async () => {
+      try {
+        const existing = await getItem(DEVICE_KEY);
+        if (existing) return existing;
+        const created = createDeviceID();
+        await setItem(DEVICE_KEY, created);
+        return created;
+      } catch {
+        // Sign-in should remain available if secure storage is temporarily unavailable.
+        return createDeviceID();
+      }
+    })();
+  }
+  return deviceIDPromise;
+}
 
 /** SecureStore is native-only. The web client uses the browser's origin-scoped storage. */
 async function getItem(key: string): Promise<string | null> {
