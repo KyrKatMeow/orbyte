@@ -63,11 +63,11 @@ export default function SelfProfileRoute() {
               <Text style={styles.initial}>{displayName.slice(0, 1).toUpperCase()}</Text>
               <OrbyteImage uri={profile?.avatar_url} style={styles.avatarImage} />
             </View>
-            <View style={styles.identityCopy}>
+            <Pressable accessibilityRole="button" accessibilityLabel="View your profile" style={styles.identityCopy} onPress={() => profile?.id && router.push({ pathname: '/user/[id]', params: { id: profile.id } })}>
               <Text numberOfLines={1} style={styles.name}>{displayName}</Text>
               <Text numberOfLines={1} style={styles.handle}>@{profile?.username || 'user'}</Text>
               {profile?.status_text ? <Text numberOfLines={1} style={styles.status}>{profile.status_text}</Text> : profile?.role ? <Text numberOfLines={1} style={styles.status}>{profile.role}</Text> : null}
-            </View>
+            </Pressable>
             <Pressable accessibilityRole="button" accessibilityLabel="Edit profile" onPress={() => router.push('/profile/edit')} style={styles.editButton}>
               <Text style={styles.editButtonText}>Edit</Text>
             </Pressable>

@@ -17,7 +17,7 @@ export default function RootLayout() {
   const theme = useAppTheme();
   const systemScheme = useColorScheme();
   return (
-    <SafeAreaProvider style={{ flex: 1 }}>
+    <SafeAreaProvider style={[{ flex: 1 }, Platform.OS === 'web' && ({ height: '100dvh', minHeight: 0 } as never)]}>
       <AppProvider>
        <CallProvider>
         <StatusBar style={theme === 'light' || (theme === 'system' && systemScheme === 'light') ? 'dark' : 'light'} />

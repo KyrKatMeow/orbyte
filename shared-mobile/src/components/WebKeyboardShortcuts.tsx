@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { mobileTheme } from './AppChrome';
 import { useApp } from '../core/state/app-context';
 
@@ -20,6 +20,7 @@ const commands = [
 /** Web-only command palette and keyboard navigation. */
 export function WebKeyboardShortcuts() {
   const { token } = useApp();
+  const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => commands.filter(command => command.title.toLowerCase().includes(query.trim().toLowerCase())), [query]);
@@ -48,7 +49,7 @@ export function WebKeyboardShortcuts() {
   if (!token) return null;
 
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel="Open command palette, keyboard shortcut Command or Control K" onPress={() => { setQuery(''); setOpen(true); }} style={styles.shortcutButton}><Text style={styles.shortcutText}>⌘ / Ctrl K</Text></Pressable>
+    {width >= 720 ? <Pressable accessibilityRole="button" accessibilityLabel="Open command palette, keyboard shortcut Command or Control K" onPress={() => { setQuery(''); setOpen(true); }} style={styles.shortcutButton}><Text style={styles.shortcutText}>⌘ / Ctrl K</Text></Pressable> : null}
     <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
       <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
         <Pressable style={styles.palette} onPress={event => event.stopPropagation()}>

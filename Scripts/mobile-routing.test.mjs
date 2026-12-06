@@ -30,10 +30,10 @@ test('beta root and application deep links serve the desktop shell on mobile', a
 });
 
 test('old beta mobile entry points redirect to the shared client while map assets remain available', async () => {
-  for (const path of ['/mobile?tab=map', '/pwa/?tab=map']) {
+  for (const path of ['/mobile?tab=map', '/mobile.html?tab=map', '/pwa/?tab=map']) {
     const response = await worker.fetch(request(path), { ASSETS: assets });
     assert.equal(response.status, 302);
-    assert.equal(response.headers.get('location'), '/?tab=map');
+    assert.equal(response.headers.get('location'), '/rn/?tab=map');
   }
   const asset = await worker.fetch(request('/pwa/leaflet.js'), { ASSETS: assets });
   assert.equal(asset.status, 200);
@@ -44,4 +44,11 @@ test('production mobile entry continues to use the existing production path', as
   const response = await worker.fetch(request('/mobile', { beta: false }), { ASSETS: assets });
   assert.equal(response.status, 302);
   assert.equal(response.headers.get('location'), '/pwa/');
+});
+
+test('beta React Native deep links return its SPA shell', async () => {
+  const response = await worker.fetch(request('/rn/user/fixture?view=posts'), { ASSETS: assets });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-orbyte-client'), 'react-native-web');
+  assert.match(await response.text(), /React client/);
 });

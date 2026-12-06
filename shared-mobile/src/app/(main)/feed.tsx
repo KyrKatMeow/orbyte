@@ -24,7 +24,7 @@ type FeedEntry = { key: string; timestamp: number; type: 'post'; post: Post } | 
 const storyExpiries = [[3600, '1h'], [21600, '6h'], [43200, '12h'], [86400, '24h'], [259200, '3d'], [604800, '7d'], [1209600, '14d'], [0, 'Never']] as const;
 
 export default function FeedRoute() {
-  const { open_post: rawOpenPost } = useLocalSearchParams<{ open_post?: string | string[] }>();
+  const { open_post: rawOpenPost, compose } = useLocalSearchParams<{ open_post?: string | string[]; compose?: string }>();
   const openPostID = Array.isArray(rawOpenPost) ? rawOpenPost[0] : rawOpenPost;
   const { token, me } = useApp();
   const feedListRef = useRef<FlatList<FeedEntry>>(null);
@@ -46,6 +46,10 @@ export default function FeedRoute() {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [storyComposerOpen, setStoryComposerOpen] = useState(false);
+  useFocusEffect(useCallback(() => {
+    if (compose === 'post') setComposer(true);
+    if (compose === 'story') setStoryComposerOpen(true);
+  }, [compose]));
   const [sources, setSources] = useState<Sources | null>(null);
   const [sourcesLoading, setSourcesLoading] = useState(false);
   const [sourceBusy, setSourceBusy] = useState<string | null>(null);

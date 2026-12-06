@@ -110,15 +110,13 @@ export default {
             return secureResponse(shell, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta': '1', 'X-Orbyte-Client': 'react-native-web' });
         }
 
-        // Keep the responsive desktop client as the entry point, while exposing
-        // its bundled map assets under the legacy PWA path.
+        // The explicit mobile links open the installable React Native Web app
+        // on beta only. Keep the desktop shell and legacy PWA assets available.
         if (['GET', 'HEAD'].includes(method) && isBetaHost && ['/mobile', '/mobile/', '/mobile.html', '/pwa', '/pwa/', '/pwa/index.html'].includes(path)) {
-            const destination = new URL('/', url);
-            destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
-                headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Client': 'responsive-desktop' });
+                headers: { Location: `/rn/${url.search}`, 'Cache-Control': 'no-store' }
+            }), { 'X-Orbyte-Client': 'react-native-web' });
         }
 
         if (['GET', 'HEAD'].includes(method) && ['/mobile', '/mobile/', '/mobile.html'].includes(path)) {

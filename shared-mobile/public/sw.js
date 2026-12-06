@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orbyte-rn-shell-v1';
+const CACHE_NAME = 'orbyte-rn-shell-v2';
 const APP_ROOT = '/rn/';
 const PRECACHE_URLS = [
   '/rn/',

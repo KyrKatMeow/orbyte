@@ -303,7 +303,7 @@ export default function ConversationRoute() {
   function actions(message: Message) {
     setActionMessage(message);
   }
-  function openUserProfile(userID: string) { router.push({ pathname: '/user/[id]', params: { id: userID } }); }
+  function openUserProfile(userID: string) { router.push({ pathname: '/user/[id]', params: { id: userID, ...(kind === 'channel' && serverId ? { serverId } : {}) } }); }
   async function openMentionedUser(label: string, userID?: string) {
     if (userID) { openUserProfile(userID); return; }
     if (!token || kind !== 'channel' || !serverId) { setError(`Could not resolve @${label} in this conversation.`); return; }
