@@ -325,7 +325,7 @@ export default function ConversationRoute() {
       <View style={styles.messageRow}>
         {grouped ? <View style={styles.avatarSpacer}/> : <Pressable accessibilityRole="button" accessibilityLabel={`Open ${messageName(item)} profile`} onPress={() => (item.user?.id || item.user_id) && openUserProfile(item.user?.id || item.user_id!)} style={styles.avatar}>
           <Text style={styles.avatarInitial}>{messageName(item).slice(0, 1).toUpperCase()}</Text>
-          {item.user?.avatar_url ? <OrbyteImage uri={item.user.avatar_url} style={StyleSheet.absoluteFill} resizeMode="cover"/> : null}
+          {(item.user?.avatar_url || item.avatar_url || (item.user_id === me?.id ? me?.avatar_url : dmParticipant(item.user_id)?.avatar_url)) ? <OrbyteImage uri={(item.user?.avatar_url || item.avatar_url || (item.user_id === me?.id ? me?.avatar_url : dmParticipant(item.user_id)?.avatar_url))!} style={StyleSheet.absoluteFill} resizeMode="cover"/> : null}
         </Pressable>}
         <View style={styles.messageBody}>
           {!grouped ? <View style={styles.authorLine}><Pressable onPress={() => (item.user?.id || item.user_id) && openUserProfile(item.user?.id || item.user_id!)}><Text style={styles.author}>{messageName(item)}</Text></Pressable><Text style={styles.time}>{formatTime(item.created_at)}</Text></View> : null}

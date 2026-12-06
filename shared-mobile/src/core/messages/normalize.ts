@@ -4,8 +4,8 @@ import type { Message, User } from '../state/app-context';
 export function normalizeMessage(message: Message, viewerID?: string | null): Message {
   const author: User | undefined = message.user || (message.user_id ? {
     id: message.user_id,
-    username: message.username || message.display_name || 'member',
-    display_name: message.display_name || message.username || 'Member',
+    username: message.username || message.display_name || '',
+    display_name: message.display_name || message.username || undefined,
     avatar_url: message.avatar_url || null,
   } : undefined);
   return {
