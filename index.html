@@ -17802,8 +17802,6 @@ async function api(path, options = {}) {
             const data = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
             if (!response.ok) {
                 const restricted = isRestrictedAuthPayload(data);
-                if (response.status === 401 && !restricted)
-                    localStorage.removeItem(TOKEN_KEY);
                 const error = new Error(data?.error || data?.message || `Request failed (${response.status})`);
                 error.status = response.status;
                 error.code = data?.code || data?.error_code || '';
@@ -19389,8 +19387,11 @@ async function startApp() {
     if (!state.pendingGift && storedGift)
         state.pendingGift = storedGift;
     resetStartupRecovery();
+    const savedToken = localStorage.getItem(TOKEN_KEY);
+    let checkingSession = true;
     try {
         const data = await fetchBootstrapForStartup();
+        checkingSession = false;
         if (isRestrictedAuthPayload(data)) {
             if (data?.token)
                 localStorage.setItem(TOKEN_KEY, data.token);
@@ -19473,7 +19474,8 @@ async function startApp() {
             showAccountStanding(restrictedPayloadFromError(err));
             return true;
         }
-        if (err?.status === 401) {
+        if (checkingSession && err?.status === 401 && err.data?.error === 'Session expired'
+            && savedToken && localStorage.getItem(TOKEN_KEY) === savedToken) {
             stopLiveSync();
             localStorage.removeItem(TOKEN_KEY);
             $('#app').classList.add('hidden');
@@ -19709,14 +19711,7 @@ function beginAccountGate() {
             return opened;
         }
         catch (error) {
-            if (error?.status === 401) {
-                localStorage.removeItem(TOKEN_KEY);
-                splash.classList.add('hidden');
-                $('#authScreen').classList.remove('hidden');
-                $('#loginError').textContent = 'Your saved session expired. Log in again.';
-                return false;
-            }
-            if (error?.status === 404) {
+            if (error?.status === 401 || error?.status === 404) {
                 $('#sessionSplashStatus').textContent = 'Opening your conversations…';
                 const opened = await startApp();
                 if (opened && state.restricted)
