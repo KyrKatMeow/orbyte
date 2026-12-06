@@ -4,10 +4,12 @@ const betaWebHost = typeof window !== 'undefined' && (
   window.location.hostname.toLowerCase().startsWith('beta.') ||
   window.location.hostname.toLowerCase().endsWith('.orbytechat.pages.dev')
 );
-const betaBuild = process.env.EXPO_PUBLIC_ORBYTE_BETA === '1';
-// Browser beta traffic uses Pages' same-origin proxy; native beta builds call
-// the isolated beta API directly and keep beta accounts separate from release.
-export const API_BASE_URL = betaWebHost ? window.location.origin : betaBuild ? 'https://beta.api.orbyte.fun' : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
+// Cloudflare Pages previews are static assets and do not proxy /api requests.
+// Point beta browser builds at the beta API Worker directly; using the Pages
+// origin made valid credentials hit a static 404/HTML response instead.
+export const API_BASE_URL = betaWebHost
+  ? 'https://beta.api.orbyte.fun'
+  : (process.env.EXPO_PUBLIC_ORBYTE_API_URL || 'https://api.orbyte.fun');
 
 /** Normalize Orbyte's mix of absolute CDN URLs and API-relative media paths. */
 export function resolveMediaURL(value?: string | null): string | null {
@@ -38,20 +40,21 @@ type RequestOptions = {
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  silentOperationActivity?: boolean;
 };
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', token, body, headers = {}, signal } = options;
+  const { method = 'GET', token, body, headers = {}, signal, silentOperationActivity = false } = options;
   let response: Response;
   let managedMutationActivity = false;
-  if (method !== 'GET' && getOperationActivity()?.phase !== 'working') {
+  if (!silentOperationActivity && method !== 'GET' && getOperationActivity()?.phase !== 'working') {
     const lowerPath = path.toLowerCase();
     const messageSend = method === 'POST' && /message/.test(lowerPath);
     const label = messageSend ? 'Sending message' : /message/.test(lowerPath) ? 'Updating message' : /profile/.test(lowerPath) ? 'Saving profile' : /role|channel|server/.test(lowerPath) ? 'Saving server changes' : 'Saving changes';
     beginOperationActivity(label, messageSend ? 'paperplane.fill' : 'arrow.down.to.line');
     managedMutationActivity = true;
   }
-  if (isReconnecting()) beginOperationActivity('Reconnecting', 'wifi.slash');
+  if (!silentOperationActivity && isReconnecting()) beginOperationActivity('Reconnecting', 'wifi.slash');
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
@@ -120,11 +123,14 @@ export const api = {
     if (!response.ok) throw new ApiError('Could not read the selected file.', response.status);
     return apiRequest<T>(path, { method, token, headers: { 'Content-Type': contentType }, body: await response.blob() });
   },
-  uploadMessage: <T>(path: string, content: string, replyToID: string | undefined, files: { uri: string; name: string; type: string }[], token: string) => {
+  uploadMessage: <T>(path: string, content: string, replyToID: string | undefined, files: { uri: string; name: string; type: string; file?: Blob }[], token: string) => {
     const form = new FormData();
     form.append('content', content);
     if (replyToID) form.append('reply_to_id', replyToID);
-    for (const file of files) form.append('files', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+    for (const file of files) {
+      if (file.file) form.append('files', file.file, file.name);
+      else form.append('files', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+    }
     return apiRequest<T>(path, { method: 'POST', token, body: form });
   },
   uploadSocial: async <T>(path: string, fields: Record<string, string>, file: { uri: string; name: string; type: string } | null, token: string) => {

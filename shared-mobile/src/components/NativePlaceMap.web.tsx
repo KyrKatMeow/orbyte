@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { mobileTheme } from './AppChrome';
 
 type MapPlace = { place_id: string; name: string; lat: number; lng: number };
 
@@ -19,6 +20,6 @@ export function NativePlaceMap({ latitude, longitude }: {
 }
 
 const styles = StyleSheet.create({
-  frame: { height: 230, width: '100%', borderRadius: 22, overflow: 'hidden', backgroundColor: '#202025' },
+  frame: { height: 310, width: '100%', borderRadius: 22, overflow: 'hidden', backgroundColor: mobileTheme.surface },
   map: { display: 'flex', height: '100%', width: '100%', borderWidth: 0 },
 });

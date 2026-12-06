@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Header, InlineError, NativeRow, PrimaryButton, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
+import { mobileTheme, Header, InlineError, NativeRow, PrimaryButton, ScreenFrame, SectionTitle, Surface} from '../components/AppChrome';
 import { api } from '../core/api/client';
 import { useApp } from '../core/state/app-context';
 
@@ -78,8 +78,8 @@ export default function SecuritySettings() {
     <SectionTitle>Two-factor authentication</SectionTitle>
     <Surface contentStyle={styles.card}>
       <Text style={styles.copy}>{security?.email_verified ? `Email verification codes will be sent to ${security.masked_email}.` : 'Verify an email address on your account before enabling email verification.'}</Text>
-      <Text style={[styles.state, { color: security?.email_enabled ? '#70d69a' : '#a5a5ae' }]}>{security?.email_enabled ? 'Email two-factor authentication is on' : 'Email two-factor authentication is off'}</Text>
-      <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" placeholder="Current password" placeholderTextColor="#85858d" style={styles.input}/>
+      <Text style={[styles.state, { color: security?.email_enabled ? '#70d69a' : mobileTheme.muted }]}>{security?.email_enabled ? 'Email two-factor authentication is on' : 'Email two-factor authentication is off'}</Text>
+      <TextInput value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" placeholder="Current password" placeholderTextColor={mobileTheme.muted} style={styles.input}/>
       <PrimaryButton title={busy ? 'Working…' : security?.email_enabled ? 'Disable email 2FA' : 'Enable email 2FA'} disabled={busy || !security?.email_verified} onPress={() => void toggleTwoFactor()}/>
       {security?.email_enabled ? <><Text style={styles.copy}>Unused recovery codes: {security.backup_codes_remaining}</Text><PrimaryButton title="Regenerate recovery codes" disabled={busy} onPress={() => void regenerateCodes()}/></> : null}
     </Surface>
@@ -90,4 +90,4 @@ export default function SecuritySettings() {
   </ScrollView></ScreenFrame>;
 }
 
-const styles = StyleSheet.create({ content: { paddingBottom: 120, gap: 8 }, card: { gap: 12 }, copy: { color: '#a2a2ac', fontSize: 13, lineHeight: 19 }, state: { fontSize: 14, fontWeight: '700' }, input: { minHeight: 50, borderRadius: 15, paddingHorizontal: 15, borderWidth: 1, borderColor: '#38383f', backgroundColor: '#202025', color: '#fff' }, current: { color: '#78d89e', fontWeight: '700', fontSize: 12 }, revoke: { color: '#ff777e', fontWeight: '700', padding: 8 }, action: { marginTop: 8 } });
+const styles = StyleSheet.create({ content: { paddingBottom: 120, gap: 8 }, card: { gap: 12 }, copy: { color: mobileTheme.muted, fontSize: 13, lineHeight: 19 }, state: { fontSize: 14, fontWeight: '700' }, input: { minHeight: 50, borderRadius: 15, paddingHorizontal: 15, borderWidth: 1, borderColor: '#38383f', backgroundColor: mobileTheme.surface, color: '#fff' }, current: { color: '#78d89e', fontWeight: '700', fontSize: 12 }, revoke: { color: '#ff777e', fontWeight: '700', padding: 8 }, action: { marginTop: 8 } });

@@ -1,3 +1,4 @@
+import { mobileTheme } from '../components/AppChrome';
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -33,10 +34,10 @@ export default function PasswordResetRoute() {
   }
   return <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.scroll}>
     <View style={s.hero}><Text style={s.brand}>Orbyte</Text><Text style={s.heroTitle}>Reset your password</Text><Text style={s.heroSub}>We’ll send a short-lived code to your account email.</Text></View>
-    <GlassSurface style={s.card} contentStyle={s.cardContent} fallbackColor="#1d1d23"><Text style={s.cardTitle}>Account recovery</Text><TextInput style={s.input} placeholder="Account email" placeholderTextColor="#85858d" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address"/>
+    <GlassSurface style={s.card} contentStyle={s.cardContent} fallbackColor={mobileTheme.background}><Text style={s.cardTitle}>Account recovery</Text><TextInput style={s.input} placeholder="Account email" placeholderTextColor={mobileTheme.muted} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address"/>
       {!challenge ? <Pressable accessibilityRole="button" style={[s.button, (!email.trim() || busy) && s.disabled]} disabled={!email.trim() || busy} onPress={() => void start()}><Text style={s.buttonText}>{busy ? 'Loading…' : 'Send reset code'}</Text></Pressable> : <><Text style={s.cardSub}>{challenge.prompt || 'Choose the matching symbol to request a reset code.'}</Text><View style={styles.choices}>{challenge.choices.map(item => <Pressable key={item.value} accessibilityRole="button" accessibilityLabel={item.accessibility_label || item.value} disabled={busy} onPress={() => void sendReset(item.value)} style={styles.choice}><Text style={styles.emoji}>{item.value}</Text></Pressable>)}</View></>}
       {message ? <Text style={styles.message}>{message}</Text> : null}
-      <TextInput style={s.input} placeholder="Six-digit email code" placeholderTextColor="#85858d" value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6}/><TextInput style={s.input} placeholder="New password" placeholderTextColor="#85858d" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password"/>
+      <TextInput style={s.input} placeholder="Six-digit email code" placeholderTextColor={mobileTheme.muted} value={code} onChangeText={setCode} keyboardType="number-pad" maxLength={6}/><TextInput style={s.input} placeholder="New password" placeholderTextColor={mobileTheme.muted} value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password"/>
       <Pressable accessibilityRole="button" style={[s.button, (!code || !password || busy) && s.disabled]} disabled={!code || !password || busy} onPress={() => void confirm()}><Text style={s.buttonText}>{busy ? 'Updating…' : 'Change password'}</Text></Pressable>
       {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
     </GlassSurface><View style={s.links}><Text onPress={() => router.replace('/login')} style={s.link}>Back to sign in</Text></View>

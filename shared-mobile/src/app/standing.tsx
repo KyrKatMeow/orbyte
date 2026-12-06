@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Header, InlineError, PrimaryButton, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
+import { mobileTheme, Avatar, Header, InlineError, PrimaryButton, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
 import { api } from '../core/api/client';
 import { useApp } from '../core/state/app-context';
 
@@ -14,7 +14,7 @@ type Captcha = { challenge_id: string; prompt?: string; choices: { value: string
 const levels = ['All good', 'Limited', 'Very limited', 'At risk', 'Suspended'];
 
 export default function AccountStandingRoute() {
-  const { token } = useApp();
+  const { token, me } = useApp();
   const [data, setData] = useState<StandingData | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [appealFor, setAppealFor] = useState<Violation | null>(null);
@@ -23,6 +23,8 @@ export default function AccountStandingRoute() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [activeExpanded, setActiveExpanded] = useState(true);
+  const [expiredExpanded, setExpiredExpanded] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -65,24 +67,39 @@ export default function AccountStandingRoute() {
         {loading && !data ? <Surface contentStyle={styles.empty}><Text style={styles.muted}>Loading your account record…</Text></Surface> : null}
         {data ? <>
           <Surface contentStyle={styles.scoreCard}>
-            <View style={[styles.statusIcon, level === 0 ? styles.good : styles.warning]}><Text style={styles.statusGlyph}>{level === 0 ? '✓' : '!'}</Text></View>
-            <Text style={styles.standingTitle}>Your account is {levels[level].toLowerCase()}.</Text>
-            <Text style={styles.muted}>{level === 0 ? 'Your account is in good standing.' : 'Active violations affect your account status until they expire.'}</Text>
+            <View style={styles.profileStatus}>
+              <Avatar name={me?.display_name || me?.username || 'You'} uri={me?.avatar_url} size={72} />
+              <View style={[styles.statusBadge, level === 0 ? styles.good : styles.warning]}><Text style={styles.statusGlyph}>{level === 0 ? '✓' : '!'}</Text></View>
+            </View>
+            <Text style={styles.standingTitle}>Your account is {levels[level].toLowerCase()}</Text>
+            <Text style={styles.muted}>{level === 0 ? 'You have no active violations and access to all Orbyte features.' : 'Active violations can limit access to Orbyte features until they expire.'}</Text>
             <View style={styles.levelTrack}>{levels.map((name, index) => <View key={name} style={styles.levelItem}><View style={[styles.levelDot, index === level && (level === 0 ? styles.good : styles.warning), index < level && styles.levelPast]}><Text style={styles.levelMark}>{index === level ? (level === 0 ? '✓' : '!') : ''}</Text></View><Text style={[styles.levelName, index === level && styles.levelNameCurrent]}>{name}</Text></View>)}</View>
             <Text style={styles.score}>Standing score · {data.account_safety?.standing_score ?? 0}</Text>
             {data.account_safety?.standing_next_expiry ? <Text style={styles.muted}>Next standing change · {formatDate(data.account_safety.standing_next_expiry)}</Text> : null}
           </Surface>
-          <SectionTitle>Active violations · {active.length}</SectionTitle>
-          {active.length ? active.map(item => <ViolationCard key={item.id} item={item} expanded={expanded === item.id} onToggle={() => setExpanded(expanded === item.id ? null : item.id)} onAppeal={() => { setAppealFor(item); setAppealText(''); setError(null); }} />) : <Surface contentStyle={styles.empty}><Text style={styles.emptyTitle}>No active violations</Text><Text style={styles.muted}>There are no current actions affecting your account.</Text></Surface>}
-          <SectionTitle>Expired violations · {expired.length}</SectionTitle>
-          {expired.length ? expired.map(item => <ViolationCard key={item.id} item={item} expanded={expanded === item.id} onToggle={() => setExpanded(expanded === item.id ? null : item.id)} onAppeal={() => { setAppealFor(item); setAppealText(''); }} />) : <Surface contentStyle={styles.empty}><Text style={styles.muted}>No expired violations.</Text></Surface>}
+          <Surface contentStyle={styles.group}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: activeExpanded }} onPress={() => setActiveExpanded(value => !value)} style={styles.groupHeader}>
+              <View style={[styles.groupIcon, active.length === 0 && styles.groupIconQuiet]}><Text style={styles.groupGlyph}>{active.length ? '!' : '✓'}</Text></View>
+              <View style={styles.groupCopy}><Text style={styles.groupTitle}>Active violations — {active.length}</Text><Text style={styles.muted}>{active.length ? 'These affect your account status until they expire.' : 'No active violations. Your account is in good standing.'}</Text></View>
+              <Text style={styles.chevron}>{activeExpanded ? '⌃' : '⌄'}</Text>
+            </Pressable>
+            {activeExpanded ? active.length ? active.map(item => <ViolationCard key={item.id} item={item} expanded={expanded === item.id} onToggle={() => setExpanded(expanded === item.id ? null : item.id)} onAppeal={() => { setAppealFor(item); setAppealText(''); setError(null); }} />) : <Text style={styles.groupEmpty}>No active violations</Text> : null}
+          </Surface>
+          <Surface contentStyle={styles.group}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: expiredExpanded }} onPress={() => setExpiredExpanded(value => !value)} style={styles.groupHeader}>
+              <View style={[styles.groupIcon, styles.groupIconQuiet]}><Text style={styles.groupGlyph}>✓</Text></View>
+              <View style={styles.groupCopy}><Text style={styles.groupTitle}>Expired violations — {expired.length}</Text><Text style={styles.muted}>These no longer affect your account status.</Text></View>
+              <Text style={styles.chevron}>{expiredExpanded ? '⌃' : '⌄'}</Text>
+            </Pressable>
+            {expiredExpanded ? expired.length ? expired.map(item => <ViolationCard key={item.id} item={item} expanded={expanded === item.id} onToggle={() => setExpanded(expanded === item.id ? null : item.id)} onAppeal={() => { setAppealFor(item); setAppealText(''); }} />) : <Text style={styles.groupEmpty}>No expired violations</Text> : null}
+          </Surface>
           {data.appeals?.length ? <><SectionTitle>Appeals</SectionTitle><Surface contentStyle={styles.appealList}>{data.appeals.map(appeal => <View key={appeal.id} style={styles.appealRow}><Text style={styles.appealTitle}>Appeal · {appeal.status}</Text>{appeal.resolution ? <Text style={styles.muted}>{appeal.resolution}</Text> : null}<Text style={styles.helper}>{formatDate(appeal.created_at)}</Text></View>)}</Surface></> : null}
         </> : null}
 
         {appealFor && !captcha ? <Surface contentStyle={styles.appealForm}>
           <Text style={styles.formTitle}>Appeal this action</Text>
           <Text style={styles.muted}>{appealFor.violation_type}</Text>
-          <TextInput value={appealText} onChangeText={setAppealText} placeholder="Explain why this action should be reviewed" placeholderTextColor="#85858f" style={styles.appealInput} multiline maxLength={4000} />
+          <TextInput value={appealText} onChangeText={setAppealText} placeholder="Explain why this action should be reviewed" placeholderTextColor={mobileTheme.muted} style={styles.appealInput} multiline maxLength={4000} />
           <Text style={styles.helper}>Please include at least 20 characters. Your appeal will be reviewed by Orbyte staff.</Text>
           <PrimaryButton title={busy ? 'Preparing…' : 'Continue'} disabled={busy || appealText.trim().length < 20} onPress={() => void beginAppeal(appealFor)} />
           <Pressable onPress={() => setAppealFor(null)} style={styles.cancelButton}><Text style={styles.cancelText}>Cancel</Text></Pressable>
@@ -128,6 +145,7 @@ function parseEvidence(value: string) { try { const item = JSON.parse(value) as 
 function remaining(value: number) { const target = value > 10_000_000_000 ? value / 1000 : value; const seconds = Math.max(0, target - Date.now() / 1000); const days = Math.floor(seconds / 86400); const hours = Math.floor(seconds % 86400 / 3600); const minutes = Math.max(1, Math.floor(seconds % 3600 / 60)); return days ? `about ${days}d ${hours}h left` : hours ? `about ${hours}h ${minutes}m left` : `about ${minutes}m left`; }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: 118, gap: 3 }, scoreCard: { alignItems: 'center', paddingVertical: 23, paddingHorizontal: 16, gap: 9 }, statusIcon: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' }, good: { backgroundColor: '#339968' }, warning: { backgroundColor: '#b97c30' }, statusGlyph: { color: '#fff', fontWeight: '900', fontSize: 26 }, standingTitle: { color: '#f5f5f7', fontWeight: '800', fontSize: 20, textAlign: 'center' }, muted: { color: '#9999a3', fontSize: 12, lineHeight: 18 }, levelTrack: { flexDirection: 'row', alignSelf: 'stretch', marginTop: 14, gap: 3 }, levelItem: { flex: 1, alignItems: 'center', gap: 6 }, levelDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#3b3b43', alignItems: 'center', justifyContent: 'center' }, levelPast: { backgroundColor: '#767680' }, levelMark: { color: '#fff', fontSize: 11, fontWeight: '900' }, levelName: { minHeight: 28, color: '#85858f', fontSize: 9, textAlign: 'center' }, levelNameCurrent: { color: '#fff', fontWeight: '800' }, score: { color: '#bfc4ff', fontSize: 12, fontWeight: '700', marginTop: 4 },
-  empty: { alignItems: 'center', padding: 20, gap: 7 }, emptyTitle: { color: '#f5f5f7', fontWeight: '800', fontSize: 15 }, violationCard: { borderRadius: 17, marginVertical: 4 }, violationContent: { paddingVertical: 3 }, violationHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 66, paddingHorizontal: 12 }, violationIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#403322', alignItems: 'center', justifyContent: 'center' }, expiredIcon: { backgroundColor: '#33343a' }, violationGlyph: { color: '#f1ad55', fontSize: 18, fontWeight: '900' }, violationCopy: { flex: 1 }, violationTitle: { color: '#f5f5f7', fontSize: 14, fontWeight: '700' }, chevron: { color: '#898993', fontSize: 23 }, detail: { paddingHorizontal: 13, paddingBottom: 14, gap: 10 }, detailBlock: { gap: 6, padding: 12, borderRadius: 13, backgroundColor: '#18181d' }, detailHeading: { color: '#f1f1f4', fontSize: 13, fontWeight: '700' }, detailCopy: { color: '#d2d2d9', fontSize: 13, lineHeight: 19 }, limitation: { gap: 3 }, helper: { color: '#898993', fontSize: 11, lineHeight: 16 }, appealStatus: { color: '#adb4ff', fontSize: 13, fontWeight: '700', padding: 4 }, appealButton: { minHeight: 42, borderRadius: 13, backgroundColor: '#5865f2', alignItems: 'center', justifyContent: 'center' }, appealButtonText: { color: '#fff', fontWeight: '700' }, appealList: { paddingVertical: 1 }, appealRow: { paddingVertical: 10, gap: 4 }, appealTitle: { color: '#f4f4f6', fontWeight: '700', fontSize: 13 }, appealForm: { gap: 10, marginTop: 8 }, formTitle: { color: '#f4f4f6', fontSize: 17, fontWeight: '800' }, appealInput: { minHeight: 100, color: '#fff', backgroundColor: '#19191e', borderRadius: 13, borderColor: '#34343b', borderWidth: 1, padding: 12, textAlignVertical: 'top' }, cancelButton: { minHeight: 38, alignItems: 'center', justifyContent: 'center' }, cancelText: { color: '#aeb5ff', fontWeight: '700' }, captchaChoices: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, captchaChoice: { minWidth: 70, minHeight: 64, borderRadius: 14, backgroundColor: '#303039', alignItems: 'center', justifyContent: 'center' }, captchaGlyph: { fontSize: 27 },
+  content: { paddingBottom: 118, gap: 12 }, scoreCard: { alignItems: 'center', paddingVertical: 23, paddingHorizontal: 18, gap: 9 }, profileStatus: { marginBottom: 3 }, statusBadge: { position: 'absolute', right: -2, bottom: -1, width: 25, height: 25, borderRadius: 13, borderWidth: 3, borderColor: mobileTheme.surface, alignItems: 'center', justifyContent: 'center' }, good: { backgroundColor: '#339968' }, warning: { backgroundColor: '#b97c30' }, statusGlyph: { color: '#fff', fontWeight: '900', fontSize: 13 }, standingTitle: { color: mobileTheme.text, fontWeight: '800', fontSize: 20, textAlign: 'center' }, muted: { color: mobileTheme.muted, fontSize: 12, lineHeight: 18 }, levelTrack: { flexDirection: 'row', alignSelf: 'stretch', marginTop: 14, gap: 3 }, levelItem: { flex: 1, alignItems: 'center', gap: 6 }, levelDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#3b3b43', alignItems: 'center', justifyContent: 'center' }, levelPast: { backgroundColor: '#767680' }, levelMark: { color: '#fff', fontSize: 11, fontWeight: '900' }, levelName: { minHeight: 28, color: mobileTheme.muted, fontSize: 9, textAlign: 'center' }, levelNameCurrent: { color: '#fff', fontWeight: '800' }, score: { color: '#bfc4ff', fontSize: 12, fontWeight: '700', marginTop: 4 },
+  group: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 }, groupHeader: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12 }, groupIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#39302e' }, groupIconQuiet: { backgroundColor: mobileTheme.raised }, groupGlyph: { color: mobileTheme.text, fontSize: 18, fontWeight: '800' }, groupCopy: { flex: 1, gap: 2 }, groupTitle: { color: mobileTheme.text, fontSize: 14, fontWeight: '800' }, groupEmpty: { color: mobileTheme.muted, fontSize: 13, textAlign: 'center', paddingVertical: 16, borderTopColor: mobileTheme.border, borderTopWidth: StyleSheet.hairlineWidth },
+  empty: { alignItems: 'center', padding: 20, gap: 7 }, emptyTitle: { color: mobileTheme.text, fontWeight: '800', fontSize: 15 }, violationCard: { borderRadius: 17, marginVertical: 4 }, violationContent: { paddingVertical: 3 }, violationHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 66, paddingHorizontal: 12 }, violationIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#403322', alignItems: 'center', justifyContent: 'center' }, expiredIcon: { backgroundColor: '#33343a' }, violationGlyph: { color: '#f1ad55', fontSize: 18, fontWeight: '900' }, violationCopy: { flex: 1 }, violationTitle: { color: mobileTheme.text, fontSize: 14, fontWeight: '700' }, chevron: { color: '#898993', fontSize: 23 }, detail: { paddingHorizontal: 13, paddingBottom: 14, gap: 10 }, detailBlock: { gap: 6, padding: 12, borderRadius: 13, backgroundColor: '#18181d' }, detailHeading: { color: '#f1f1f4', fontSize: 13, fontWeight: '700' }, detailCopy: { color: '#d2d2d9', fontSize: 13, lineHeight: 19 }, limitation: { gap: 3 }, helper: { color: '#898993', fontSize: 11, lineHeight: 16 }, appealStatus: { color: '#adb4ff', fontSize: 13, fontWeight: '700', padding: 4 }, appealButton: { minHeight: 42, borderRadius: 13, backgroundColor: mobileTheme.accent, alignItems: 'center', justifyContent: 'center' }, appealButtonText: { color: '#fff', fontWeight: '700' }, appealList: { paddingVertical: 1 }, appealRow: { paddingVertical: 10, gap: 4 }, appealTitle: { color: mobileTheme.text, fontWeight: '700', fontSize: 13 }, appealForm: { gap: 10, marginTop: 8 }, formTitle: { color: mobileTheme.text, fontSize: 17, fontWeight: '800' }, appealInput: { minHeight: 100, color: '#fff', backgroundColor: mobileTheme.background, borderRadius: 13, borderColor: mobileTheme.raised, borderWidth: 1, padding: 12, textAlignVertical: 'top' }, cancelButton: { minHeight: 38, alignItems: 'center', justifyContent: 'center' }, cancelText: { color: mobileTheme.accent, fontWeight: '700' }, captchaChoices: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, captchaChoice: { minWidth: 70, minHeight: 64, borderRadius: 14, backgroundColor: mobileTheme.raised, alignItems: 'center', justifyContent: 'center' }, captchaGlyph: { fontSize: 27 },
 });

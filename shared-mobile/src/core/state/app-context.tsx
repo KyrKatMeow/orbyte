@@ -1,12 +1,14 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { api, ApiError } from '../api/client';
 import { clearSession, forgetAccount as forgetStoredAccount, getDeviceID, readAccountToken, readSavedAccounts, SavedAccount, saveAccount, readSession, writeSession } from '../auth/session';
 import { beginOperationActivity, finishOperationActivity } from '../ui/operation-activity';
 import { appendBootLog, initializeBootLog } from '../diagnostics/boot-log';
+import { connectRealtime, reconnectRealtimeIfNeeded, subscribeRealtime } from '../realtime/client';
 
 export type User = {
-  id: string; username: string; display_name?: string; avatar_url?: string | null;
+  id: string; user_id?: string; username: string; display_name?: string; avatar_url?: string | null;
   banner_url?: string | null; banner_color_1?: string | null; banner_color_2?: string | null;
   profile_gradient_angle?: number; profile_theme_enabled?: boolean; username_migrated?: boolean; previous_username_tag?: string | null;
   bio?: string | null; about?: string | null; status_text?: string | null; online?: boolean; presence_status?: string;
@@ -15,10 +17,23 @@ export type User = {
 };
 export type Server = { id: string; name: string; icon_url?: string | null; banner_url?: string | null; description?: string | null; member_count?: number; unread_count?: number; owner_id?: string; notification_level?: string };
 export type Channel = { id: string; server_id: string; name: string; type?: string; category_id?: string | null; has_unread?: boolean; mention_count?: number };
-export type DM = { id: string; display_name?: string; username?: string; avatar_url?: string; unread_count?: number; updated_at?: number; last_message?: string; is_saved_messages?: boolean };
-export type MessageRequest = { id: string; user?: User; display_name?: string; username?: string; avatar_url?: string; last_message?: string; created_at?: number };
-export type Message = { id: string; content: string; created_at?: number; edited_at?: number; user?: User; user_id?: string; reply_to_id?: string; attachments?: Attachment[]; reactions?: { emoji: string; count: number; me?: boolean }[] };
-export type Attachment = { id?: string; url: string; name?: string; content_type?: string; size?: number; width?: number; height?: number };
+export type DMParticipant = { user_id: string; username: string; display_name: string; avatar_url?: string | null; discriminator?: string; is_ai?: boolean };
+export type DM = { id: string; display_name?: string; username?: string; avatar_url?: string; unread_count?: number; updated_at?: number; last_message?: string; is_saved_messages?: boolean; is_group?: boolean; kind?: string; name?: string | null; owner_id?: string | null; member_count?: number; participants?: DMParticipant[] };
+export type MessageRequest = { id: string; user_id?: string; user?: User; display_name?: string; username?: string; avatar_url?: string; last_message?: string; message_count?: number; unread_count?: number; created_at?: number };
+export type OAuthDevicePermission = { scope: string; label: string; description: string; risk: string };
+export type OAuthDeviceRequest = { user_code: string; created_at: number; expires_at: number; app: { id: string; name: string; description?: string | null }; permissions: OAuthDevicePermission[]; id: string };
+export type MessagePollOption = { id: string; label: string; votes: number; mine: boolean | number };
+export type MessagePoll = { id: string; question: string; multiple: boolean | number; options: MessagePollOption[] };
+export type Message = { id: string; content: string; created_at?: number; edited_at?: number; user?: User; user_id?: string; username?: string; display_name?: string; avatar_url?: string; reply_to_id?: string; reply?: { id: string; content: string; display_name?: string } | null; thread_id?: string; thread_count?: number; attachments?: Attachment[]; reactions?: { emoji: string; count: number; me?: boolean; user_ids?: string[] }[]; poll?: MessagePoll };
+export type Attachment = { id?: string; url: string; name?: string; file_name?: string; content_type?: string; size?: number; file_size?: number; width?: number; height?: number };
+function sameOAuthRequests(left: OAuthDeviceRequest[], right: OAuthDeviceRequest[]) {
+  return left.length === right.length && left.every((request, index) => {
+    const next = right[index];
+    return request.id === next.id && request.user_code === next.user_code && request.created_at === next.created_at &&
+      request.expires_at === next.expires_at && request.app.id === next.app.id && request.app.name === next.app.name &&
+      request.app.description === next.app.description && JSON.stringify(request.permissions) === JSON.stringify(next.permissions);
+  });
+}
 export type Bootstrap = {
   me?: User; servers: Server[]; channels: Channel[]; categories: any[];
   dms: DM[]; friends: User[]; friend_requests: User[]; sent_friend_requests: User[];
@@ -31,11 +46,17 @@ type Store = {
   ready: boolean; token: string | null; me: User | null; bootstrap: Bootstrap | null;
   savedAccounts: SavedAccount[];
   messageRequests: MessageRequest[];
+  pendingOAuthDeviceRequests: OAuthDeviceRequest[];
+  activeOAuthDeviceRequest: OAuthDeviceRequest | null;
   pendingAuth: PendingAuth | null; captcha: CaptchaState | null; mfa: any | null; error: string | null;
   restore: () => Promise<void>; beginAuth: (input: PendingAuth) => Promise<void>;
   answerCaptcha: (choice: string) => Promise<void>; refreshCaptcha: () => Promise<void>; cancelAuth: () => void; verifyMfa: (code: string) => Promise<void>;
   refresh: () => Promise<void>; logout: () => Promise<void>;
+  markDMRead: (id: string) => Promise<void>;
+  setActiveDM: (id: string | null) => void;
   addAccount: () => Promise<void>; switchAccount: (id: string) => Promise<void>; forgetAccount: (id: string) => Promise<void>;
+  answerOAuthDeviceRequest: (request: OAuthDeviceRequest, approve: boolean) => Promise<{ status: 'approved' | 'denied' | 'expired' | 'failed'; message?: string }>;
+  dismissExpiredOAuthDeviceRequest: (request: OAuthDeviceRequest) => void;
   reportError: (error: unknown) => void; clearError: () => void;
 };
 const StoreContext = createContext<Store | null>(null);
@@ -48,10 +69,16 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
   const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>([]);
   const [messageRequests, setMessageRequests] = useState<MessageRequest[]>([]);
+  const [pendingOAuthDeviceRequests, setPendingOAuthDeviceRequests] = useState<OAuthDeviceRequest[]>([]);
+  const [activeOAuthDeviceRequest, setActiveOAuthDeviceRequest] = useState<OAuthDeviceRequest | null>(null);
   const [pendingAuth, setPendingAuth] = useState<PendingAuth | null>(null);
   const [captcha, setCaptcha] = useState<CaptchaState | null>(null);
   const [mfa, setMfa] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [activeDMID, setActiveDMID] = useState<string | null>(null);
+  const seenDMMessageIDs = useRef(new Set<string>());
+  const resolvedOAuthCodes = useRef(new Set<string>());
+  const oauthRevision = useRef(0);
 
   const loadBootstrap = useCallback(async (sessionToken: string) => {
     appendBootLog('Loading account and app data');
@@ -159,6 +186,17 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   }, [loadBootstrap, mfa]);
 
   const refresh = useCallback(async () => { if (token) await loadBootstrap(token); }, [loadBootstrap, token]);
+  const markDMRead = useCallback(async (id: string) => {
+    if (!token || !id) return;
+    await api.post(`/api/dms/${encodeURIComponent(id)}/read`, {}, token);
+    setBootstrap(previous => {
+      if (!previous) return previous;
+      const current = previous.dms.find(dm => dm.id === id);
+      if (!current || !current.unread_count) return previous;
+      return { ...previous, dms: previous.dms.map(dm => dm.id === id ? { ...dm, unread_count: 0 } : dm) };
+    });
+  }, [token]);
+  const setActiveDM = useCallback((id: string | null) => setActiveDMID(id), []);
   const logout = useCallback(async () => {
     try { if (token) await api.post('/api/auth/logout', {}, token); }
     finally {
@@ -186,12 +224,148 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     if (id === me?.id) return;
     setSavedAccounts(await forgetStoredAccount(id));
   }, [me?.id]);
-  const value = useMemo<Store>(() => ({ ready, token, me, bootstrap, savedAccounts, messageRequests, pendingAuth, captcha, mfa, error,
-    restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout,
+  const answerOAuthDeviceRequest = useCallback(async (request: OAuthDeviceRequest, approve: boolean) => {
+    if (!token) return { status: 'failed' as const, message: 'Sign in to approve this app.' };
+    const code = request.user_code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    try {
+      const result = await api.post<{ status: string }>('/api/oauth2/device/authorize', { user_code: code, approve }, token);
+      resolvedOAuthCodes.current.add(code);
+      setPendingOAuthDeviceRequests(previous => previous.filter(item => item.user_code !== code));
+      setActiveOAuthDeviceRequest(previous => previous?.user_code === code ? null : previous);
+      return { status: result.status === 'approved' ? 'approved' as const : 'denied' as const };
+    } catch (cause) {
+      if (cause instanceof ApiError && [400, 409, 410].includes(cause.status)) {
+        resolvedOAuthCodes.current.add(code);
+        setPendingOAuthDeviceRequests(previous => previous.filter(item => item.user_code !== code));
+        setActiveOAuthDeviceRequest(previous => previous?.user_code === code ? null : previous);
+        return { status: 'expired' as const };
+      }
+      return { status: 'failed' as const, message: errorText(cause) };
+    }
+  }, [token]);
+  const dismissExpiredOAuthDeviceRequest = useCallback((request: OAuthDeviceRequest) => {
+    if (request.expires_at > Date.now()) return;
+    setPendingOAuthDeviceRequests(previous => previous.filter(item => item.id !== request.id));
+    setActiveOAuthDeviceRequest(previous => previous?.id === request.id ? null : previous);
+  }, []);
+  const value = useMemo<Store>(() => ({ ready, token, me, bootstrap, savedAccounts, messageRequests, pendingOAuthDeviceRequests, activeOAuthDeviceRequest, pendingAuth, captcha, mfa, error,
+    restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, markDMRead, setActiveDM,
     addAccount, switchAccount, forgetAccount,
+    answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest,
     reportError: (err) => setError(errorText(err)), clearError: () => setError(null),
-  }), [ready, token, me, bootstrap, savedAccounts, messageRequests, pendingAuth, captcha, mfa, error, restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, addAccount, switchAccount, forgetAccount]);
+  }), [ready, token, me, bootstrap, savedAccounts, messageRequests, pendingOAuthDeviceRequests, activeOAuthDeviceRequest, pendingAuth, captcha, mfa, error, restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, markDMRead, setActiveDM, addAccount, switchAccount, forgetAccount, answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest]);
   useEffect(() => { void restore(); }, [restore]);
+  useEffect(() => {
+    if (!token) return;
+    return connectRealtime(token);
+  }, [token]);
+  useEffect(() => subscribeRealtime(event => {
+    if (event.type === 'presence.updated' && event.user_id && event.status) {
+      setBootstrap(previous => {
+        if (!previous) return previous;
+        let changed = false;
+        const friends = previous.friends.map(friend => {
+          if (friend.id !== event.user_id || (friend.presence_status || '') === event.status) return friend;
+          changed = true;
+          return { ...friend, online: event.status !== 'offline', presence_status: event.status };
+        });
+        return changed ? { ...previous, friends } : previous;
+      });
+      return;
+    }
+    if (event.type !== 'message.created' || event.kind !== 'dm' || !event.target_id || !event.message) return;
+    const message = event.message as Message;
+    if (message.id && seenDMMessageIDs.current.has(message.id)) return;
+    if (message.id) {
+      seenDMMessageIDs.current.add(message.id);
+      if (seenDMMessageIDs.current.size > 1000) {
+        const oldest = seenDMMessageIDs.current.values().next().value;
+        if (oldest) seenDMMessageIDs.current.delete(oldest);
+      }
+    }
+    const preview = String(message.content || '').trim() || (message.attachments?.length ? 'Sent an attachment' : 'New message');
+    const timestamp = Number(message.created_at || Date.now());
+    const authorID = message.user_id || message.user?.id;
+    const incoming = Boolean(me?.id && authorID && authorID !== me.id);
+    setBootstrap(previous => {
+      if (!previous) return previous;
+      const index = previous.dms.findIndex(dm => dm.id === event.target_id);
+      if (index < 0) return previous;
+      const current = previous.dms[index];
+      if (Number(current.updated_at || 0) >= timestamp && current.last_message === preview && (!incoming || activeDMID === event.target_id)) return previous;
+      const dms = previous.dms.slice();
+      dms[index] = { ...current, last_message: preview, updated_at: timestamp, unread_count: incoming && activeDMID !== event.target_id ? (current.unread_count || 0) + 1 : current.unread_count };
+      dms.sort((left, right) => Number(right.updated_at || 0) - Number(left.updated_at || 0));
+      return { ...previous, dms };
+    });
+  }), [activeDMID, me?.id]);
+  useEffect(() => {
+    if (!token) {
+      oauthRevision.current += 1; resolvedOAuthCodes.current.clear();
+      setPendingOAuthDeviceRequests([]); setActiveOAuthDeviceRequest(null);
+      return;
+    }
+    const revision = ++oauthRevision.current;
+    let active = true;
+    let busy = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const poll = async () => {
+      if (!active || busy || AppState.currentState !== 'active' || (Platform.OS === 'web' && document.visibilityState === 'hidden')) return;
+      busy = true;
+      try {
+        const response = await api.get<{ requests?: OAuthDeviceRequest[] }>('/api/oauth2/device/pending', token);
+        if (!active || revision !== oauthRevision.current) return;
+        const now = Date.now();
+        const requests = (response.requests || []).map(request => ({ ...request, id: request.user_code })).filter(request => request.expires_at > now && !resolvedOAuthCodes.current.has(request.user_code));
+        setPendingOAuthDeviceRequests(previous => sameOAuthRequests(previous, requests) ? previous : requests);
+        setActiveOAuthDeviceRequest(previous => {
+          if (!previous) return requests[0] || null;
+          const current = requests.find(request => request.id === previous.id);
+          if (!current) return requests[0] || null;
+          return sameOAuthRequests([previous], [current]) ? previous : current;
+        });
+      } catch (cause) {
+        if (active && revision === oauthRevision.current && cause instanceof ApiError && cause.status === 401) {
+          setPendingOAuthDeviceRequests([]); setActiveOAuthDeviceRequest(null);
+        }
+      } finally {
+        busy = false;
+        // OAuth approval is a background notification. Polling every six
+        // seconds made every signed-in beta tab issue another API/DB read even
+        // when no approval was pending. Keep the prompt responsive while
+        // reducing the idle request rate.
+        const foreground = AppState.currentState === 'active' && (Platform.OS !== 'web' || document.visibilityState === 'visible');
+        if (active && revision === oauthRevision.current && foreground) timer = setTimeout(() => { void poll(); }, 15000);
+      }
+    };
+    void poll();
+    const appStateSubscription = AppState.addEventListener('change', state => {
+      if (state === 'active' && active && revision === oauthRevision.current) {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        void poll();
+      }
+    });
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible' || !active || revision !== oauthRevision.current) return;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      void poll();
+    };
+    if (Platform.OS === 'web') document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      appStateSubscription.remove();
+      if (Platform.OS === 'web') document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [token]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') reconnectRealtimeIfNeeded();
+    });
+    return () => subscription.remove();
+  }, []);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

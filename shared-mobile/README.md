@@ -50,7 +50,19 @@ The simulator or emulator must have the matching development build installed. Re
 
 ## Current implementation
 
-The native client has API-backed authentication and MFA, friends and message requests, DMs and messaging, servers and channel navigation, profiles, feed posts and stories, nearby-place search and community suggestions, server management, account security and sessions, Plus/diamonds, settings, and leaderboards. Feature coverage remains partial; this client is not yet at complete Orbyte API parity. Voice/video calling, a shared interactive map canvas, and several deeper administration and moderation workflows still need implementation and verification.
+The client has API-backed authentication and MFA, friends and message requests, DMs and messaging, servers and channel navigation, profiles, feed posts and stories, nearby-place search and Echoes, server management, account security and sessions, Plus/diamonds, settings, Wrapped, and leaderboards. Direct audio calls and server voice rooms use the Orbyte call signaling API with native WebRTC media. Broader administration and moderation coverage still needs comparison against the full Orbyte API.
+
+## Native voice calls
+
+Voice calls require `react-native-webrtc`, the included Expo config plugin, and a custom native build. Expo Go does not include WebRTC. After changing its version or plugin settings, regenerate the native project and install pods before opening Xcode:
+
+```sh
+npx expo prebuild --platform ios
+npx pod-install
+open ios/Orbyte.xcworkspace
+```
+
+Run `npx expo run:ios` or `npx expo run:android` to make and install a development build. Calls currently support audio, in-app incoming call prompts, mute/deafen controls, and a local start-muted preference. They do not add end-to-end encryption for stored chat messages.
 
 Android Google Maps requires an application-restricted Maps SDK key configured at build time. The current shared Map tab therefore uses Orbyte's location and place APIs in a native discovery interface without embedding a web map. iOS and Android system map renderers also use their respective platform map providers.
 
@@ -59,7 +71,9 @@ Android Google Maps requires an application-restricted Maps SDK key configured a
 ```sh
 npx expo lint
 npx tsc --noEmit
+npx expo export --platform ios --output-dir /tmp/orbyte-ios-export
 npx expo export --platform android --output-dir /tmp/orbyte-android-export
+npx expo export --platform web --output-dir /tmp/orbyte-web-export
 ```
 
 ## Design note

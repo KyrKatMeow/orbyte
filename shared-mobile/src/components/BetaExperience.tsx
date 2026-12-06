@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { mobileTheme } from './AppChrome';
 import { acceptBeta, hasAcceptedBeta } from '../core/auth/beta-consent';
 import { betaBuild } from '../core/auth/beta-build';
 import { useApp } from '../core/state/app-context';
@@ -45,11 +46,11 @@ const styles = StyleSheet.create({
   bannerText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   bannerCopy: { color: '#ffe6e7', fontSize: 11 },
   scrim: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#000a' },
-  dialog: { width: '100%', maxWidth: 480, alignSelf: 'center', padding: 24, borderRadius: 16, borderWidth: 1, borderColor: '#ffffff18', backgroundColor: '#19191b' },
+  dialog: { width: '100%', maxWidth: 480, alignSelf: 'center', padding: 24, borderRadius: 20, borderWidth: 1, borderColor: mobileTheme.border, backgroundColor: mobileTheme.surface },
   kicker: { color: '#f08c90', fontSize: 12, fontWeight: '600' },
   title: { color: '#ededed', fontSize: 24, lineHeight: 30, fontWeight: '600', marginTop: 10 },
   copy: { color: '#c4c4c8', fontSize: 14, lineHeight: 21, marginTop: 12 },
-  primary: { minHeight: 46, marginTop: 20, borderRadius: 9, backgroundColor: '#5865f2', alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 46, marginTop: 20, borderRadius: 13, backgroundColor: mobileTheme.accent, alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#fff', fontSize: 14, fontWeight: '600' },
   secondary: { minHeight: 42, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { color: '#c4c4c8', fontSize: 14, fontWeight: '500' },

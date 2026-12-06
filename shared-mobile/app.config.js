@@ -10,6 +10,9 @@ module.exports = () => {
         requestLocationPermission: true,
         locationPermission: 'Show nearby places and friends who choose to share their location.',
       }],
+      ['@config-plugins/react-native-webrtc', {
+        microphonePermission: 'Join Orbyte calls with your microphone.',
+      }],
     ],
     android: {
       ...expo.android,

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Header, NativeRow, PrimaryButton, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
+import { mobileTheme, Header, NativeRow, PrimaryButton, ScreenFrame, SectionTitle, Surface} from '../components/AppChrome';
 import { useApp } from '../core/state/app-context';
 
 export default function AccountsRoute() {
@@ -24,4 +24,4 @@ export default function AccountsRoute() {
   );
 }
 
-const styles = StyleSheet.create({ content: { paddingBottom: 118 }, copy: { color: '#a2a2ac', fontSize: 13, lineHeight: 19, paddingHorizontal: 4, paddingTop: 4 }, card: { paddingVertical: 2 }, accountRow: { flexDirection: 'row', alignItems: 'center' }, forget: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 11, backgroundColor: '#3a2529', marginRight: 7 }, forgetText: { color: '#ff8b93', fontWeight: '700', fontSize: 11 }, current: { color: '#74d39b', fontSize: 11, fontWeight: '700', marginRight: 8 }, empty: { alignItems: 'center', paddingVertical: 26, gap: 6 }, emptyTitle: { color: '#f4f4f6', fontWeight: '800' }, add: { marginTop: 15 } });
+const styles = StyleSheet.create({ content: { paddingBottom: 118 }, copy: { color: mobileTheme.muted, fontSize: 13, lineHeight: 19, paddingHorizontal: 4, paddingTop: 4 }, card: { paddingVertical: 2 }, accountRow: { flexDirection: 'row', alignItems: 'center' }, forget: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 11, backgroundColor: '#3a2529', marginRight: 7 }, forgetText: { color: '#ff8b93', fontWeight: '700', fontSize: 11 }, current: { color: '#74d39b', fontSize: 11, fontWeight: '700', marginRight: 8 }, empty: { alignItems: 'center', paddingVertical: 26, gap: 6 }, emptyTitle: { color: mobileTheme.text, fontWeight: '800' }, add: { marginTop: 15 } });

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ScreenFrame } from '../components/AppChrome';
+import { mobileTheme, ScreenFrame} from '../components/AppChrome';
 import { OrbyteImage } from '../components/OrbyteImage';
 import { api } from '../core/api/client';
 import { DM, useApp } from '../core/state/app-context';
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   orbGold: { position: 'absolute', width: 190, height: 190, borderRadius: 100, backgroundColor: '#824025', opacity: 0.18, bottom: 100, left: -120 },
   top: { zIndex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingTop: 8, paddingBottom: 5 },
   brand: { color: '#fff', fontSize: 11, fontWeight: '900', letterSpacing: 2.2 },
-  close: { width: 40, height: 40, borderRadius: 22, backgroundColor: '#ffffff24', alignItems: 'center', justifyContent: 'center' },
+  close: { width: 40, height: 40, borderRadius: 22, backgroundColor: mobileTheme.border, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: '#fff', fontSize: 26, lineHeight: 29 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 25 },
   content: { paddingHorizontal: 18, paddingTop: 23, paddingBottom: 40, gap: 16 },
@@ -97,13 +97,13 @@ const styles = StyleSheet.create({
   title: { color: '#fff', fontSize: 48, lineHeight: 50, fontWeight: '900', letterSpacing: -2.3 },
   intro: { color: '#e1ddf0', fontSize: 16, lineHeight: 23, maxWidth: 430 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  stat: { flexBasis: '48%', flexGrow: 1, minHeight: 116, padding: 15, borderRadius: 20, backgroundColor: '#ffffff12', borderWidth: 1, borderColor: '#ffffff19' },
+  stat: { flexBasis: '48%', flexGrow: 1, minHeight: 116, padding: 15, borderRadius: 20, backgroundColor: mobileTheme.border, borderWidth: 1, borderColor: '#ffffff19' },
   statLabel: { color: '#c2bfd4', fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   statValue: { marginTop: 12, fontSize: 35, fontWeight: '900', letterSpacing: -1.4 },
   statDetail: { marginTop: 6, color: '#b4b1c5', fontSize: 11 },
   panel: { padding: 17, borderRadius: 20, backgroundColor: '#ffffff10', borderWidth: 1, borderColor: '#ffffff16', gap: 7 },
   panelTitle: { color: '#c4c1d8', fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginBottom: 4 },
-  friend: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#ffffff20' },
+  friend: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mobileTheme.border },
   rank: { width: 22, color: '#aaa8bd', fontWeight: '900' },
   avatar: { width: 38, height: 38, borderRadius: 22, overflow: 'hidden', backgroundColor: '#5958bc' },
   friendName: { flex: 1, minWidth: 0, color: '#fff', fontSize: 14, fontWeight: '800' },

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, AppState, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface } from '../components/AppChrome';
+import { mobileTheme, Header, InlineError, NativeRow, ScreenFrame, SectionTitle, Surface} from '../components/AppChrome';
 import ProfileSymbol from '../components/ProfileSymbol';
 import { api } from '../core/api/client';
 import { useApp } from '../core/state/app-context';
 import { isVerboseBootEnabled, setVerboseBoot } from '../core/diagnostics/boot-log';
+import { getStartMuted, setStartMuted } from '../core/calls/preferences';
+import { setMobileLayout, useMobileLayout } from '../core/preferences/mobile-layout';
+import { appThemeOptions, setAppTheme, useAppTheme } from '../core/preferences/app-theme';
 
 type PushDevice = { id: string; platform: string; device_name?: string; notifications_enabled?: boolean | number };
 type PushStatus = { server_fcm_configured?: boolean; web_configured?: boolean; web_device_count?: number; android_device_count?: number; devices?: PushDevice[] };
@@ -19,7 +22,9 @@ const languages = [['en', 'English'], ['es', 'Español'], ['fr', 'Français'], [
 const notificationLevels = [['mentions', 'Mentions'], ['all', 'All messages'], ['mute', 'Mute']] as const;
 
 export default function Settings() {
-  const { token, bootstrap } = useApp();
+  const { token, bootstrap, me, logout } = useApp();
+  const mobileLayout = useMobileLayout();
+  const appTheme = useAppTheme();
   const [preferences, setPreferences] = useState<Record<string, unknown>>({});
   const [serverLevels, setServerLevels] = useState<Record<string, string>>({});
   const [dmPrivacy, setDmPrivacy] = useState<'smart' | 'all_requests'>('smart');
@@ -32,6 +37,9 @@ export default function Settings() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [verboseBoot, setVerboseBootState] = useState(() => isVerboseBootEnabled());
+  const [startCallsMuted, setStartCallsMuted] = useState(false);
+
+  useEffect(() => { let active = true; void getStartMuted().then(value => { if (active) setStartCallsMuted(value); }); return () => { active = false; }; }, []);
 
   useEffect(() => {
     if (!pairing || pairingStatus !== 'pending' || !token) return;
@@ -204,6 +212,26 @@ export default function Settings() {
         {!bootstrap?.servers.length ? <Text style={styles.muted}>Join a server to manage its notification level here.</Text> : null}
       </Surface>
 
+      <SectionTitle>Voice & audio</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <View style={styles.summaryRow}>
+          <ProfileSymbol name="mic.slash" tint="#7d8cff" />
+          <View style={styles.flex}><Text style={styles.rowTitle}>Start calls muted</Text><Text style={styles.muted}>Join voice calls with your microphone muted. You can unmute at any time.</Text></View>
+          <Switch accessibilityLabel="Start calls muted" value={startCallsMuted} onValueChange={value => { setStartCallsMuted(value); void setStartMuted(value).catch(() => setStatus('Could not save your voice preference on this device.')); }} />
+        </View>
+      </Surface>
+
+      <SectionTitle>Appearance</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <Text style={styles.rowTitle}>Mobile layout</Text>
+        <Text style={styles.muted}>Choose how Servers and Messages are arranged on a phone. iPad keeps its three-column workspace.</Text>
+        <Choice label="Standard" detail="Server rail on the left; Friends in the bottom bar." selected={mobileLayout === 'standard'} disabled={false} onPress={() => void setMobileLayout('standard').catch(() => setStatus('Could not save your layout preference on this device.'))}/>
+        <Choice label="Horizontal" detail="Servers and Messages get dedicated tabs, with a server dock below the channel list." selected={mobileLayout === 'horizontal'} disabled={false} onPress={() => void setMobileLayout('horizontal').catch(() => setStatus('Could not save your layout preference on this device.'))}/>
+        <Text style={[styles.rowTitle, { marginTop: 10 }]}>App background & accent</Text>
+        <Text style={styles.muted}>Choose the same Orbyte theme used by the iOS app. Your choice is saved on this device.</Text>
+        {appThemeOptions.map(([value, label]) => <Choice key={value} label={label} detail={appTheme === value ? 'Selected' : undefined} selected={appTheme === value} disabled={false} onPress={() => void setAppTheme(value).catch(() => setStatus('Could not save the theme on this device.'))}/>) }
+      </Surface>
+
       <SectionTitle>Language</SectionTitle>
       <Surface contentStyle={styles.group}>
         {languages.map(([key, name]) => <Choice key={key} label={name} detail={preferences.language === key ? 'Selected' : undefined} selected={preferences.language === key} disabled={busy} onPress={() => void savePreference('language', key)} />)}
@@ -211,10 +239,39 @@ export default function Settings() {
 
       <SectionTitle>Account</SectionTitle>
       <Surface contentStyle={styles.group}>
+        <NativeRow title="Switch accounts" subtitle="Manage accounts saved on this device" symbol="person.2" onPress={() => router.push('/accounts')} />
+        <NativeRow title="Plus, Diamonds & Gifts" subtitle="Membership, rewards, and gift codes" symbol="sparkles" onPress={() => router.push('/plus')} />
+        <NativeRow title="Creator Program" subtitle="Creator tools and program status" symbol="video.badge.waveform.fill" onPress={() => router.push('/creator')} />
+        <NativeRow title="Leaderboards" subtitle="See community rankings" symbol="trophy.fill" onPress={() => router.push('/leaderboards')} />
+        <NativeRow title="Developer Bots" subtitle="Create bots and manage their commands" symbol="curlybraces" onPress={() => router.push('/developer-bots')} />
+        <NativeRow title="Apps & Bots" subtitle="Manage apps connected to your account" symbol="app.badge" onPress={() => router.push('/account-bots')} />
+        <NativeRow title="Help & Support" subtitle="Your requests and replies from the Orbyte team" symbol="?" onPress={() => router.push('/support')} />
         <NativeRow title="Orbyte Wrapped 2026" subtitle="Your year in messages, servers, and friends" symbol="✦" onPress={() => router.push('/wrapped')} />
+        <NativeRow title="Connect Byte" subtitle="Pair Byte with a short-lived one-time code" symbol="↔" onPress={() => router.push('/connect-byte')} />
+        <NativeRow title="Approve an app" subtitle="Review the app and permissions before connecting" symbol="⌁" onPress={() => router.push('/approve-app')} />
         <NativeRow title="Account security" subtitle="Password, two-factor authentication, and sessions" symbol="⌑" onPress={() => router.push('/security')} />
         <NativeRow title="Edit profile" subtitle="Avatar, banner, display name, and bio" symbol="◉" onPress={() => router.push('/profile/edit')} />
         <NativeRow title="Account standing" subtitle="Review restrictions, violations, and appeals" symbol="⛨" onPress={() => router.push('/standing')} />
+        <NativeRow title="Blocked users" subtitle="Review and unblock people" symbol="⊘" onPress={() => router.push('/blocked-users')} />
+      </Surface>
+
+      <SectionTitle>Community & saved items</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <NativeRow title="Saved Messages & Reminders" subtitle="Your saved messages and follow-ups" symbol="bookmark" onPress={() => router.push('/saved')} />
+        <NativeRow title="Surveys & Feedback" subtitle="Share feedback with the Orbyte team" symbol="list.clipboard" onPress={() => router.push('/surveys')} />
+        <NativeRow title="Location sharing" subtitle="Choose when friends can see your location" symbol="location" onPress={() => router.push('/location-sharing')} />
+      </Surface>
+
+      {['owner', 'admin', 'moderator'].includes(me?.role?.toLowerCase() || '') ? <>
+        <SectionTitle>Staff</SectionTitle>
+        <Surface contentStyle={styles.group}>
+          <NativeRow title="Admin panel" subtitle="Review and manage Orbyte operations" symbol="shield.lefthalf.filled" onPress={() => router.push('/admin')} />
+        </Surface>
+      </> : null}
+
+      <SectionTitle>App</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <NativeRow title="App updates" subtitle="Check the release feed and set reminders" symbol="arrow.down.app" onPress={() => router.push('/updates')} />
       </Surface>
 
       <SectionTitle>Developer & debugging</SectionTitle>
@@ -225,6 +282,14 @@ export default function Settings() {
           <Switch accessibilityLabel="Verbose boot" value={verboseBoot} onValueChange={value => { setVerboseBootState(value); void setVerboseBoot(value); }} />
         </View>
         <NativeRow title="View latest boot log" subtitle="Recent startup steps and network status codes" symbol="▤" onPress={() => router.push('/boot-log')} />
+      </Surface>
+
+      <SectionTitle>Sign out</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <NativeRow title="Log out" subtitle="Sign out of Orbyte on this device" symbol="rectangle.portrait.and.arrow.right" onPress={() => Alert.alert('Log out of Orbyte?', 'You can sign back in with your account details.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Log Out', style: 'destructive', onPress: () => void logout() },
+        ])} />
       </Surface>
     </ScrollView>
   </ScreenFrame>;
@@ -243,8 +308,8 @@ function ActionButton({ title, onPress, disabled }: { title: string; onPress: ()
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 120, gap: 5 }, group: { paddingHorizontal: 15, paddingVertical: 8, gap: 9 }, flex: { flex: 1, minWidth: 0 },
-  status: { color: '#80d9a4', fontSize: 12, paddingHorizontal: 6, paddingTop: 4 }, rowTitle: { color: '#f3f3f5', fontSize: 14, fontWeight: '600' }, muted: { color: '#9999a3', fontSize: 12, lineHeight: 17 }, warning: { color: '#f0bd62', fontSize: 12 }, action: { color: '#9ea7ff', fontSize: 21, fontWeight: '700', paddingHorizontal: 8 },
+  status: { color: '#80d9a4', fontSize: 12, paddingHorizontal: 6, paddingTop: 4 }, rowTitle: { color: mobileTheme.text, fontSize: 14, fontWeight: '600' }, muted: { color: mobileTheme.muted, fontSize: 12, lineHeight: 17 }, warning: { color: '#f0bd62', fontSize: 12 }, action: { color: '#9ea7ff', fontSize: 21, fontWeight: '700', paddingHorizontal: 8 },
   pairCard: { backgroundColor: '#20212b', borderRadius: 16, padding: 13, gap: 9, marginVertical: 4 }, codeBox: { alignItems: 'center', borderRadius: 14, backgroundColor: '#15161d', paddingVertical: 12, gap: 4 }, code: { color: '#fff', fontSize: 31, letterSpacing: 8, fontWeight: '800', fontVariant: ['tabular-nums'] }, codeHint: { color: '#a5a6b3', fontSize: 11 },
-  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 48 }, device: { paddingVertical: 7, paddingLeft: 35, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#3a3a42' }, deviceName: { color: '#e5e5eb', fontSize: 13, fontWeight: '600' }, actionRow: { flexDirection: 'row', gap: 8, paddingTop: 2 }, actionButton: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: '#30303a' }, actionButtonText: { color: '#d5d8ff', fontSize: 12, fontWeight: '700' }, disabled: { opacity: 0.5 },
-  choiceRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 5 }, radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.5, borderColor: '#777782', alignItems: 'center', justifyContent: 'center' }, radioSelected: { borderColor: '#7584ff' }, radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#7584ff' }, server: { paddingVertical: 9, gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#3a3a42' }, choices: { flexDirection: 'row', gap: 7 }, choice: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 11, backgroundColor: '#303038' }, choiceSelected: { backgroundColor: '#4b58bc' }, choiceText: { color: '#c8c8cf', fontSize: 11, fontWeight: '600' }, choiceTextSelected: { color: '#fff' },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 48 }, device: { paddingVertical: 7, paddingLeft: 35, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: mobileTheme.raised }, deviceName: { color: '#e5e5eb', fontSize: 13, fontWeight: '600' }, actionRow: { flexDirection: 'row', gap: 8, paddingTop: 2 }, actionButton: { paddingHorizontal: 13, paddingVertical: 9, borderRadius: 12, backgroundColor: mobileTheme.raised }, actionButtonText: { color: '#d5d8ff', fontSize: 12, fontWeight: '700' }, disabled: { opacity: 0.5 },
+  choiceRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 5 }, radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1.5, borderColor: '#777782', alignItems: 'center', justifyContent: 'center' }, radioSelected: { borderColor: '#7584ff' }, radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#7584ff' }, server: { paddingVertical: 9, gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: mobileTheme.raised }, choices: { flexDirection: 'row', gap: 7 }, choice: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 11, backgroundColor: mobileTheme.raised }, choiceSelected: { backgroundColor: '#4b58bc' }, choiceText: { color: '#c8c8cf', fontSize: 11, fontWeight: '600' }, choiceTextSelected: { color: '#fff' },
 });

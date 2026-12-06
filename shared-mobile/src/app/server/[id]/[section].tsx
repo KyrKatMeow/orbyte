@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { Header, InlineError, PrimaryButton, ScreenFrame, SectionTitle, Surface, EmptyState } from '../../../components/AppChrome';
+import { mobileTheme, Header, InlineError, PrimaryButton, ScreenFrame, SectionTitle, Surface, EmptyState} from '../../../components/AppChrome';
 import { OrbyteImage } from '../../../components/OrbyteImage';
 import { api } from '../../../core/api/client';
 import { useApp } from '../../../core/state/app-context';
+import { subscribeRealtime } from '../../../core/realtime/client';
 
 type Item = {
   id: string; name?: string; display_name?: string; username?: string; user_id?: string;
@@ -12,7 +13,7 @@ type Item = {
   is_default?: boolean; category_id?: string | null; type?: string; reason?: string;
   action?: string; event_type?: string; content?: string; created_at?: number;
   expires_at?: number; avatar_url?: string; role?: string; roles?: string[];
-  server_roles?: Item[]; can_kick?: boolean; member_role?: string;
+  server_roles?: Item[]; can_kick?: boolean; member_role?: string; status?: string; presence_status?: string; online?: boolean;
   mention_count?: number;
 };
 type Permission = { name: string; bit: number };
@@ -99,7 +100,30 @@ export default function ServerSectionRoute() {
     finally { setLoading(false); }
   }, [id, section, title, token]);
 
-  useEffect(() => { void Promise.resolve().then(load); }, [load]);
+  useFocusEffect(useCallback(() => { void load(); return undefined; }, [load]));
+
+  useFocusEffect(useCallback(() => {
+    if (section !== 'members' || !id) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeRealtime(event => {
+      if (event.type === 'presence.updated' && event.user_id && event.status) {
+        setItems(previous => {
+          let changed = false;
+          const next = previous.map(member => {
+            if ((member.user_id || member.id) !== event.user_id || member.presence_status === event.status) return member;
+            changed = true;
+            return { ...member, online: event.status !== 'offline', status: event.status, presence_status: event.status };
+          });
+          return changed ? next : previous;
+        });
+      }
+      if (event.type !== 'state.invalidate' || event.scope !== 'server' || event.server_id !== id) return;
+      if (!/\/api\/invites\/join|\/members(?:\/|$)|\/leave(?:\/|$)/i.test(String(event.reason || ''))) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { timer = null; void load(); }, 280);
+    });
+    return () => { unsubscribe(); if (timer) clearTimeout(timer); };
+  }, [id, load, section]));
 
   const visibleItems = useMemo(() => items.filter(item => (section !== 'channels' || !['map', 'location'].includes(String((item as any).channel_kind || (item as any).type || (item as any).kind || '').toLowerCase())) && `${item.name || ''} ${item.display_name || ''} ${item.username || ''} ${item.code || ''}`.toLowerCase().includes(query.toLowerCase())), [items, query, section]);
   const channelGroups = useMemo(() => {
@@ -221,7 +245,7 @@ export default function ServerSectionRoute() {
       <Header title={title} onBack action={canAdd ? () => openCreate() : undefined} actionLabel={canAdd ? '＋' : undefined} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {error ? <InlineError message={error} retry={() => void load()} /> : null}
-        {searchEnabled && section !== 'roles' && section !== 'channels' ? <TextInput value={query} onChangeText={setQuery} style={styles.search} placeholder={`Search ${title.toLowerCase()}`} placeholderTextColor="#85858f" /> : null}
+        {searchEnabled && section !== 'roles' && section !== 'channels' ? <TextInput value={query} onChangeText={setQuery} style={styles.search} placeholder={`Search ${title.toLowerCase()}`} placeholderTextColor={mobileTheme.muted} /> : null}
         {loading && items.length === 0 ? <Surface contentStyle={styles.empty}><Text style={styles.muted}>Loading {title.toLowerCase()}…</Text></Surface> : null}
 
         {section === 'roles' ? visibleItems.length ? <Surface contentStyle={styles.roleList}>{visibleItems.map((role, index) => <Pressable key={role.id} onPress={canAdd ? () => openEdit(role, 'role') : undefined} onLongPress={canAdd ? () => showItemActions(role, 'role') : undefined} style={[styles.roleRow, index < visibleItems.length - 1 && styles.rowDivider]}>
@@ -255,19 +279,19 @@ export default function ServerSectionRoute() {
           <Header title={`${editing ? 'Edit' : 'New'} ${kindTitle(editorKind)}`} onBack action={() => void saveEditor()} actionLabel={busy ? '…' : 'Save'} />
           <ScrollView contentContainerStyle={styles.editorContent} keyboardShouldPersistTaps="handled">
             {editorKind === 'ban' ? <>
-              <SectionTitle>Find a server member</SectionTitle><TextInput value={name} onChangeText={value => void searchMembers(value)} style={styles.search} placeholder="Search by username or display name" placeholderTextColor="#85858f" />
+              <SectionTitle>Find a server member</SectionTitle><TextInput value={name} onChangeText={value => void searchMembers(value)} style={styles.search} placeholder="Search by username or display name" placeholderTextColor={mobileTheme.muted} />
               {selectedMember ? <Pressable onPress={() => setSelectedMember(null)} style={styles.selectedMember}><Text style={styles.roleName}>{selectedMember.display_name || selectedMember.username}</Text><Text style={styles.muted}>@{selectedMember.username} · Tap to change</Text></Pressable> : null}
               {!selectedMember ? memberResults.map(member => <Pressable key={member.id} onPress={() => { setSelectedMember(member); setMemberResults([]); }} style={styles.memberPick}><Text style={styles.roleName}>{member.display_name || member.username}</Text><Text style={styles.muted}>@{member.username}</Text></Pressable>) : null}
-              <TextInput value={reason} onChangeText={setReason} style={styles.input} placeholder="Reason (optional)" placeholderTextColor="#85858f" />
+              <TextInput value={reason} onChangeText={setReason} style={styles.input} placeholder="Reason (optional)" placeholderTextColor={mobileTheme.muted} />
             </> : null}
             {editorKind === 'invite' ? <>
               <SectionTitle>Invite settings</SectionTitle><Text style={styles.muted}>Set the maximum number of uses and how long this invite stays active.</Text>
-              <TextInput value={inviteUses} onChangeText={setInviteUses} style={styles.input} placeholder="Maximum uses · 0 means unlimited" placeholderTextColor="#85858f" keyboardType="number-pad" />
-              <TextInput value={inviteExpiry} onChangeText={setInviteExpiry} style={styles.input} placeholder="Expiration in hours" placeholderTextColor="#85858f" keyboardType="number-pad" />
+              <TextInput value={inviteUses} onChangeText={setInviteUses} style={styles.input} placeholder="Maximum uses · 0 means unlimited" placeholderTextColor={mobileTheme.muted} keyboardType="number-pad" />
+              <TextInput value={inviteExpiry} onChangeText={setInviteExpiry} style={styles.input} placeholder="Expiration in hours" placeholderTextColor={mobileTheme.muted} keyboardType="number-pad" />
             </> : null}
             {editorKind === 'role' || editorKind === 'channel' || editorKind === 'category' ? <>
               <SectionTitle>{editorKind === 'role' ? 'Role' : editorKind === 'category' ? 'Category' : 'Channel'}</SectionTitle>
-              <TextInput value={name} onChangeText={setName} style={styles.input} placeholder="Name" placeholderTextColor="#85858f" autoCapitalize="none" editable={!(editorKind === 'role' && editing?.is_default)} />
+              <TextInput value={name} onChangeText={setName} style={styles.input} placeholder="Name" placeholderTextColor={mobileTheme.muted} autoCapitalize="none" editable={!(editorKind === 'role' && editing?.is_default)} />
             </> : null}
             {editorKind === 'role' ? <>
               <SectionTitle>Role color</SectionTitle><View style={styles.colors}>{ROLE_COLORS.map(value => <Pressable key={value} onPress={() => setColor(value)} style={[styles.colorChoice, { backgroundColor: value }, color.toLowerCase() === value && styles.colorChosen]} />)}</View>
@@ -315,9 +339,9 @@ function avatarColor(value: string) { const colors = ['#64d858','#5167e9','#ed5c
 function formatDate(value?: number) { if (!value) return ''; return new Date(value > 10_000_000_000 ? value : value * 1000).toLocaleDateString(); }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: 110, gap: 2 }, search: { minHeight: 44, borderRadius: 16, paddingHorizontal: 14, color: '#fff', backgroundColor: '#25252b', marginBottom: 10 }, empty: { marginTop: 5, minHeight: 196, borderRadius: 22 }, muted: { color: '#85858f', fontSize: 12, lineHeight: 18 },
-  roleList: { paddingHorizontal: 16, paddingVertical: 2, borderRadius: 22 }, roleRow: { minHeight: 67, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(150,150,160,0.17)' }, roleDot: { width: 14, height: 14, borderRadius: 7 }, roleText: { flex: 1, gap: 3 }, roleName: { color: '#f2f2f4', fontSize: 15, fontWeight: '600' }, roleMeta: { color: '#85858f', fontSize: 11 }, defaultText: { color: '#85858f', fontSize: 11, marginHorizontal: 9 },
-  categoryHeading: { minHeight: 47, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 5 }, categoryName: { color: '#a3a3ad', fontSize: 14, fontWeight: '700' }, categoryMenu: { color: '#85858f', paddingHorizontal: 8, fontSize: 16, fontWeight: '700' }, channelList: { borderRadius: 22, paddingHorizontal: 16, paddingVertical: 2 }, channelRow: { minHeight: 53, flexDirection: 'row', alignItems: 'center', gap: 11 }, channelGlyph: { width: 22, color: '#6972ff', fontSize: 25, fontWeight: '300', textAlign: 'center' }, voiceGlyph: { width: 22, color: '#6972ff', fontSize: 19, textAlign: 'center' }, channelName: { color: '#e4e4e8', fontSize: 15 }, mention: { color: '#fff', fontSize: 10, backgroundColor: '#e84e60', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }, chevron: { color: '#797983', fontSize: 22, marginLeft: 4 }, emptyCategory: { color: '#8a8a94', fontSize: 12, padding: 12 },
-  memberList: { borderRadius: 22, paddingHorizontal: 14, paddingVertical: 2 }, memberRow: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomColor: 'rgba(150,150,160,0.16)', borderBottomWidth: StyleSheet.hairlineWidth }, memberAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#5865f2', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, memberAvatarImage: { width: '100%', height: '100%' }, memberInitial: { color: '#fff', fontSize: 16, fontWeight: '800' }, memberCopy: { flex: 1, gap: 3 }, memberName: { color: '#f2f2f4', fontSize: 15, fontWeight: '600' }, memberRoleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 }, genericList: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: 22 }, genericRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 }, inviteIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#31313a', alignItems: 'center', justifyContent: 'center' }, inviteGlyph: { color: '#9fa8ff', fontSize: 20, fontWeight: '700' }, auditRow: { paddingVertical: 12, gap: 4 },
-  editorContent: { paddingHorizontal: 18, paddingBottom: 48, gap: 8 }, input: { minHeight: 46, borderRadius: 14, paddingHorizontal: 13, color: '#fff', backgroundColor: '#1a1a20', borderWidth: 1, borderColor: '#33333a' }, colors: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 5 }, colorChoice: { width: 31, height: 31, borderRadius: 16, borderWidth: 2, borderColor: 'transparent' }, colorChosen: { borderColor: '#fff', transform: [{ scale: 1.12 }] }, permissionList: { paddingVertical: 2 }, permissionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, permissionName: { color: '#e2e2e7', fontSize: 14 }, segment: { flexDirection: 'row', gap: 6 }, segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 13, backgroundColor: '#292930' }, segmentActive: { backgroundColor: '#4e59bd' }, segmentText: { color: '#c7c7cf', fontSize: 12, fontWeight: '600' }, segmentTextActive: { color: '#fff', fontSize: 12, fontWeight: '700' }, categoryChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, categoryChoice: { borderRadius: 12, backgroundColor: '#292930', paddingHorizontal: 12, paddingVertical: 9 }, selectedMember: { borderRadius: 14, backgroundColor: '#292930', padding: 13, gap: 4 }, memberPick: { borderRadius: 13, backgroundColor: '#292930', padding: 12, marginTop: 5, gap: 3 },
+  content: { paddingBottom: 110, gap: 2 }, search: { minHeight: 44, borderRadius: 16, paddingHorizontal: 14, color: '#fff', backgroundColor: '#25252b', marginBottom: 10 }, empty: { marginTop: 5, minHeight: 196, borderRadius: 22 }, muted: { color: mobileTheme.muted, fontSize: 12, lineHeight: 18 },
+  roleList: { paddingHorizontal: 16, paddingVertical: 2, borderRadius: 22 }, roleRow: { minHeight: 67, flexDirection: 'row', alignItems: 'center', gap: 12 }, rowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(150,150,160,0.17)' }, roleDot: { width: 14, height: 14, borderRadius: 7 }, roleText: { flex: 1, gap: 3 }, roleName: { color: mobileTheme.text, fontSize: 15, fontWeight: '600' }, roleMeta: { color: mobileTheme.muted, fontSize: 11 }, defaultText: { color: mobileTheme.muted, fontSize: 11, marginHorizontal: 9 },
+  categoryHeading: { minHeight: 47, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 5 }, categoryName: { color: '#a3a3ad', fontSize: 14, fontWeight: '700' }, categoryMenu: { color: mobileTheme.muted, paddingHorizontal: 8, fontSize: 16, fontWeight: '700' }, channelList: { borderRadius: 22, paddingHorizontal: 16, paddingVertical: 2 }, channelRow: { minHeight: 53, flexDirection: 'row', alignItems: 'center', gap: 11 }, channelGlyph: { width: 22, color: '#6972ff', fontSize: 25, fontWeight: '300', textAlign: 'center' }, voiceGlyph: { width: 22, color: '#6972ff', fontSize: 19, textAlign: 'center' }, channelName: { color: '#e4e4e8', fontSize: 15 }, mention: { color: '#fff', fontSize: 10, backgroundColor: '#e84e60', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }, chevron: { color: '#797983', fontSize: 22, marginLeft: 4 }, emptyCategory: { color: '#8a8a94', fontSize: 12, padding: 12 },
+  memberList: { borderRadius: 22, paddingHorizontal: 14, paddingVertical: 2 }, memberRow: { minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomColor: 'rgba(150,150,160,0.16)', borderBottomWidth: StyleSheet.hairlineWidth }, memberAvatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: mobileTheme.accent, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, memberAvatarImage: { width: '100%', height: '100%' }, memberInitial: { color: '#fff', fontSize: 16, fontWeight: '800' }, memberCopy: { flex: 1, gap: 3 }, memberName: { color: mobileTheme.text, fontSize: 15, fontWeight: '600' }, memberRoleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 }, genericList: { paddingHorizontal: 14, paddingVertical: 2, borderRadius: 22 }, genericRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 10 }, inviteIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#31313a', alignItems: 'center', justifyContent: 'center' }, inviteGlyph: { color: '#9fa8ff', fontSize: 20, fontWeight: '700' }, auditRow: { paddingVertical: 12, gap: 4 },
+  editorContent: { paddingHorizontal: 18, paddingBottom: 48, gap: 8 }, input: { minHeight: 46, borderRadius: 14, paddingHorizontal: 13, color: '#fff', backgroundColor: '#1a1a20', borderWidth: 1, borderColor: '#33333a' }, colors: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, paddingVertical: 5 }, colorChoice: { width: 31, height: 31, borderRadius: 16, borderWidth: 2, borderColor: 'transparent' }, colorChosen: { borderColor: '#fff', transform: [{ scale: 1.12 }] }, permissionList: { paddingVertical: 2 }, permissionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, permissionName: { color: '#e2e2e7', fontSize: 14 }, segment: { flexDirection: 'row', gap: 6 }, segmentItem: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 13, backgroundColor: mobileTheme.raised }, segmentActive: { backgroundColor: '#4e59bd' }, segmentText: { color: '#c7c7cf', fontSize: 12, fontWeight: '600' }, segmentTextActive: { color: '#fff', fontSize: 12, fontWeight: '700' }, categoryChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, categoryChoice: { borderRadius: 12, backgroundColor: mobileTheme.raised, paddingHorizontal: 12, paddingVertical: 9 }, selectedMember: { borderRadius: 14, backgroundColor: mobileTheme.raised, padding: 13, gap: 4 }, memberPick: { borderRadius: 13, backgroundColor: mobileTheme.raised, padding: 12, marginTop: 5, gap: 3 },
 });
