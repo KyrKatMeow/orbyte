@@ -2,6 +2,13 @@
 
 <html data-orbyte-client="desktop" lang="en">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+if (window.matchMedia('(max-width: 820px)').matches && new URLSearchParams(location.search).get('desktop') !== '1') {
+    document.documentElement.dataset.orbyteClient = 'mobile';
+    window.__orbyteAdaptiveChrome = true;
+}
+</script>
 <script>
 (() => {
     if (window.__orbyteDevtoolsSafetyWarningShown)
@@ -91,9 +98,6 @@
 <meta name="orbyte-link-gifts-build" content="invite-gift-embeds-v1">
     <meta name="orbyte-build" content="r186-gift-inventory-fix">
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -104,6 +108,7 @@
 <script>
 (() => {
     try {
+        if (window.__orbyteAdaptiveChrome || /^beta\./i.test(location.hostname)) return;
         if (!/^https?:$/.test(location.protocol))
             return;
         const url = new URL(location.href);
@@ -20701,12 +20706,12 @@ function isServerMessageChannel(channel) {
 function renderChannels() {
     const wrap = $('#channelList');
     const fragment = document.createDocumentFragment();
-    const channels = state.channels.filter(c => c.server_id === state.serverId && isServerMessageChannel(c)).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
+    const channels = state.channels.filter(c => c.server_id === state.serverId && (window.__orbyteAdaptiveChrome ? !['map', 'location'].includes(String(c.channel_kind || c.type || c.kind || '').toLowerCase()) : isServerMessageChannel(c))).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
     const categories = state.categories.filter(c => c.server_id === state.serverId).sort((a, b) => Number(a.position || 0) - Number(b.position || 0) || Number(a.created_at || 0) - Number(b.created_at || 0));
     const collapsed = getCollapsedCategories();
     const serverMuted = state.servers.find(server => server.id === state.serverId)?.notification_level === 'mute';
     const makeChannelButton = channel => {
-        const type = channel.type || 'text';
+        const type = channel.channel_kind || channel.type || 'text';
         const inVoice = activeCall?.kind === 'voice' && activeCall.targetId === channel.id;
         const b = document.createElement('button');
         b.type = 'button';
@@ -21973,12 +21978,30 @@ function buildMessage(message, grouped = false) {
     return row;
 }
 
-const STANDARD_EMOJIS = [['😀', 'grinning'], ['😂', 'laugh'], ['🥹', 'tears'], ['😍', 'love'], ['😎', 'cool'], ['🤔', 'thinking'], ['😭', 'cry'], ['😡', 'angry'], ['👍', 'thumbs up'], ['👎', 'thumbs down'], ['👏', 'clap'], ['🙏', 'pray'], ['❤️', 'heart'], ['🔥', 'fire'], ['✨', 'sparkles'], ['🎉', 'party'], ['💀', 'skull'], ['🐱', 'cat'], ['🍌', 'banana'], ['🥭', 'mango'], ['🍍', 'pineapple'], ['✅', 'check'], ['❌', 'cross'], ['⭐', 'star'], ['🚀', 'rocket']];
+let STANDARD_EMOJIS = [['😀', 'grinning'], ['😂', 'laugh'], ['🥹', 'tears'], ['😍', 'love'], ['😎', 'cool'], ['🤔', 'thinking'], ['😭', 'cry'], ['😡', 'angry'], ['👍', 'thumbs up'], ['👎', 'thumbs down'], ['👏', 'clap'], ['🙏', 'pray'], ['❤️', 'heart'], ['🔥', 'fire'], ['✨', 'sparkles'], ['🎉', 'party'], ['💀', 'skull'], ['🐱', 'cat'], ['🍌', 'banana'], ['🥭', 'mango'], ['🍍', 'pineapple'], ['✅', 'check'], ['❌', 'cross'], ['⭐', 'star'], ['🚀', 'rocket']];
+let standardEmojiLoad = null;
+let standardEmojiLimit = 160;
+
+function loadStandardEmojis() {
+    if (standardEmojiLoad) return standardEmojiLoad;
+    standardEmojiLoad = fetch('/assets/standard-emojis.json').then(response => {
+        if (!response.ok) throw new Error('Emoji catalog unavailable');
+        return response.json();
+    }).then(data => {
+        if (!Array.isArray(data.emojis)) throw new Error('Invalid emoji catalog');
+        const known = new Set(STANDARD_EMOJIS.map(([emoji]) => emoji));
+        STANDARD_EMOJIS = STANDARD_EMOJIS.concat(data.emojis.filter(item => Array.isArray(item) && item.length === 2 && !known.has(item[0])));
+        if (!$('#emojiPickerOverlay').classList.contains('hidden')) renderEmojiPicker();
+    }).catch(() => { standardEmojiLoad = null; });
+    return standardEmojiLoad;
+}
 
 function openEmojiPicker(callback) {
     state.emojiCallback = callback;
     $('#emojiSearch').value = '';
+    standardEmojiLimit = 160;
     renderEmojiPicker();
+    void loadStandardEmojis();
     if (!state.emojisLoaded)
         void loadGlobalEmojis().then(() => { if (!$('#emojiPickerOverlay').classList.contains('hidden'))
             renderEmojiPicker(); }).catch(() => { });
@@ -22003,13 +22026,13 @@ catch {
 function renderEmojiPicker() {
     const q = $('#emojiSearch').value.trim().toLowerCase(), grid = $('#emojiGrid');
     grid.innerHTML = '';
-    const standard = STANDARD_EMOJIS.filter(([, name]) => !q || name.includes(q));
-    if (standard.length) {
+    const standard = STANDARD_EMOJIS.filter(([emoji, name]) => !q || name.toLowerCase().includes(q) || emoji.includes(q));
+    const appendStandard = () => { if (standard.length) {
         const h = document.createElement('div');
         h.className = 'emoji-section-title';
         h.textContent = 'Standard';
         grid.appendChild(h);
-        standard.forEach(([emoji, name]) => {
+        standard.slice(0, standardEmojiLimit).forEach(([emoji, name]) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'emoji-choice';
@@ -22018,7 +22041,14 @@ function renderEmojiPicker() {
             b.onclick = () => chooseEmoji(emoji);
             grid.appendChild(b);
         });
-    }
+        if (standard.length > standardEmojiLimit) {
+            const more = document.createElement('button');
+            more.type = 'button'; more.className = 'btn secondary'; more.style.gridColumn = '1 / -1';
+            more.textContent = `Show more emojis (${standard.length - standardEmojiLimit} remaining)`;
+            more.onclick = () => { const position = grid.scrollTop; standardEmojiLimit += 160; renderEmojiPicker(); grid.scrollTop = position; };
+            grid.appendChild(more);
+        }
+    } };
     const allCustom = customEmojiCatalog({ includeResolved: state.mode === 'dm' }).filter(item => !q || String(item.name || '').toLowerCase().includes(q) || String(item.server_name || '').toLowerCase().includes(q));
     const currentIds = new Set((state.mode === 'server' ? state.emojis : []).map(item => String(item.id)));
     const sections = [];
@@ -22048,11 +22078,12 @@ function renderEmojiPicker() {
             grid.appendChild(b);
         });
     }
+    appendStandard();
     if (!grid.childElementCount)
         grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No matching emojis.</div>';
 }
 
-$('#emojiSearch').addEventListener('input', renderEmojiPicker);
+$('#emojiSearch').addEventListener('input', () => { standardEmojiLimit = 160; renderEmojiPicker(); });
 
 $('#emojiButton').onclick = () => {
     if ($('#messageInput').disabled)
@@ -22277,6 +22308,7 @@ async function loadDiscovery(query = '') {
                     await selectServer(server.id);
                     return;
                 }
+                if (window.__orbyteAdaptiveChrome && !(await uiConfirm(`Join ${server.name}?`, { title: 'Join server', confirmText: 'Join server' }))) return;
                 try {
                     const captcha_token = await requestCaptcha('join_server', `Join ${server.name}`);
                     await api(`/api/discovery/${encodeURIComponent(server.id)}/join`, {
@@ -44877,10 +44909,15 @@ html[data-orbyte-client="mobile"] #mobileYouScroll {
         }
     }
     function removeMessagesTab() {
+        if (window.__orbyteAdaptiveChrome) return;
         q('#mobileMessagesPage')?.remove();
         q('#mobileBottomNav [data-mobile-tab="messages"]')?.remove();
     }
     function openFriendsAndDms() {
+        if (window.__orbyteAdaptiveChrome && window.orbyteAdaptiveOpenMessages) {
+            window.orbyteAdaptiveOpenMessages();
+            return;
+        }
         const body = document.body;
         body.classList.remove('mobile-chat-open', 'mobile-chat-dm', 'mobile-tab-messages', 'mobile-tab-notifications', 'mobile-tab-you', 'mobile-tab-feed', 'mobile-channels-open');
         body.classList.add('mobile-tab-servers');
@@ -68095,22 +68132,22 @@ body.r193-account-limited .layout-resize-handle {
     const mobile = () => document.documentElement.dataset.orbyteClient === 'mobile' || matchMedia('(max-width:820px)').matches;
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const pageMeta = {
-        profilePage: ['My Profile', '👤', 'Account'],
-        accountPage: ['Account Info', '⚙', 'Account'],
-        devicesPage: ['Password & Security', '🔐', 'Account'],
-        safetyPage: ['Account Standing', '🛡', 'Account'],
-        privacyPage: ['Privacy & Blocks', '◉', 'Privacy & Safety'],
-        notificationsSettingsPage: ['Notifications', '🔔', 'Privacy & Safety'],
-        plusPage: ['Plus Home', '✦', 'Billing'],
-        giftInventoryPage: ['Gift Inventory', '🎁', 'Billing'],
-        diamondsPage: ['Diamonds', '◆', 'Billing'],
-        appearancePage: ['Appearance', '◐', 'Experience'],
-        performancePage: ['Performance', '⚡', 'Experience'],
-        languagePage: ['Language', '文', 'Experience'],
-        activityPage: ['Activity Status', '●', 'Experience'],
-        supportPage: ['Support Center', '?', 'Support & More'],
-        developerPage: ['Developer Portal', '⌘', 'Support & More'],
-        accountBotsPage: ['Apps & Bots', '◇', 'Support & More']
+        profilePage: ['My Profile', 'user-round', 'Account'],
+        accountPage: ['Account Info', 'settings', 'Account'],
+        devicesPage: ['Password & Security', 'lock-keyhole', 'Account'],
+        safetyPage: ['Account Standing', 'shield-check', 'Account'],
+        privacyPage: ['Privacy & Blocks', 'shield', 'Privacy & Safety'],
+        notificationsSettingsPage: ['Notifications', 'bell', 'Privacy & Safety'],
+        plusPage: ['Plus Home', 'sparkles', 'Billing'],
+        giftInventoryPage: ['Gift Inventory', 'gift', 'Billing'],
+        diamondsPage: ['Diamonds', 'gem', 'Billing'],
+        appearancePage: ['Appearance', 'palette', 'Experience'],
+        performancePage: ['Performance', 'gauge', 'Experience'],
+        languagePage: ['Language', 'languages', 'Experience'],
+        activityPage: ['Activity Status', 'activity', 'Experience'],
+        supportPage: ['Support Center', 'circle-help', 'Support & More'],
+        developerPage: ['Developer Portal', 'code-2', 'Support & More'],
+        accountBotsPage: ['Apps & Bots', 'bot', 'Support & More']
     };
     const groups = [
         ['Account', ['profilePage', 'accountPage', 'devicesPage', 'safetyPage']],
@@ -68191,10 +68228,10 @@ body.r193-account-limited .layout-resize-handle {
         return label;
     }
     function decorateButton(btn, id) {
-        const [label, icon] = pageMeta[id] || [(btn.textContent || id).trim(), '•', 'More'];
+        const [label, icon] = pageMeta[id] || [(btn.textContent || id).trim(), 'circle', 'More'];
         btn.className = '';
         btn.dataset.r195Label = label;
-        btn.innerHTML = `<span class="r195-setting-icon">${icon}</span><span class="r195-setting-label">${esc(label)}</span>`;
+        btn.innerHTML = `<span class="r195-setting-icon"><i data-lucide="${icon}" aria-hidden="true"></i></span><span class="r195-setting-label">${esc(label)}</span>`;
         return btn;
     }
     function rebuildSettings() {
@@ -68335,6 +68372,8 @@ body.r193-account-limited .layout-resize-handle {
     function settingsHome() {
         document.body.classList.remove('r195-settings-detail', 'r195-account-detail');
         q('.r195-detail-header')?.remove();
+        if (window.__orbyteAdaptiveChrome && location.pathname.startsWith('/settings/'))
+            history.replaceState(history.state, '', `/settings${location.search}${location.hash}`);
         const nav = q('#settingsOverlay .settings-nav');
         if (nav)
             nav.scrollTop = 0;
@@ -81616,5 +81655,10 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 })();
 </script>
 
+<link rel="stylesheet" href="/assets/mobile-chrome.css">
+<link rel="stylesheet" href="/assets/mobile-adaptive.css">
+<script src="/assets/mobile-chrome.js"></script>
+<script src="/assets/mobile-map.js"></script>
+<script src="/assets/mobile-adaptive.js"></script>
 </body>
 </html>

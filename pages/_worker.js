@@ -78,6 +78,10 @@ export default {
                 redirect: 'manual'
             });
             const upstreamResponse = await fetch(upstreamRequest);
+            // Preserve the live upgrade handle for voice and real-time chat sockets.
+            if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket' && upstreamResponse.webSocket) {
+                return upstreamResponse;
+            }
             return secureResponse(upstreamResponse, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta-API-Proxy': '1' });
         }
 
@@ -91,15 +95,6 @@ export default {
             }), 'text/html');
             return new Response(method === 'HEAD' ? null : body, { status, headers });
         };
-
-        if (['GET', 'HEAD'].includes(method) && isBetaHost && (path === '/' || path === '/index.html')) {
-            const destination = new URL('/rn/', url);
-            destination.search = url.search;
-            return secureResponse(new Response(null, {
-                status: 302,
-                headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Beta': '1' });
-        }
 
         // The beta site runs the shared Expo / React Native Web client. Serve
         // real exported assets first, then route client-side paths to its SPA shell.
@@ -115,24 +110,24 @@ export default {
             return secureResponse(shell, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta': '1', 'X-Orbyte-Client': 'react-native-web' });
         }
 
-        // Keep old mobile-web entry URLs useful while moving all mobile web
-        // traffic onto the shared Expo client.
-        if (['GET', 'HEAD'].includes(method) && isBetaHost && (path === '/pwa' || path.startsWith('/pwa/'))) {
-            const destination = new URL('/rn/', url);
+        // Keep the responsive desktop client as the entry point, while exposing
+        // its bundled map assets under the legacy PWA path.
+        if (['GET', 'HEAD'].includes(method) && isBetaHost && ['/mobile', '/mobile/', '/mobile.html', '/pwa', '/pwa/', '/pwa/index.html'].includes(path)) {
+            const destination = new URL('/', url);
             destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
                 headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Client': 'react-native-web' });
+            }), { 'X-Orbyte-Client': 'responsive-desktop' });
         }
 
         if (['GET', 'HEAD'].includes(method) && ['/mobile', '/mobile/', '/mobile.html'].includes(path)) {
-            const destination = new URL(isBetaHost ? '/rn/' : '/pwa/', url);
+            const destination = new URL('/pwa/', url);
             destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
                 headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Client': isBetaHost ? 'react-native-web' : 'mobile-web' });
+            }), { 'X-Orbyte-Client': 'mobile-web' });
         }
 
         const VENDOR = Object.freeze({
@@ -316,11 +311,10 @@ export default {
             // rewrites have been removed so links and query parameters cannot route
             // users back into the incomplete replacement clients.
             const desktopPath = '/index.html';
-            const mobileShell = useMobile && !forceDesktop;
-            const sharedMobileWeb = mobileShell && isBetaHost;
-            let response = await fetchAssetFinal(sharedMobileWeb ? '/rn/' : mobileShell ? '/pwa/' : desktopPath);
+            const mobileShell = useMobile && !forceDesktop && !isBetaHost;
+            let response = await fetchAssetFinal(mobileShell ? '/pwa/' : desktopPath);
             if (response.status === 404) {
-                response = await fetchAssetFinal(mobileShell ? sharedMobileWeb ? '/rn/index.html' : '/pwa/index.html' : '/index.html');
+                response = await fetchAssetFinal(mobileShell ? '/pwa/index.html' : '/index.html');
             }
             if (!response.ok) {
                 return friendlyErrorPage('Orbyte could not load', `The app shell returned HTTP ${response.status}. Please reload and try again.`, response.status || 500);
@@ -337,7 +331,7 @@ export default {
                     // Pages can briefly serve the default route as a whitespace-only
                     // response while the asset manifest is settling. Retry the concrete
                     // HTML asset before returning an empty invite page to the browser.
-                    const fallbackPath = mobileShell ? sharedMobileWeb ? '/rn/index.html' : '/pwa/index.html' : desktopPath;
+                    const fallbackPath = mobileShell ? '/pwa/index.html' : desktopPath;
                     const fallback = await fetchAssetFinal(fallbackPath);
                     if (fallback.ok && String(fallback.headers.get('content-type') || '').includes('text/html')) {
                         const fallbackSample = (await fallback.clone().text()).trim();
@@ -353,8 +347,8 @@ export default {
             }
             const shellHeaders = {
                 'X-Orbyte-App-Route': path,
-                'X-Orbyte-Client': mobileShell ? sharedMobileWeb ? 'react-native-web' : 'mobile-web' : 'desktop',
-                'X-Orbyte-Desktop-Shell': mobileShell ? sharedMobileWeb ? 'react-native-web' : 'mobile-web' : 'classic'
+                'X-Orbyte-Client': mobileShell ? 'mobile-web' : 'desktop',
+                'X-Orbyte-Desktop-Shell': mobileShell ? 'mobile-web' : 'classic'
             };
             // Invite pages are link-entry points. Avoid caching a transient shell
             // response at the edge while still allowing the normal app shell to cache.
@@ -405,14 +399,10 @@ export default {
             target.search = url.search;
             return Response.redirect(target.toString(), 302);
         }
-        // Keep the beta website and installed PWA on the same React Native
-        // screens as the iOS and Android apps. The legacy desktop client stays
-        // available on production while beta feedback is collected.
-        if (isBetaHost && (path === '/index.html' || path === '/mobile' || path === '/mobile.html' || path === '/servers' || path === '/servers/' || path === '/friends' || path === '/friends/' || path === '/feed' || path === '/feed/' || path === '/plus' || path === '/plus/' || path === '/map' || path === '/map/' || path === '/dms' || path === '/dms/' || path === '/profile' || path === '/profile/' || path === '/settings' || path.startsWith('/settings/'))) {
-            const target = new URL('/rn/', url);
-            target.search = url.search;
-            return Response.redirect(target.toString(), 302);
+        if (isBetaHost && (path === '/index.html' || path === '/servers' || path === '/servers/' || path === '/friends' || path === '/friends/' || path === '/feed' || path === '/feed/' || path === '/plus' || path === '/plus/' || path === '/map' || path === '/map/' || path === '/dms' || path === '/dms/' || path === '/profile' || path === '/profile/' || path === '/settings' || path.startsWith('/settings/'))) {
+            return serveAppShell({ forceDesktop: true });
         }
+        if (path === '/') return serveAppShell({ forceDesktop: isBetaHost });
         if (path === '/index.html') return serveAppShell();
         if (path === '/mobile.html') {
             const destination = new URL(isBetaHost ? '/rn/' : '/pwa/', url);
@@ -611,6 +601,7 @@ export default {
         }
         const asset = await env.ASSETS.fetch(request);
         if (asset.status === 404 && (request.headers.get('accept') || '').includes('text/html')) {
+            if (isBetaHost) return serveAppShell({ forceDesktop: true });
             return friendlyErrorPage('Page not found', 'This Orbyte page does not exist or the link is outdated.', 404);
         }
         return wrapped(asset);
