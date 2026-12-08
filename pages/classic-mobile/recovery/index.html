@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-orbyte-client="mobile">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5fa">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Orbyte — communities, conversation, and friends.">
+  <link rel="manifest" href="/classic-mobile/recovery/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/classic-mobile/recovery/icon-192.png">
+  <link rel="icon" href="/classic-mobile/recovery/icon-192.png">
+  <link rel="stylesheet" href="/classic-mobile/recovery/leaflet.css">
+  <link rel="stylesheet" href="/classic-mobile/recovery/classic.css">
+  <link rel="stylesheet" href="/classic-mobile/recovery/device-theme.css">
+  <title>Orbyte</title>
+</head>
+<body>
+  <main id="orbyte-root" aria-live="polite">
+    <section class="boot-card"><img src="/classic-mobile/recovery/icon-192.png" alt=""><strong>Orbyte</strong><span>Opening your conversations…</span></section>
+  </main>
+  <div id="orbyte-toast" role="status" aria-live="polite"></div>
+  <noscript><p>Orbyte needs JavaScript. <a href="/?desktop=1">Open desktop Orbyte</a>.</p></noscript>
+  <script>
+    setTimeout(function () {
+      var boot = document.querySelector('#orbyte-root .boot-card');
+      if (!boot || boot.querySelector('a')) return;
+      var link = document.createElement('a');
+      link.href = '/?desktop=1';
+      link.textContent = 'Open desktop Orbyte';
+      boot.appendChild(link);
+    }, 8500);
+  </script>
+  <script src="/classic-mobile/recovery/qrcode.min.js" defer></script>
+  <script src="/classic-mobile/recovery/leaflet.js" defer></script>
+  <script src="/classic-mobile/recovery/classic.js" defer></script>
+</body>
+</html>
