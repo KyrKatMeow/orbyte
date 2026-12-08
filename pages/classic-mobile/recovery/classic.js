@@ -381,13 +381,34 @@
       if(isRestricted(gate) || gate.allowed===false) hideSignedInContent('Open desktop Orbyte to view your account standing.');
       if(gate.ok===false) hideSignedInContent('Could not verify account access. Open desktop Orbyte to continue.');
     });
-    const data=await startupRequest('/api/bootstrap/core').catch(error=>{if(error.status===404)return startupRequest('/api/bootstrap');throw error;});
-    const user=data?.me;
+    let usedFullBootstrap=false;
+    const fullBootstrap=()=>{usedFullBootstrap=true;return startupRequest('/api/bootstrap');};
+    let data=await startupRequest('/api/bootstrap/core').catch(error=>{if(error.status===404)return fullBootstrap();throw error;});
     if(state.token!==session || !session) return;
     if(isRestricted(data)) hideSignedInContent('Open desktop Orbyte to view your account standing.');
+    let user=data?.me;
     if(!user?.id) throw new Error('Could not load your account. Try again or open desktop Orbyte.');
-    if(user.legal?.acceptance_required!==false || !user.age_safety || user.age_safety.declaration_required===true)
-      hideSignedInContent('Open desktop Orbyte to review account requirements before using chats.');
+    const legal=(body)=>body?.me?.legal?.acceptance_required;
+    const age=(body)=>body?.me?.age_safety?.declaration_required;
+    const blockPolicy=(body)=>{
+      if(legal(body)===true) hideSignedInContent('Review and accept the current Terms and Community Guidelines in desktop Orbyte, then try again here.');
+      if(age(body)===true) hideSignedInContent('Complete age setup in desktop Orbyte, then try again here.');
+    };
+    blockPolicy(data);
+    // Compact startup responses can omit policy. Ask the full endpoint before
+    // drawing any conclusion about requirements. Never treat missing as false.
+    if(!usedFullBootstrap && (legal(data)!==false || age(data)!==false)){
+      const full=await fullBootstrap();
+      if(state.token!==session) return;
+      if(isRestricted(full)) hideSignedInContent('Open desktop Orbyte to view your account standing.');
+      if(String(full?.me?.id)!==String(user.id))
+        hideSignedInContent('Could not confirm your saved account. Try again or open desktop Orbyte.');
+      blockPolicy(full);
+      user={...user,...full.me,legal:legal(full)===false?full.me.legal:user.legal,age_safety:age(full)===false?full.me.age_safety:user.age_safety};
+      data={...full,...data,me:user};
+    }
+    if(user.legal?.acceptance_required!==false || user.age_safety?.declaration_required!==false)
+      hideSignedInContent('Orbyte did not return your Terms and age status. This does not mean you need to accept anything. Try again or open desktop Orbyte.');
     state.me=user;state.sessionRestoreError='';state.servers=data.servers||[];state.channels=data.channels||[];state.friends=data.friends||[];state.requests=data.friend_requests||[];state.dms=(data.dms||[]).sort((a,b)=>(b.updated_at||0)-(a.updated_at||0));
     state.selectedServer=state.servers.some(server=>server.id===state.selectedServer)?state.selectedServer:state.servers[0]?.id||null;
     const query=new URLSearchParams(location.search);const dm=query.get('open_dm')||query.get('dm_id');const channel=query.get('channel_id');const post=query.get('open_post');const friendQR=query.get('add_friend');const requestedTab=query.get('tab')||(post?'feed':null);if(state.mobileNav.includes(requestedTab))state.tab=requestedTab;

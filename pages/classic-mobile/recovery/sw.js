@@ -1,4 +1,4 @@
-const CACHE = 'orbyte-classic-recovery-canary-v1';
+const CACHE = 'orbyte-classic-recovery-canary-v2';
 const PUSH_SETTINGS_CACHE = 'orbyte.classic.push-settings.v1';
 const APP = '/classic-mobile/recovery/';
 const ASSETS = [APP, ...['classic.js','classic.css','device-theme.css','leaflet.css','leaflet.js','qrcode.min.js'].map(file=>APP+file)];
