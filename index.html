@@ -15462,18 +15462,57 @@ void 0;
             </form>
         </div>
     </section>
-    <section id="inviteScreen" class="invite-screen hidden">
+    <style>
+        #inviteScreen:not(.hidden) { background: #000; overflow: auto; place-items: safe center; }
+        #inviteScreen .invite-card { max-width: 424px; box-shadow: none; overflow-wrap: anywhere; }
+        #inviteScreen .invite-card h1 { font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 8px; }
+        #inviteScreen .invite-card p { margin: 0; line-height: 1.5; }
+        #inviteScreen .invite-meta { flex-wrap: wrap; gap: 8px 16px; }
+        #inviteScreen .invite-meta:empty { display: none; }
+        #inviteScreen .invite-actions { margin-top: 20px; gap: 8px; }
+        #inviteScreen .btn { min-height: 44px; }
+        #inviteScreen .invite-code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+        #inviteScreen .invite-code-row .btn { width: auto; }
+        #inviteScreen .invite-code-row input { min-width: 0; width: 100%; }
+        #inviteScreen #inviteCopyStatus { font-size: 13px; }
+        #inviteScreen #inviteError:not(:empty) { margin-top: 12px; }
+        html[data-theme="light"] #inviteScreen:not(.hidden) { background: #fff; }
+        @media (prefers-color-scheme: light) {
+            html:not([data-theme]) #inviteScreen { --bg-2:#f6f7fa; --text:#16181d; --muted:#4b505c; --line:#d9dde5; color:var(--text); }
+            html:not([data-theme]) #inviteScreen:not(.hidden) { background:#fff; }
+            html:not([data-theme]) #inviteScreen .btn.secondary, html:not([data-theme]) #inviteScreen .field {
+                background:#e9ecf2; color:var(--text); border-color:var(--line);
+            }
+        }
+        #inviteScreen .btn:focus-visible, #inviteScreen input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    </style>
+    <section id="inviteScreen" class="invite-screen hidden" aria-labelledby="inviteServerName">
         <article class="invite-card">
             <div id="inviteIcon" class="invite-icon">O</div>
-            <div class="help">YOU HAVE BEEN INVITED TO JOIN</div>
-            <h1 id="inviteServerName">Loading invite…</h1>
+            <h1 id="inviteServerName" tabindex="-1">Loading invite…</h1>
             <p id="inviteDescription">Checking this invite link.</p>
             <div id="inviteMeta" class="invite-meta"></div>
+            <form id="inviteCodeEntry" class="invite-actions hidden">
+                <label for="inviteEnterCode">Invite code</label>
+                <input id="inviteEnterCode" class="field" required maxlength="128" pattern="[A-Za-z0-9_\-]{1,128}" autocapitalize="off" spellcheck="false">
+                <button class="btn" type="submit">Continue</button>
+            </form>
+            <div id="inviteAppChoice" class="invite-actions hidden">
+                <button id="inviteWebBtn" class="btn" type="button">Orbyte Web</button>
+                <button id="inviteNativeBtn" class="btn secondary" type="button">Orbyte for iPhone or iPad</button>
+            </div>
+            <div id="inviteNativeCode" class="invite-actions hidden">
+                <div class="invite-code-row">
+                    <input id="inviteCopyField" class="field" readonly aria-label="Invite code" spellcheck="false">
+                    <button id="inviteCopyBtn" class="btn" type="button">Copy code</button>
+                </div>
+                <p id="inviteCopyStatus" role="status"></p>
+            </div>
             <div class="invite-actions">
-                <button id="acceptInviteBtn" class="btn" type="button">Accept Invite</button>
+                <button id="acceptInviteBtn" class="btn hidden" type="button" disabled>Join server</button>
                 <button id="inviteBackBtn" class="btn secondary" type="button">Open Orbyte</button>
             </div>
-            <div id="inviteError" class="error"></div>
+            <div id="inviteError" class="error" role="alert"></div>
         </article>
     </section>
 
@@ -17246,7 +17285,10 @@ const TAB_ID = `tab_${crypto.randomUUID()}`;
 
 const PAGE_ASSET_REVISION = Date.now();
 
-const INVITE_PATH = location.pathname.match(/^\/invites\/([^/]+)\/?$/i);
+const INVITE_PATH = location.pathname.match(/^\/invites\/([A-Za-z0-9_-]{1,128})\/?$/i);
+const INVITE_ENTRY = /^\/invites\/?$/i.test(location.pathname);
+const queryInviteCode = INVITE_ENTRY ? new URLSearchParams(location.search).get('code') : '';
+const inviteCodeFromURL = INVITE_PATH?.[1] || (/^[A-Za-z0-9_-]{1,128}$/.test(queryInviteCode || '') ? queryInviteCode : null);
 
 const GIFT_PATH = location.pathname.match(/^\/gifts\/+([^/]+)\/?$/i);
 
@@ -17310,7 +17352,7 @@ const state = {
     gifOffset: 0,
     gifResults: [],
     diamonds: null,
-    pendingInvite: INVITE_PATH ? decodeURIComponent(INVITE_PATH[1]) : null,
+    pendingInvite: inviteCodeFromURL,
     pendingGift: GIFT_PATH ? decodeURIComponent(GIFT_PATH[1]) : (LEGACY_GIFT_CODE || null),
     giftPreview: null,
     settingsRequirements: {},
@@ -17761,7 +17803,8 @@ async function api(path, options = {}) {
     }
     const config = { ...options };
     const headers = new Headers(config.headers || {});
-    const token = localStorage.getItem(TOKEN_KEY);
+    const token = config.orbyteAuthOverride ?? localStorage.getItem(TOKEN_KEY);
+    delete config.orbyteAuthOverride;
     if (token)
         headers.set('Authorization', `Bearer ${token}`);
     if (config.body && !(config.body instanceof Blob) && !(config.body instanceof ArrayBuffer) && !(config.body instanceof FormData)) {
@@ -17890,7 +17933,7 @@ function ensureCaptchaStyles() {
     document.head.appendChild(style);
 }
 
-async function requestCaptcha(action, title = 'Human verification') {
+async function requestCaptcha(action, title = 'Human verification', request = api) {
     if (action === 'signup')
         lastCaptchaLegalVersions = null;
     if (!(await captchaIsEnabled(action)))
@@ -17948,7 +17991,7 @@ async function requestCaptcha(action, title = 'Human verification') {
             prompt.textContent = 'Loading verification…';
             status.textContent = message;
             try {
-                const challenge = await api(`/api/captcha/challenge?action=${encodeURIComponent(action)}`, { orbyteNoCache: true });
+                const challenge = await request(`/api/captcha/challenge?action=${encodeURIComponent(action)}`, { orbyteNoCache: true });
                 if (!challenge?.challenge_id || !Array.isArray(challenge.choices) || !challenge.choices.length)
                     throw new Error('Verification could not be loaded. Please try again.');
                 if (action === 'signup') {
@@ -17971,7 +18014,7 @@ async function requestCaptcha(action, title = 'Human verification') {
                         choices.querySelectorAll('button').forEach(item => item.disabled = true);
                         status.textContent = 'Checking…';
                         try {
-                            const verified = await api('/api/captcha/verify', { method: 'POST', body: { challenge_id: challenge.challenge_id, choice: choice.value } });
+                            const verified = await request('/api/captcha/verify', { method: 'POST', body: { challenge_id: challenge.challenge_id, choice: choice.value } });
                             if (!verified?.token)
                                 throw new Error('Verification did not return a token. Try again.');
                             finish(resolve, String(verified.token));
@@ -18609,30 +18652,98 @@ function renderInvitePageIcon(server) {
     }
 }
 
+// Keep the existing web auth/verification contracts; invite links never join on GET.
+const inviteOnMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inviteOnBeta = API_BASE === location.origin;
+let inviteStep = inviteOnMobile ? 'choose' : 'web';
+let inviteJoining = false;
+let inviteRejectedToken = '';
+let inviteLookup = 0;
+const inviteHome = () => inviteOnMobile ? '/mobile' : '/?desktop=1';
+
+function getInviteSession() {
+    // Beta's installable web client keeps a separate session from desktop.
+    let mobileToken = '';
+    if (inviteOnMobile && inviteOnBeta) {
+        try {
+            const token = JSON.parse(localStorage.getItem('orbyte.auth.session') || 'null')?.token;
+            if (typeof token === 'string') mobileToken = token;
+        } catch { /* Treat a malformed session as absent. */ }
+    }
+    if (mobileToken && mobileToken !== inviteRejectedToken) return { token: mobileToken, shared: true };
+    const token = localStorage.getItem(TOKEN_KEY) || '';
+    return token && token !== inviteRejectedToken ? { token, shared: false } : null;
+}
+
+function renderInviteStep() {
+    const preview = state.invitePreview;
+    const ready = Boolean(preview?.server?.name);
+    const joined = inviteStep === 'joined';
+    $('#inviteCodeEntry').classList.toggle('hidden', Boolean(state.pendingInvite) || !INVITE_ENTRY || joined);
+    $('#inviteAppChoice').classList.toggle('hidden', !ready || inviteStep !== 'choose');
+    $('#inviteNativeCode').classList.toggle('hidden', !ready || inviteStep !== 'native');
+    const accept = $('#acceptInviteBtn');
+    accept.classList.toggle('hidden', !ready || inviteStep !== 'web');
+    accept.disabled = !ready || inviteStep !== 'web' || inviteJoining;
+    accept.textContent = inviteJoining ? 'Joining…' : getInviteSession() ? 'Join server' : 'Sign in to join';
+    $('#inviteBackBtn').disabled = inviteJoining;
+    $('#inviteBackBtn').textContent = joined ? 'Open Orbyte' :
+        (inviteOnMobile && ['web', 'native'].includes(inviteStep) ? 'Choose another app' :
+            ready && inviteStep === 'web' ? 'Not now' : 'Open Orbyte');
+    if (!ready) return;
+    $('#inviteServerName').textContent = joined ? `You joined ${preview.server.name}` : `Join ${preview.server.name}?`;
+    $('#inviteDescription').textContent = {
+        choose: 'Which Orbyte app do you use?',
+        native: 'Copy the invite code. In the iPhone or iPad app, go to + > Join and paste it.',
+        web: getInviteSession() ? 'Confirm to add this server to your account.' : 'Sign in to Orbyte Web to continue. You’ll confirm before joining.',
+        joined: 'The server is now in your server list.'
+    }[inviteStep] || '';
+    $('#inviteCopyField').value = inviteStep === 'native' ? state.pendingInvite : '';
+}
+
 async function loadInvitePage() {
-    if (!state.pendingInvite)
-        return false;
+    if (!state.pendingInvite && !INVITE_ENTRY) return false;
+    const lookup = ++inviteLookup;
+    const code = state.pendingInvite;
     $('#authScreen').classList.add('hidden');
     $('#app').classList.add('hidden');
     $('#giftScreen')?.classList.add('hidden');
     $('#inviteScreen').classList.remove('hidden');
+    $('#sessionSplash')?.classList.add('hidden');
+    state.invitePreview = null;
     $('#inviteError').textContent = '';
-    $('#acceptInviteBtn').disabled = true;
+    $('#inviteMeta').replaceChildren();
+    $('#inviteIcon').textContent = 'O';
+    $('#inviteServerName').textContent = code ? 'Loading invite…' : 'Join a server';
+    $('#inviteDescription').textContent = code ? 'Checking this invite link.' : 'Enter an invite code to see which server it opens.';
+    renderInviteStep();
+    if (!code) return true;
     try {
-        const x = await api(`/api/invites/${encodeURIComponent(state.pendingInvite)}`, { orbyteNoCache: true });
+        const x = await api(`/api/invites/${encodeURIComponent(code)}`, { orbyteNoCache: true });
+        if (lookup !== inviteLookup) return true;
+        if (!x?.server?.name) throw new Error('Invalid invite');
         state.invitePreview = x;
-        $('#inviteServerName').textContent = x.server.name;
-        $('#inviteDescription').textContent = x.member_count === 1 ? 'You will be the second member.' : `Join ${x.member_count} members in this server.`;
-        $('#inviteMeta').innerHTML = `<span>${uiIcon('users')} ${x.member_count} members</span><span>${uiIcon('hash')} ${escapeHtml(x.channel?.name || 'general')}</span>`;
-        refreshLucide();
+        const count = Number(x.member_count);
+        if (x.member_count != null && Number.isSafeInteger(count) && count >= 0) {
+            const members = document.createElement('span');
+            members.textContent = `${count.toLocaleString()} ${count === 1 ? 'member' : 'members'}`;
+            $('#inviteMeta').append(members);
+        }
+        if (x.channel?.name) {
+            const channel = document.createElement('span');
+            channel.textContent = `#${x.channel.name}`;
+            $('#inviteMeta').append(channel);
+        }
         renderInvitePageIcon(x.server);
-        $('#acceptInviteBtn').disabled = false;
-    }
-    catch (err) {
+        renderInviteStep();
+    } catch (error) {
+        if (lookup !== inviteLookup) return true;
         $('#inviteServerName').textContent = 'Invite unavailable';
-        $('#inviteDescription').textContent = 'This invite may be invalid, expired, or revoked.';
-        $('#inviteError').textContent = err.message;
-        $('#acceptInviteBtn').disabled = true;
+        const invalid = [400, 404, 410].includes(error?.status) || error?.message === 'Invalid invite';
+        $('#inviteDescription').textContent = invalid
+            ? 'This invite may be invalid, expired, or revoked.'
+            : 'Couldn’t load the invite. Try reloading this page.';
         $('#inviteIcon').textContent = '!';
     }
     return true;
@@ -18673,39 +18784,95 @@ async function loadGiftPage() {
     return true;
 }
 
+$('#inviteCodeEntry').onsubmit = event => {
+    event.preventDefault();
+    const code = $('#inviteEnterCode').value.trim();
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(code)) location.assign(`/invites/${encodeURIComponent(code)}`);
+};
+
+function setInviteStep(step) {
+    inviteStep = step;
+    $('#inviteError').textContent = '';
+    $('#inviteCopyStatus').textContent = '';
+    renderInviteStep();
+    $('#inviteServerName').focus();
+}
+
+$('#inviteWebBtn').onclick = () => setInviteStep('web');
+$('#inviteNativeBtn').onclick = () => setInviteStep('native');
+$('#inviteCopyBtn').onclick = async () => {
+    const field = $('#inviteCopyField');
+    try {
+        await navigator.clipboard.writeText(field.value);
+        $('#inviteCopyStatus').textContent = 'Code copied.';
+    } catch {
+        field.focus();
+        field.select();
+        $('#inviteCopyStatus').textContent = 'Select and copy the code above.';
+    }
+};
 $('#inviteBackBtn').onclick = () => {
-    history.replaceState({}, '', '/');
-    state.pendingInvite = null;
+    if (inviteJoining) return;
+    if (inviteOnMobile && ['web', 'native'].includes(inviteStep)) return setInviteStep('choose');
     localStorage.removeItem('orbyte_pending_invite');
-    $('#inviteScreen').classList.add('hidden');
-    localStorage.getItem(TOKEN_KEY) ? startApp() : $('#authScreen').classList.remove('hidden');
+    const useClassic = inviteStep === 'joined' && inviteOnBeta && !getInviteSession()?.shared;
+    location.assign(useClassic ? '/?desktop=1' : inviteHome());
 };
 
 $('#acceptInviteBtn').onclick = async () => {
-    if (!localStorage.getItem(TOKEN_KEY)) {
-        localStorage.setItem('orbyte_pending_invite', state.pendingInvite);
+    if (inviteJoining || inviteStep !== 'web' || !state.invitePreview || !state.pendingInvite) return;
+    const code = state.pendingInvite;
+    const session = getInviteSession();
+    if (!session) {
+        localStorage.setItem('orbyte_pending_invite', code);
         $('#inviteScreen').classList.add('hidden');
         $('#authScreen').classList.remove('hidden');
-        toast('Log in or create an account to accept the invite');
+        toast('Sign in to review this invitation');
         return;
     }
+    // Explicit, per-request auth. Never copy a shared-app token into desktop storage.
+    const request = (path, options = {}) => api(path, {
+        ...options,
+        orbyteAuthOverride: session.token
+    });
+    inviteJoining = true;
+    $('#inviteError').textContent = '';
+    renderInviteStep();
+    let joined = null;
     try {
-        const captcha_token = await requestCaptcha('join_server', 'Join this server');
-        const x = await api('/api/invites/join', {
-            method: 'POST',
-            body: { code: state.pendingInvite, captcha_token }
-        });
-        localStorage.removeItem('orbyte_pending_invite');
-        history.replaceState({}, '', '/');
-        state.pendingInvite = null;
-        $('#inviteScreen').classList.add('hidden');
-        await startApp();
-        await selectServer(x.server_id);
-        announceSync('server-join');
-        toast('Welcome to the server!');
+        if (session.shared) {
+            const gate = await request('/api/account-gate', { orbyteNoCache: true });
+            if (gate?.restricted || gate?.gate === 'restricted') throw new Error('This account can’t join servers.');
+        }
+        const captcha_token = await requestCaptcha('join_server', 'Join this server', request);
+        if (getInviteSession()?.token !== session.token) throw new Error('Your account changed. Confirm again to join.');
+        joined = await request('/api/invites/join', { method: 'POST', body: { code, captcha_token }, timeoutMs: 20000 });
+    } catch (error) {
+        if (error?.status === 401) {
+            inviteRejectedToken = session.token;
+            $('#inviteError').textContent = 'Your session expired. Sign in to continue.';
+        } else {
+            $('#inviteError').textContent = error?.message || 'Couldn’t join. Try again.';
+        }
+    } finally {
+        inviteJoining = false;
+        renderInviteStep();
     }
-    catch (err) {
-        $('#inviteError').textContent = err.message;
+    if (!joined) return;
+    localStorage.removeItem('orbyte_pending_invite');
+    state.pendingInvite = null;
+    setInviteStep('joined');
+    if (!inviteOnMobile && joined.server_id) {
+        history.replaceState({}, '', '/?desktop=1');
+        try {
+            if (await startApp() && !state.restricted) {
+                await selectServer(joined.server_id);
+                announceSync('server-join');
+                toast('Welcome to the server!');
+            }
+        } catch {
+            // Membership was committed. Do not retry the join if opening it fails.
+        }
     }
 };
 
@@ -19413,7 +19580,7 @@ async function startApp() {
             await loadGiftPage();
             return true;
         }
-        if (state.pendingInvite && (INVITE_PATH || storedInvite)) {
+        if (state.pendingInvite && (inviteCodeFromURL || storedInvite)) {
             await loadInvitePage();
             return true;
         }
@@ -19677,6 +19844,7 @@ function beginAccountGate() {
     beginAccountGatePromise = (async () => {
         const hasSession = Boolean(localStorage.getItem(TOKEN_KEY));
         const splash = $('#sessionSplash');
+        if (INVITE_ENTRY && !state.pendingInvite) return loadInvitePage();
         if (!hasSession) {
             if (state.pendingGift) {
                 await loadGiftPage();
@@ -19690,7 +19858,7 @@ function beginAccountGate() {
             $('#authScreen').classList.remove('hidden');
             return true;
         }
-        if ((state.pendingInvite && INVITE_PATH) || (state.pendingGift && (GIFT_PATH || LEGACY_GIFT_CODE))) {
+        if ((state.pendingInvite && inviteCodeFromURL) || (state.pendingGift && (GIFT_PATH || LEGACY_GIFT_CODE))) {
         }
         $('#authScreen').classList.add('hidden');
         splash.classList.remove('hidden');
@@ -36410,8 +36578,11 @@ body::before {
         }
         removeCard();
     }
+    function inviteInProgress() {
+        return Boolean(state?.pendingInvite) || Boolean(document.querySelector('#inviteScreen:not(.hidden)'));
+    }
     function showCard(content) {
-        if (!content || activeCard)
+        if (!content || activeCard || inviteInProgress())
             return;
         const overlay = document.createElement('div');
         overlay.className = 'orbyte-dcs-overlay';
@@ -36431,7 +36602,7 @@ body::before {
         overlay.querySelector('.orbyte-dcs-primary').onclick = () => performAction(content);
     }
     async function check() {
-        if (checkStarted || !window.api)
+        if (checkStarted || !window.api || inviteInProgress())
             return;
         if (!state?.me?.id)
             return;

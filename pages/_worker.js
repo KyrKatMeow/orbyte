@@ -350,7 +350,7 @@ export default {
             };
             // Invite pages are link-entry points. Avoid caching a transient shell
             // response at the edge while still allowing the normal app shell to cache.
-            if (/^\/invites\//i.test(path))
+            if (/^\/invites(?:\/|$)/i.test(path))
                 shellHeaders['Cache-Control'] = 'no-store';
             return wrapped(response, shellHeaders);
         };
@@ -567,6 +567,10 @@ export default {
             headers.set('Location', target.toString());
             return new Response(null, { status: 302, headers });
         }
+        // Invite entry always needs the confirmation shell, including on mobile.
+        if (/^\/invites(?:\/[A-Za-z0-9_-]{1,128})?\/?$/i.test(path)) {
+            return serveAppShell({ forceDesktop: true });
+        }
         const APP_ROUTE = path === '/friends' || path === '/friends/' ||
             path === '/feed' || path === '/feed/' ||
             path === '/plus' || path === '/plus/' ||
@@ -579,7 +583,6 @@ export default {
             /^\/dms\/[^/]+\/?$/i.test(path) ||
             /^\/users\/[^/]+\/?$/i.test(path) ||
             /^\/settings(?:\/[^/]+)?\/?$/i.test(path) ||
-            /^\/invites\/[^/]+\/?$/i.test(path) ||
             /^\/plus-trial\/[^/]+\/?$/i.test(path);
         if (APP_ROUTE) {
             // Keep deep links into settings, social, commerce, and accounts on

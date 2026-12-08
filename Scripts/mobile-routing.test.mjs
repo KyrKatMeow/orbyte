@@ -52,3 +52,17 @@ test('beta React Native deep links return its SPA shell', async () => {
   assert.equal(response.headers.get('x-orbyte-client'), 'react-native-web');
   assert.match(await response.text(), /React client/);
 });
+
+test('invite entry uses the confirmation shell and is never cached', async () => {
+  for (const beta of [true, false]) {
+    for (const mobile of [true, false]) {
+      for (const path of ['/invites', '/invites/?code=demo_1', '/invites/demo_1', '/invites/demo_1/']) {
+        const response = await worker.fetch(request(path, { beta, mobile }), { ASSETS: assets });
+        assert.equal(response.status, 200, path);
+        assert.equal(response.headers.get('cache-control'), 'no-store', path);
+        assert.equal(response.headers.get('x-orbyte-desktop-shell'), 'classic', path);
+        assert.match(await response.text(), /Desktop app fixture/, path);
+      }
+    }
+  }
+});
