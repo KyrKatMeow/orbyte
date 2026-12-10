@@ -1,0 +1,17 @@
+{
+  "build": {
+    "beta": {
+      "distribution": "internal",
+      "channel": "beta",
+      "env": {
+        "EXPO_PUBLIC_ORBYTE_BETA": "1"
+      }
+    },
+    "development-simulator": {
+      "developmentClient": true,
+      "ios": {
+        "simulator": true
+      }
+    }
+  }
+}

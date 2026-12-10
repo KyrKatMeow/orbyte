@@ -1,0 +1,3 @@
+/servers /servers.html 200
+/servers/ /servers.html 200
+/servers/* /server-page.html?slug=:splat 200

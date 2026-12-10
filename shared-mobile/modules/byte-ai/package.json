@@ -1,0 +1,10 @@
+{
+  "name": "@orbyte/byte-ai-worker",
+  "version": "1.0.0",
+  "description": "Native Apple Intelligence bridge for Orbyte Byte worker tasks.",
+  "license": "UNLICENSED",
+  "main": "index.ts",
+  "peerDependencies": {
+    "expo": "*"
+  }
+}
