@@ -1,0 +1,48 @@
+{
+  "id": "/",
+  "name": "Orbyte",
+  "short_name": "Orbyte",
+  "description": "Communities, conversation, and friends.",
+  "start_url": "/?pwa=1",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#1E1F22",
+  "theme_color": "#1E1F22",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/assets/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Friends",
+      "url": "/friends"
+    },
+    {
+      "name": "Feed",
+      "url": "/feed"
+    },
+    {
+      "name": "Plus",
+      "url": "/plus"
+    },
+    {
+      "name": "Message Requests",
+      "url": "/message-requests"
+    }
+  ]
+}

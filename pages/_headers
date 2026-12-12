@@ -1,0 +1,53 @@
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mobile.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/.well-known/apple-app-site-association
+  Content-Type: application/json
+  Cache-Control: public, max-age=300
+
+/servers
+  Cache-Control: public, max-age=0, must-revalidate
+
+/servers/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/langs/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: no-cache
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: geolocation=(self), payment=*, usb=(), serial=()
+  Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+/orbyte-echoes.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-echoes.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-social.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-social.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-profile-import.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-core-js.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-features-js.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-account-js.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/orbyte-runtime-js.js
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,15 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), serial=()
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://orbyte.fun; connect-src 'self' https://api.orbyte.fun; font-src 'self' data:
+
+/
+  Cache-Control: no-cache
+
+/workspace.js
+  Cache-Control: no-cache
+
+/workspace.css
+  Cache-Control: public, max-age=3600

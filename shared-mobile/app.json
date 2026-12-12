@@ -1,0 +1,81 @@
+{
+  "expo": {
+    "name": "Orbyte",
+    "slug": "orbyte-native",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.kyrri.orbyte",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Choose photos and videos to share on Orbyte.",
+        "NSCameraUsageDescription": "Capture photos and videos to share on Orbyte.",
+        "NSMicrophoneUsageDescription": "Record voice messages and video audio on Orbyte.",
+        "NSLocationWhenInUseUsageDescription": "Show nearby places and friend location features you choose to use."
+      }
+    },
+    "android": {
+      "package": "com.kyrylo89.orbyte",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/rn"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record and send voice messages on Orbyte.",
+          "enableBackgroundRecording": false
+        }
+      ],
+      "./plugins/with-expo-jsi-swift-concurrency-fix",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos and videos to share on Orbyte.",
+          "cameraPermission": "Capture photos and videos to share on Orbyte."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Use your camera to find nearby Echoes in Orbyte.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Show nearby places and friend location features you choose to use."
+        }
+      ]
+    ],
+    "scheme": "orbyte",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "15753e0b-06bf-46a0-8df0-a80a569fde6c"
+      }
+    },
+    "owner": "kyrkat"
+  }
+}

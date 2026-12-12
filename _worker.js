@@ -105,6 +105,16 @@ export default {
             target.search = url.search;
             return Response.redirect(target.toString(), 302);
         }
+        if (path === '/rn' || path === '/rn/' || path.startsWith('/rn/')) {
+            let response = path === '/rn' || path === '/rn/'
+                ? await fetchAssetFinal('/rn/index.html')
+                : await fetchAssetFinal(path);
+            if (response.status === 404) response = await fetchAssetFinal('/rn/index.html');
+            return wrapped(response, {
+                'X-Orbyte-Client': 'react-native-web',
+                'Cache-Control': path.endsWith('.html') || path === '/rn' || path === '/rn/' ? 'no-store' : 'public, max-age=300'
+            });
+        }
         if (path === '/') {
             return serveAppShell();
         }
