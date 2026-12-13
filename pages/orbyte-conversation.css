@@ -1,0 +1,81 @@
+/* Shared conversation chrome for the web app and Electron. */
+#app .chat-panel {
+  --chat-glass: color-mix(in srgb, var(--o-canvas, var(--bg-1, #20232c)) 75%, transparent);
+  --chat-edge: color-mix(in srgb, currentColor 14%, transparent);
+  --chat-bubble: color-mix(in srgb, var(--o-control, var(--bg-3, #303442)) 86%, transparent);
+}
+:is(#app .chat-panel, .chat-background-swatch, .pwa-chat-background)[data-chat-background="aurora"] {
+  --chat-wallpaper: radial-gradient(ellipse at 30% 65%, #28747a 0%, transparent 58%), linear-gradient(145deg, #121a32, #183d49 55%, #252447);
+}
+:is(#app .chat-panel, .chat-background-swatch, .pwa-chat-background)[data-chat-background="dusk"] {
+  --chat-wallpaper: radial-gradient(ellipse at 72% 45%, #754b65 0%, transparent 60%), linear-gradient(145deg, #201b35, #462b46 65%, #252044);
+}
+:is(#app .chat-panel, .chat-background-swatch, .pwa-chat-background)[data-chat-background="tide"] {
+  --chat-wallpaper: radial-gradient(ellipse at 30% 75%, #305b83 0%, transparent 63%), linear-gradient(145deg, #101c31, #203950 65%, #182940);
+}
+html #app.app-shell .chat-panel[data-chat-background] { background: var(--chat-wallpaper) !important; color: #fff; }
+html #app.app-shell .chat-panel[data-chat-background] :is(#messages, .composer-wrap) { background: transparent !important; }
+html #app.app-shell .chat-panel .chat-head {
+  background: var(--chat-glass) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+}
+#app.app-shell :is(.channel-panel, .member-panel) > :is(.server-head, .me-bar, .member-head) {
+  backdrop-filter: blur(20px) saturate(130%);
+}
+#app.app-shell .channel-panel :is(.channel, .dm-channel) {
+  border-radius: 12px;
+}
+html #app.app-shell .chat-panel .composer {
+  background: var(--chat-glass) !important;
+  border-radius: 25px !important;
+  backdrop-filter: blur(22px) saturate(130%);
+}
+html #app.app-shell :is(.channel.active, .dm-channel.active, .head-btn, .icon-btn) { border-radius: 13px !important; }
+html #app.app-shell .chat-panel .composer-send { border-radius: 50% !important; }
+#app .chat-panel .message:not(:has(.system-message-card)) > .message-body > .message-content:not(:empty) {
+  display: table;
+  max-width: 100%;
+  margin-block: 3px;
+  padding: 6px 11px;
+  border-radius: 15px;
+  border: 1px solid var(--chat-edge);
+  background: var(--chat-bubble);
+  overflow-wrap: anywhere;
+}
+#app .chat-panel .message[data-chat-own] > .message-body > .message-content:not(:empty) {
+  background: color-mix(in srgb, var(--o-accent, #5665cf) 27%, var(--chat-bubble));
+}
+#app .chat-panel[data-chat-background] .message:not(:has(.system-message-card)) > .message-body > .message-content:not(:empty) {
+  background: rgba(15, 23, 40, .78);
+  color: #f5f7ff;
+}
+#app .chat-panel[data-chat-background] .message[data-chat-own] > .message-body > .message-content:not(:empty) {
+  background: #394b9c;
+}
+#app .chat-panel[data-chat-background] :is(.message-time, .message-day-separator, .message-edited) { color: #e2e8fa !important; }
+.chat-background-dialog {
+  width: min(390px, calc(100vw - 28px)); padding: 18px; border-radius: 22px;
+  color: var(--o-ink, var(--text, #fff)); background: var(--o-canvas, var(--bg-1, #20232c));
+  border: 1px solid var(--o-line, var(--line, #555)); box-shadow: 0 16px 70px #0005;
+}
+.chat-background-dialog::backdrop { background: #080b145c; backdrop-filter: blur(14px); }
+.chat-background-dialog h2 { margin: 0 0 12px; font-size: 19px; }
+.chat-background-dialog button { min-height: 40px; }
+.chat-background-dialog .background-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.chat-background-dialog .background-options button { border-radius: 12px; padding: 8px; }
+.chat-background-swatch { display: block; height: 48px; margin-bottom: 5px; border-radius: 8px; background: var(--chat-wallpaper, var(--bg-3, #454752)); }
+.chat-background-dialog footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chat-background-dialog output { display: block; font-size: 13px; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #app .chat-panel { --chat-glass: var(--o-canvas, var(--bg-1, #20232c)); }
+  #app .chat-panel :is(.chat-head, .composer), .chat-background-dialog::backdrop { backdrop-filter: none; }
+}
+
+
+.pwa-chat-background[data-chat-background] { background: var(--chat-wallpaper); }
+.pwa-chat-background[data-chat-background] :is(.toolbar, .composer) {
+  background: #101725b8;
+  backdrop-filter: blur(20px);
+}
+.pwa-chat-background[data-chat-background] .messages { background: transparent; }
+.pwa-chat-background [data-action="chat-background"][hidden] { display: none; }

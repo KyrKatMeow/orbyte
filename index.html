@@ -15180,6 +15180,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </style>
 
     <meta name="orbyte-cosmetic-studio-build" content="r422-figma-cosmetic-editor">
+<link rel="stylesheet" href="/orbyte-conversation.css?v=1">
 </head>
 <body>
 <script>
@@ -15677,6 +15678,7 @@ void 0;
                 <span id="channelKindIcon" class="hash">#</span>
                 <strong id="channelName">general</strong>
                 <span class="spacer"></span>
+                <button id="chatBackgroundMenuItem" class="head-btn" type="button" aria-label="Chat background" title="Chat background" disabled><i data-lucide="image" class="lucide-ui-icon"></i></button>
                 <button id="voiceCallBtn" class="head-btn call-head hidden" title="Start voice call" aria-label="Start voice call"><i data-lucide="phone" class="lucide-ui-icon"></i></button>
                 <button id="videoCallBtn" class="head-btn call-head hidden" title="Start video call" aria-label="Start video call"><i data-lucide="video" class="lucide-ui-icon"></i></button>
                 <button id="serverSearchBtn" class="head-btn hidden" title="Search this server" aria-label="Search this server"><i data-lucide="search" class="lucide-ui-icon"></i></button>
@@ -20350,6 +20352,7 @@ function openDmContextMenu(x, y, dm) {
     const mark = contextButton('Mark as read', () => markDmRead(dm.id));
     mark.disabled = Number(dm.unread_count || 0) === 0;
     menu.appendChild(mark);
+    menu.appendChild(contextButton('Chat background…', () => openChatBackground('dm', dm.id)));
     positionContextMenu(menu, x, y);
 }
 
@@ -20592,6 +20595,9 @@ function openChannelContextMenu(x, y, channel) {
             markChannelRead(channel.id);
         };
         menu.appendChild(read);
+    }
+    if (!['voice', 'stage', 'forum', 'calendar'].includes(channel.channel_kind || channel.type)) {
+        menu.appendChild(contextButton('Chat background…', () => openChatBackground('channel', channel.id)));
     }
     const categories = state.categories.filter(category => category.server_id === channel.server_id).sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
     if (categories.length || channel.category_id) {
@@ -21981,6 +21987,7 @@ function presenceStatus(user) {
 function buildMessage(message, grouped = false) {
     const row = document.createElement('article');
     row.className = 'message' + (grouped ? ' grouped' : '') + (state.notifications.some(n => n.message_id === message.id) ? ' mentioned' : '');
+    if (message.user_id && message.user_id === state.me?.id) row.dataset.chatOwn = '';
     let avatar;
     if (grouped) {
         avatar = document.createElement('div');
@@ -23571,6 +23578,102 @@ function showIncomingNotification(n) {
     }
 }
 
+document.querySelector('#chatBackgroundMenuItem').addEventListener('click', event => {
+    const view = currentViewDescriptor();
+    if (!view) return;
+    openChatBackground(view.kind, view.id);
+});
+const chatBackgrounds = [['aurora', 'Aurora'], ['dusk', 'Dusk'], ['tide', 'Tide'], [null, 'Default']];
+const backgroundPath = (kind, id) => `/api/${kind === 'dm' ? 'dms' : 'channels'}/${encodeURIComponent(id)}/background`;
+let backgroundViewKey = '';
+let backgroundRead = 0;
+let backgroundPending = false;
+let backgroundRefreshAt = 0;
+function applyChatBackground(settings) {
+    const panel = document.querySelector('#app .chat-panel');
+    const preset = settings && !settings.hidden && chatBackgrounds.some(([key]) => key && key === settings.preset) ? settings.preset : '';
+    if (preset) panel.dataset.chatBackground = preset;
+    else delete panel.dataset.chatBackground;
+}
+function syncChatBackground(view) {
+    const key = view && state.me ? `${state.me.id}:${view.kind}:${view.id}` : '';
+    if (key !== backgroundViewKey) {
+        backgroundViewKey = key;
+        backgroundRead++;
+        backgroundPending = false;
+        backgroundRefreshAt = 0;
+        applyChatBackground(null);
+    }
+    if (!key || document.hidden || backgroundPending || Date.now() < backgroundRefreshAt) return;
+    backgroundPending = true;
+    backgroundRefreshAt = Date.now() + 20000;
+    const read = ++backgroundRead;
+    api(backgroundPath(view.kind, view.id)).then(settings => {
+        if (read === backgroundRead) applyChatBackground(settings);
+    }).catch(() => {}).finally(() => {
+        if (read === backgroundRead) backgroundPending = false;
+    });
+}
+async function openChatBackground(kind, id) {
+    closeChannelContextMenu();
+    closeServerContextMenu();
+    const account = state.me?.id;
+    const path = backgroundPath(kind, id);
+    let settings;
+    try { settings = await api(path); }
+    catch (error) { toast(error.message); return; }
+    if (account !== state.me?.id) return;
+    const existing = document.querySelector('.chat-background-dialog');
+    if (existing) existing.close();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'chat-background-dialog';
+    dialog.setAttribute('aria-label', 'Chat background');
+    dialog.innerHTML = '<h2>Chat background</h2><div class="background-options"></div><output role="status"></output><footer></footer>';
+    const options = dialog.querySelector('.background-options');
+    const footer = dialog.querySelector('footer');
+    const status = dialog.querySelector('output');
+    function button(label, action) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'btn secondary';
+        element.textContent = label;
+        element.onclick = action;
+        return element;
+    }
+    async function save(change) {
+        for (const element of dialog.querySelectorAll('button')) element.disabled = true;
+        status.textContent = 'Saving…';
+        try {
+            const result = await api(path, { method: 'PATCH', body: change });
+            const active = currentViewDescriptor();
+            if (state.me?.id === account && active?.kind === kind && String(active.id) === String(id)) {
+                backgroundRead++;
+                backgroundPending = false;
+                backgroundRefreshAt = Date.now() + 20000;
+                applyChatBackground(result);
+            }
+            dialog.close();
+        } catch (error) { status.textContent = error.message; }
+        finally { for (const element of dialog.querySelectorAll('button')) element.disabled = false; }
+    }
+    if (settings.can_edit) for (const [preset, label] of chatBackgrounds) {
+        const option = button(label, () => save({ preset }));
+        const swatch = document.createElement('span');
+        swatch.className = 'chat-background-swatch';
+        if (preset) swatch.dataset.chatBackground = preset;
+        option.prepend(swatch);
+        option.setAttribute('aria-pressed', String(settings.preset === preset));
+        options.append(option);
+    }
+    footer.append(
+        button(settings.hidden ? 'Show for me' : 'Hide for me', () => save({ hidden: !settings.hidden })),
+        button('Close', () => dialog.close())
+    );
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+}
+
 function currentViewDescriptor() {
     let kind = '', id = '';
     if (state.mode === 'dm' && state.dmId) {
@@ -23604,6 +23707,8 @@ function currentViewDescriptor() {
 
 function publishCurrentView(broadcast = true) {
     const view = currentViewDescriptor();
+    document.querySelector('#chatBackgroundMenuItem').disabled = !view;
+    syncChatBackground(view);
     if (view)
         syncViews.set(TAB_ID, view);
     else

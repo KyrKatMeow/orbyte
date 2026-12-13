@@ -726,9 +726,70 @@ class OrbyteApp extends HTMLElement {
     catch(error){this.setClipError(error.message);}
   }
   stopClipCapture() {if(this.clipCapture?.recorder?.state!=='inactive')this.clipCapture?.recorder?.stop();else this.clipCapture?.stream?.getTracks().forEach(track=>track.stop());this.clipCapture=null;this.clipChunks=[];}
+  backgroundPath(conversation) {
+    return `/api/${conversation.kind === 'dm' ? 'dms' : 'channels'}/${id(conversation.id)}/background`;
+  }
+  applyConversationBackground(conversation) {
+    if (this.state.conversation !== conversation) return;
+    const shell = this.querySelector('.pwa-chat-background');
+    if (!shell) return;
+    const background = conversation.background;
+    if (background && !background.hidden && ['aurora', 'dusk', 'tide'].includes(background.preset)) {
+      shell.dataset.chatBackground = background.preset;
+    } else delete shell.dataset.chatBackground;
+    const action = shell.querySelector('[data-action="chat-background"]');
+    if (action) action.hidden = !background;
+  }
+  async openConversationBackground() {
+    const conversation = this.state.conversation;
+    if (!conversation?.background) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'chat-background-dialog';
+    dialog.setAttribute('aria-label', 'Chat background');
+    dialog.innerHTML = '<h2>Chat background</h2><div class="background-options"></div><output role="status"></output><footer></footer>';
+    const options = dialog.querySelector('.background-options'), footer = dialog.querySelector('footer');
+    const status = dialog.querySelector('output');
+    const makeButton = (label, action) => {
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.className = 'button secondary';
+      control.textContent = label;
+      control.onclick = action;
+      return control;
+    };
+    const save = async change => {
+      dialog.querySelectorAll('button').forEach(button => { button.disabled = true; });
+      try {
+        conversation.background = await request(this.backgroundPath(conversation), {method:'PATCH', body:change});
+        this.applyConversationBackground(conversation);
+        dialog.close();
+      } catch (error) {
+        status.textContent = error.message;
+        dialog.querySelectorAll('button').forEach(button => { button.disabled = false; });
+      }
+    };
+    if (conversation.background.can_edit) {
+      for (const [preset, name] of [['aurora', 'Aurora'], ['dusk', 'Dusk'], ['tide', 'Tide'], [null, 'Default']]) {
+        const control = makeButton(name, () => save({preset}));
+        control.setAttribute('aria-pressed', String(conversation.background.preset === preset));
+        const swatch = document.createElement('span');
+        swatch.className = 'chat-background-swatch';
+        if (preset) swatch.dataset.chatBackground = preset;
+        control.prepend(swatch);
+        options.append(control);
+      }
+    }
+    const hidden = conversation.background.hidden;
+    footer.append(makeButton(hidden ? 'Show for me' : 'Hide for me', () => save({hidden:!hidden})),
+      makeButton('Close', () => dialog.close()));
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   renderConversation() {
     const s = this.state, c = s.conversation, dm=c?.kind==='dm'?s.dms.find(item=>item.id===c.id):null;
-    this.innerHTML = `<div class="shell"><header class="toolbar">${button('‹ Back','back')}<h1>${escape(c.name)}</h1>${dm?.is_group&&dm.owner_id===s.me?.id?button('Rename','group-rename','plain'):''}${c.kind==='dm'&&!dm?.is_group?button('Call','start-call'):''}${button('Poll','poll-open')}${c.kind==='channel'?button('Threads','threads-open'):''}</header><main class="content chat"><div class="messages" aria-live="polite">${c.hasMore?button(this.loadingOlder?'Loading…':'Load older messages','load-older'):''}${s.messages.map(message => this.messageHTML(message)).join('') || '<p class="empty">No messages yet.</p>'}</div>${this.reply?`<div class="reply-bar">Replying to ${escape(this.reply.display_name||this.reply.username||'a message')}${button('Cancel','cancel-reply')}</div>`:''}${this.files.length?`<div class="reply-bar">${this.files.map(file=>escape(file.name)).join(', ')} ${button('Remove files','clear-files')}</div>`:''}<form class="composer" data-form="message"><label class="attach-button" aria-label="Attach files">＋<input type="file" name="files" multiple hidden></label><textarea name="content" aria-label="Message" placeholder="Message" rows="1" maxlength="2000">${escape(this.draft)}</textarea><button class="button" aria-label="Send message">↑</button></form>${this.editing?`<div class="message-modal" role="dialog" aria-modal="true" aria-label="Edit message"><form class="message-modal-card" data-form="edit-message"><h2>Edit message</h2><textarea name="content" maxlength="2000" rows="5" aria-label="Message text">${escape(this.editing.content||'')}</textarea><div>${button('Cancel','cancel-edit')}<button class="button">Save</button></div></form></div>`:''}</main></div>`;
+    this.innerHTML = `<div class="shell pwa-chat-background"><header class="toolbar">${button('‹ Back','back')}<h1>${escape(c.name)}</h1>${dm?.is_group&&dm.owner_id===s.me?.id?button('Rename','group-rename','plain'):''}${c.kind==='dm'&&!dm?.is_group?button('Call','start-call'):''}${button('Poll','poll-open')}<button type="button" class="button plain" data-action="chat-background" aria-label="Chat background" title="Chat background" hidden>Background</button>${c.kind==='channel'?button('Threads','threads-open'):''}</header><main class="content chat"><div class="messages" aria-live="polite">${c.hasMore?button(this.loadingOlder?'Loading…':'Load older messages','load-older'):''}${s.messages.map(message => this.messageHTML(message)).join('') || '<p class="empty">No messages yet.</p>'}</div>${this.reply?`<div class="reply-bar">Replying to ${escape(this.reply.display_name||this.reply.username||'a message')}${button('Cancel','cancel-reply')}</div>`:''}${this.files.length?`<div class="reply-bar">${this.files.map(file=>escape(file.name)).join(', ')} ${button('Remove files','clear-files')}</div>`:''}<form class="composer" data-form="message"><label class="attach-button" aria-label="Attach files">＋<input type="file" name="files" multiple hidden></label><textarea name="content" aria-label="Message" placeholder="Message" rows="1" maxlength="2000">${escape(this.draft)}</textarea><button class="button" aria-label="Send message">↑</button></form>${this.editing?`<div class="message-modal" role="dialog" aria-modal="true" aria-label="Edit message"><form class="message-modal-card" data-form="edit-message"><h2>Edit message</h2><textarea name="content" maxlength="2000" rows="5" aria-label="Message text">${escape(this.editing.content||'')}</textarea><div>${button('Cancel','cancel-edit')}<button class="button">Save</button></div></form></div>`:''}</main></div>`;
+    this.applyConversationBackground(c);
     const target=s.highlightMessageID?this.querySelector(`#message-${CSS.escape(s.highlightMessageID)}`):null;
     const messages = this.querySelector('.messages');
     if(target){target.scrollIntoView({block:'center',behavior:'smooth'});s.highlightMessageID=null;}
@@ -785,7 +846,8 @@ class OrbyteApp extends HTMLElement {
     const target = event.target.closest('button'); if (!target) return;
     const s=this.state;
     try {
-      if (target.dataset.action === 'beta-accept') {
+      if (target.dataset.action === 'chat-background') await this.openConversationBackground();
+      else if (target.dataset.action === 'beta-accept') {
         localStorage.setItem(this.betaConsentKey(), String(Date.now()));
         s.page=s.betaReturnPage||'app'; s.betaReturnPage=null; this.render();
         if(s.page==='app' && !s.conversation) await this.showServerOnboarding(s.selectedServer);
@@ -1237,6 +1299,11 @@ class OrbyteApp extends HTMLElement {
   async openConversation(kind, conversationID, name, metadata = {}) {
     const data=await request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/messages?limit=50`);
     this.draft='';this.files=[];this.reply=null;this.editing=null;this.state.conversation={kind,id:conversationID,name,hasMore:!!data.has_more,...metadata};this.state.messages=data.messages||[];this.messageSyncAfter=messageCursor(this.state.messages);this.messageRefreshCycle=0;this.render();
+    const conversation = this.state.conversation;
+    request(this.backgroundPath(conversation)).then(background => {
+      conversation.background = background;
+      this.applyConversationBackground(conversation);
+    }).catch(() => {});
     request(`/api/${kind==='dm'?'dms':'channels'}/${id(conversationID)}/read`,{method:'POST'}).catch(()=>{});
   }
   async openChannel(channel) {
