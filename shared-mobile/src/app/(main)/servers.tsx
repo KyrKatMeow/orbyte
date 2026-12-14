@@ -24,7 +24,10 @@ export default function ServersRoute() {
   const selected = useMemo(() => servers.find(server => server.id === selectedID) || servers[0] || null, [servers, selectedID]);
   useEffect(() => { if (requestedServerID) setSelectedID(requestedServerID); }, [requestedServerID]);
   useEffect(() => { if (!selectedID && servers[0]) setSelectedID(servers[0].id); }, [selectedID, servers]);
-  useEffect(() => { setChannels(bootstrap?.channels || []); setCategories(bootstrap?.categories || []); bootstrappedServerIDs.current = new Set((bootstrap?.servers || []).map(server => server.id)); }, [bootstrap]);
+  useEffect(() => {
+    setChannels(bootstrap?.channels || []); setCategories(bootstrap?.categories || []);
+    bootstrappedServerIDs.current = new Set((bootstrap?.channels || []).map(channel => channel.server_id));
+  }, [bootstrap]);
   useEffect(() => {
     if (!selected || !token || bootstrappedServerIDs.current.has(selected.id)) return;
     let active = true; setLoading(true); setLoadError(null);

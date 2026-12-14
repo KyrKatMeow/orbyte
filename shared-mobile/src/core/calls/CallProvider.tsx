@@ -8,7 +8,7 @@ import { getStartMuted } from './preferences';
 type Participant = { user_id: string; display_name: string; avatar_url?: string | null; muted?: boolean };
 type Incoming = { id: string; room_id: string; display_name: string; avatar_url?: string | null };
 type Phase = 'idle' | 'ringing' | 'connecting' | 'connected' | 'reconnecting' | 'failed';
-type CallActions = { startDMCall: (id: string, title: string) => Promise<void>; joinVoiceChannel: (id: string, title: string) => Promise<void> };
+type CallActions = { startDMCall: (id: string, title: string) => Promise<void>; joinVoiceChannel: (id: string, title: string) => Promise<void>; setIncomingMonitoring: (enabled: boolean) => void };
 const CallContext = createContext<CallActions | null>(null);
 export const useCalls = () => { const value = useContext(CallContext); if (!value) throw new Error('useCalls must be inside CallProvider'); return value; };
 
@@ -27,6 +27,7 @@ export function CallProvider({ children }: React.PropsWithChildren) {
   const [deafened, setDeafened] = useState(false);
   const [hasRetryTarget, setHasRetryTarget] = useState(false);
   const [error, setError] = useState('');
+  const [incomingMonitoring, setIncomingMonitoring] = useState(false);
   const callRef = useRef({ room: '', session: '', self: '', cursor: 0, stream: null as any, peers: new Map<string, any>(), tracks: new Map<string, any>(), leaving: false, seen: new Set<string>() });
   const retryRef = useRef<{ kind: 'dm' | 'voice'; id: string; title: string } | null>(null);
   const activeRef = useRef(false);
@@ -174,6 +175,7 @@ export function CallProvider({ children }: React.PropsWithChildren) {
 
   useEffect(() => {
     if (!token) { if (activeRef.current) void endCall(); return; }
+    if (!incomingMonitoring) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const pollIncoming = async () => {
@@ -218,11 +220,11 @@ export function CallProvider({ children }: React.PropsWithChildren) {
       appStateSubscription.remove();
       if (Platform.OS === 'web') document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [endCall, token]);
+  }, [endCall, incomingMonitoring, token]);
 
   const toggleMute = () => { const value = !muted; setMuted(value); callRef.current.stream?.getAudioTracks?.().forEach((track: any) => { track.enabled = !value; }); if (callRef.current.room && token) void api.post(`/api/calls/rooms/${enc(callRef.current.room)}/state`, { muted: value, camera: false, screen: false }, token); };
   const toggleDeafen = () => { const value = !deafened; setDeafened(value); callRef.current.tracks.forEach(track => { track.enabled = !value; }); };
-  const actions = useMemo(() => ({ startDMCall, joinVoiceChannel }), [startDMCall, joinVoiceChannel]);
+  const actions = useMemo(() => ({ startDMCall, joinVoiceChannel, setIncomingMonitoring }), [startDMCall, joinVoiceChannel, setIncomingMonitoring]);
   return <CallContext.Provider value={actions}>{children}
     <Modal visible={presented} transparent animationType="fade" onRequestClose={() => void endCall()}>
       <View style={styles.scrim}><View style={styles.card}><Text style={styles.eyebrow}>ORBYTE CALL</Text><Text style={styles.title}>{title || 'Call'}</Text><Text style={styles.status}>{phase === 'connected' ? 'Connected' : phase === 'ringing' ? 'Calling…' : phase === 'reconnecting' ? 'Reconnecting…' : phase === 'failed' ? 'Call failed' : 'Connecting…'}</Text>

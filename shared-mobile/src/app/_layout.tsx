@@ -11,6 +11,7 @@ import { CallProvider } from '../core/calls/CallProvider';
 import { WebKeyboardShortcuts } from '../components/WebKeyboardShortcuts';
 import { ByteAIWorkerHost } from '../core/byte-ai/ByteAIWorkerHost';
 import { useAppPalette, useAppTheme } from '../core/preferences/app-theme';
+import { getNetworkStatus, subscribeNetworkStatus } from '../core/ui/operation-activity';
 
 export default function RootLayout() {
   const palette = useAppPalette();
@@ -24,6 +25,7 @@ export default function RootLayout() {
         <View style={{ flex: 1, backgroundColor: palette.background }}>
           <BetaExperience />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.background }, animation: Platform.OS === 'ios' ? 'slide_from_right' : 'fade_from_bottom' }} />
+          <NetworkReconnectBanner />
           {Platform.OS === 'web' ? <WebKeyboardShortcuts /> : null}
           <OAuthDeviceApprovalPrompt />
           <StartupLogOverlay />
@@ -34,6 +36,22 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+function NetworkReconnectBanner() {
+  const [status, setStatus] = useState(getNetworkStatus());
+  useEffect(() => subscribeNetworkStatus(() => setStatus(getNetworkStatus())), []);
+  if (!status.lastFailure) return null;
+  const last = status.lastSuccess ? new Date(status.lastSuccess).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'not yet';
+  return <View pointerEvents="none" accessibilityRole="alert" style={networkStyles.wrap}>
+    <View style={networkStyles.pill}><ActivityIndicator size="small" color="#c8d2ff"/><Text style={networkStyles.text}>Reconnecting · Last response {last}</Text></View>
+  </View>;
+}
+
+const networkStyles = StyleSheet.create({
+  wrap: { position: 'absolute', top: Platform.OS === 'ios' ? 8 : 8, left: 0, right: 0, alignItems: 'center', zIndex: 80 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(27,31,44,0.94)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(210,220,255,0.28)' },
+  text: { color: '#edf0ff', fontSize: 12, fontWeight: '600' },
+});
 
 function OAuthDeviceApprovalPrompt() {
   const { activeOAuthDeviceRequest, pendingOAuthDeviceRequests, answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest } = useApp();

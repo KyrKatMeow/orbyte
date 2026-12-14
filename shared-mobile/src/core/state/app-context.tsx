@@ -1,11 +1,12 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
 import { api, ApiError } from '../api/client';
 import { clearSession, forgetAccount as forgetStoredAccount, getDeviceID, readAccountToken, readSavedAccounts, SavedAccount, saveAccount, readSession, writeSession } from '../auth/session';
 import { beginOperationActivity, finishOperationActivity } from '../ui/operation-activity';
 import { appendBootLog, initializeBootLog } from '../diagnostics/boot-log';
-import { connectRealtime, reconnectRealtimeIfNeeded, subscribeRealtime } from '../realtime/client';
+import { reconnectRealtimeIfNeeded, subscribeRealtime } from '../realtime/client';
+import { clearAccountCache, readShellCache, saveShellCache } from '../storage/local-cache';
 
 export type User = {
   id: string; user_id?: string; username: string; display_name?: string; avatar_url?: string | null;
@@ -26,14 +27,6 @@ export type MessagePollOption = { id: string; label: string; votes: number; mine
 export type MessagePoll = { id: string; question: string; multiple: boolean | number; options: MessagePollOption[] };
 export type Message = { id: string; content: string; created_at?: number; edited_at?: number; user?: User; user_id?: string; username?: string; display_name?: string; avatar_url?: string; reply_to_id?: string; reply?: { id: string; content: string; display_name?: string } | null; thread_id?: string; thread_count?: number; attachments?: Attachment[]; reactions?: { emoji: string; count: number; me?: boolean; user_ids?: string[] }[]; poll?: MessagePoll };
 export type Attachment = { id?: string; url: string; name?: string; file_name?: string; content_type?: string; size?: number; file_size?: number; width?: number; height?: number };
-function sameOAuthRequests(left: OAuthDeviceRequest[], right: OAuthDeviceRequest[]) {
-  return left.length === right.length && left.every((request, index) => {
-    const next = right[index];
-    return request.id === next.id && request.user_code === next.user_code && request.created_at === next.created_at &&
-      request.expires_at === next.expires_at && request.app.id === next.app.id && request.app.name === next.app.name &&
-      request.app.description === next.app.description && JSON.stringify(request.permissions) === JSON.stringify(next.permissions);
-  });
-}
 export type Bootstrap = {
   me?: User; servers: Server[]; channels: Channel[]; categories: any[];
   dms: DM[]; friends: User[]; friend_requests: User[]; sent_friend_requests: User[];
@@ -52,6 +45,7 @@ type Store = {
   restore: () => Promise<void>; beginAuth: (input: PendingAuth) => Promise<void>;
   answerCaptcha: (choice: string) => Promise<void>; refreshCaptcha: () => Promise<void>; cancelAuth: () => void; verifyMfa: (code: string) => Promise<void>;
   refresh: () => Promise<void>; logout: () => Promise<void>;
+  loadDMs: () => Promise<void>; loadSocial: () => Promise<void>;
   markDMRead: (id: string) => Promise<void>;
   setActiveDM: (id: string | null) => void;
   addAccount: () => Promise<void>; switchAccount: (id: string) => Promise<void>; forgetAccount: (id: string) => Promise<void>;
@@ -78,9 +72,8 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const [activeDMID, setActiveDMID] = useState<string | null>(null);
   const seenDMMessageIDs = useRef(new Set<string>());
   const resolvedOAuthCodes = useRef(new Set<string>());
-  const oauthRevision = useRef(0);
 
-  const loadBootstrap = useCallback(async (sessionToken: string) => {
+  const loadBootstrap = useCallback(async (sessionToken: string, preserveFeatureData = false) => {
     appendBootLog('Loading account and app data');
     let result: Bootstrap | null = null;
     const retryDelays = [0, 1000, 2500, 5000];
@@ -88,11 +81,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     for (let attempt = 0; attempt < retryDelays.length; attempt++) {
       if (attempt) await new Promise(resolve => setTimeout(resolve, Math.max(retryDelays[attempt], Math.min(10000, lastRetryAfter * 1000))));
       try {
-        try { result = await api.get<Bootstrap>('/api/bootstrap/core', sessionToken); }
-        catch (err) {
-          if (err instanceof ApiError && err.status === 404) { appendBootLog('Core bootstrap unavailable; using compatibility endpoint', 'WARN'); result = await api.get<Bootstrap>('/api/bootstrap', sessionToken); }
-          else throw err;
-        }
+        result = await api.get<Bootstrap>('/api/bootstrap/shell?metadata_only=1', sessionToken);
         break;
       } catch (err) {
         const status = err instanceof ApiError ? err.status : 0;
@@ -106,9 +95,22 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     await writeSession(sessionToken, result.me.id);
     const nextAccounts = await saveAccount({ id: result.me.id, username: result.me.username, displayName: result.me.display_name || result.me.username, avatarURL: result.me.avatar_url }, sessionToken);
     setSavedAccounts(nextAccounts);
-    setToken(sessionToken); setMe(result.me); setBootstrap(result);
+    const account = { ...result.me, banner_url: result.me.banner_url || (result.me as User & { banner_image_url?: string }).banner_image_url || null };
+    setToken(sessionToken); setMe(account);
+    setBootstrap(previous => {
+      const keep = preserveFeatureData && previous?.me?.id === account.id ? previous : null;
+      return {
+        ...keep, ...result, me: account,
+        channels: result.channels?.length ? result.channels : keep?.channels || [],
+        categories: result.categories?.length ? result.categories : keep?.categories || [],
+        dms: keep?.dms || result.dms || [], friends: keep?.friends || result.friends || [],
+        friend_requests: keep?.friend_requests || result.friend_requests || [],
+        sent_friend_requests: keep?.sent_friend_requests || result.sent_friend_requests || [],
+      };
+    });
     setMessageRequests(result.message_requests || []);
-    appendBootLog(`Account data ready: ${result.servers.length} servers, ${result.dms.length} conversations`);
+    await saveShellCache(account.id, { ...result, me: account });
+    appendBootLog(`Account shell ready: ${result.servers.length} servers; feature data will load when opened`);
     return result;
   }, []);
 
@@ -121,8 +123,34 @@ export function AppProvider({ children }: React.PropsWithChildren) {
       const stored = await readSession();
       setSavedAccounts(await readSavedAccounts());
       storedToken = stored?.token ?? null;
-      if (stored?.token) await loadBootstrap(stored.token);
-      else appendBootLog('No saved session; opening sign-in');
+      if (stored?.token) {
+        setToken(stored.token);
+        // Paint cached content after at most two seconds while the network
+        // refresh continues in the background. A slow or offline server must
+        // not hold the signed-in UI behind the launch screen.
+        const refresh = loadBootstrap(stored.token).catch(async err => {
+          if (err instanceof ApiError && err.status === 401) {
+            appendBootLog('Saved session was rejected (HTTP 401)', 'WARN');
+            await clearSession(); setToken(null); setMe(null); setBootstrap(null);
+            if (stored.userId) await clearAccountCache(stored.userId);
+          } else if (!stored.userId || !(await readShellCache(stored.userId))) {
+            appendBootLog(`Startup refresh failed${err instanceof ApiError ? ` (HTTP ${err.status})` : ''}`, 'ERROR');
+            setError(errorText(err));
+          } else appendBootLog('Showing saved content while reconnecting', 'WARN');
+        });
+        const startupResult = await Promise.race([
+          refresh.then(() => 'fresh' as const),
+          new Promise<'timeout'>(resolve => setTimeout(() => resolve('timeout'), 3000)),
+        ]);
+        if (startupResult === 'timeout' && stored.userId) {
+          const cached = await readShellCache(stored.userId);
+          if (cached?.me) {
+            const cachedMe = { ...cached.me, banner_url: cached.me.banner_url || (cached.me as User & { banner_image_url?: string }).banner_image_url || null };
+            setMe(cachedMe); setBootstrap(cached);
+            appendBootLog('Showing the last saved account shell after the refresh timed out');
+          }
+        }
+      } else appendBootLog('No saved session; opening sign-in');
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) { appendBootLog('Saved session was rejected (HTTP 401)', 'WARN'); await clearSession(); setToken(null); setMe(null); setBootstrap(null); }
       else if (storedToken) { appendBootLog(`Startup failed${err instanceof ApiError ? ` (HTTP ${err.status})` : ''}`, 'ERROR'); setToken(storedToken); setError(errorText(err)); }
@@ -185,7 +213,24 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     } catch (err) { setError(errorText(err)); }
   }, [loadBootstrap, mfa]);
 
-  const refresh = useCallback(async () => { if (token) await loadBootstrap(token); }, [loadBootstrap, token]);
+  const refresh = useCallback(async () => { if (token) await loadBootstrap(token, true); }, [loadBootstrap, token]);
+  const loadDMs = useCallback(async () => {
+    if (!token) return;
+    const result = await api.get<{ dms?: DM[] }>('/api/dms', token);
+    setBootstrap(previous => previous ? { ...previous, dms: result.dms || [] } : previous);
+  }, [token]);
+  const loadSocial = useCallback(async () => {
+    if (!token) return;
+    const [social, requests] = await Promise.all([
+      api.get<{ friends?: User[]; requests?: User[]; sent_requests?: User[] }>('/api/friends', token),
+      api.get<{ requests?: MessageRequest[] }>('/api/message-requests', token),
+    ]);
+    setBootstrap(previous => previous ? {
+      ...previous, friends: social.friends || [], friend_requests: social.requests || [],
+      sent_friend_requests: social.sent_requests || [],
+    } : previous);
+    setMessageRequests(requests.requests || []);
+  }, [token]);
   const markDMRead = useCallback(async (id: string) => {
     if (!token || !id) return;
     await api.post(`/api/dms/${encodeURIComponent(id)}/read`, {}, token);
@@ -201,7 +246,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     try { if (token) await api.post('/api/auth/logout', {}, token); }
     finally {
       if (me?.id) setSavedAccounts(await forgetStoredAccount(me.id));
-      await clearSession(); setToken(null); setMe(null); setBootstrap(null); setMessageRequests([]); setPendingAuth(null); setCaptcha(null); setMfa(null); setError(null);
+      await clearSession(); if (me?.id) await clearAccountCache(me.id); setToken(null); setMe(null); setBootstrap(null); setMessageRequests([]); setPendingAuth(null); setCaptcha(null); setMfa(null); setError(null);
     }
   }, [me?.id, token]);
   const addAccount = useCallback(async () => {
@@ -223,6 +268,7 @@ export function AppProvider({ children }: React.PropsWithChildren) {
   const forgetAccount = useCallback(async (id: string) => {
     if (id === me?.id) return;
     setSavedAccounts(await forgetStoredAccount(id));
+    await clearAccountCache(id);
   }, [me?.id]);
   const answerOAuthDeviceRequest = useCallback(async (request: OAuthDeviceRequest, approve: boolean) => {
     if (!token) return { status: 'failed' as const, message: 'Sign in to approve this app.' };
@@ -249,16 +295,18 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     setActiveOAuthDeviceRequest(previous => previous?.id === request.id ? null : previous);
   }, []);
   const value = useMemo<Store>(() => ({ ready, token, me, bootstrap, savedAccounts, messageRequests, pendingOAuthDeviceRequests, activeOAuthDeviceRequest, pendingAuth, captcha, mfa, error,
-    restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, markDMRead, setActiveDM,
+    restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, loadDMs, loadSocial, markDMRead, setActiveDM,
     addAccount, switchAccount, forgetAccount,
     answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest,
     reportError: (err) => setError(errorText(err)), clearError: () => setError(null),
-  }), [ready, token, me, bootstrap, savedAccounts, messageRequests, pendingOAuthDeviceRequests, activeOAuthDeviceRequest, pendingAuth, captcha, mfa, error, restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, markDMRead, setActiveDM, addAccount, switchAccount, forgetAccount, answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest]);
+  }), [ready, token, me, bootstrap, savedAccounts, messageRequests, pendingOAuthDeviceRequests, activeOAuthDeviceRequest, pendingAuth, captcha, mfa, error, restore, beginAuth, answerCaptcha, refreshCaptcha, cancelAuth, verifyMfa, refresh, logout, loadDMs, loadSocial, markDMRead, setActiveDM, addAccount, switchAccount, forgetAccount, answerOAuthDeviceRequest, dismissExpiredOAuthDeviceRequest]);
   useEffect(() => { void restore(); }, [restore]);
   useEffect(() => {
-    if (!token) return;
-    return connectRealtime(token);
-  }, [token]);
+    if (!me?.id || !bootstrap) return;
+    void saveShellCache(me.id, bootstrap);
+    const timer = setInterval(() => { void saveShellCache(me.id, bootstrap); }, 10_000);
+    return () => clearInterval(timer);
+  }, [bootstrap, me?.id]);
   useEffect(() => subscribeRealtime(event => {
     if (event.type === 'presence.updated' && event.user_id && event.status) {
       setBootstrap(previous => {
@@ -300,65 +348,9 @@ export function AppProvider({ children }: React.PropsWithChildren) {
     });
   }), [activeDMID, me?.id]);
   useEffect(() => {
-    if (!token) {
-      oauthRevision.current += 1; resolvedOAuthCodes.current.clear();
-      setPendingOAuthDeviceRequests([]); setActiveOAuthDeviceRequest(null);
-      return;
-    }
-    const revision = ++oauthRevision.current;
-    let active = true;
-    let busy = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const poll = async () => {
-      if (!active || busy || AppState.currentState !== 'active' || (Platform.OS === 'web' && document.visibilityState === 'hidden')) return;
-      busy = true;
-      try {
-        const response = await api.get<{ requests?: OAuthDeviceRequest[] }>('/api/oauth2/device/pending', token);
-        if (!active || revision !== oauthRevision.current) return;
-        const now = Date.now();
-        const requests = (response.requests || []).map(request => ({ ...request, id: request.user_code })).filter(request => request.expires_at > now && !resolvedOAuthCodes.current.has(request.user_code));
-        setPendingOAuthDeviceRequests(previous => sameOAuthRequests(previous, requests) ? previous : requests);
-        setActiveOAuthDeviceRequest(previous => {
-          if (!previous) return requests[0] || null;
-          const current = requests.find(request => request.id === previous.id);
-          if (!current) return requests[0] || null;
-          return sameOAuthRequests([previous], [current]) ? previous : current;
-        });
-      } catch (cause) {
-        if (active && revision === oauthRevision.current && cause instanceof ApiError && cause.status === 401) {
-          setPendingOAuthDeviceRequests([]); setActiveOAuthDeviceRequest(null);
-        }
-      } finally {
-        busy = false;
-        // OAuth approval is a background notification. Polling every six
-        // seconds made every signed-in beta tab issue another API/DB read even
-        // when no approval was pending. Keep the prompt responsive while
-        // reducing the idle request rate.
-        const foreground = AppState.currentState === 'active' && (Platform.OS !== 'web' || document.visibilityState === 'visible');
-        if (active && revision === oauthRevision.current && foreground) timer = setTimeout(() => { void poll(); }, 15000);
-      }
-    };
-    void poll();
-    const appStateSubscription = AppState.addEventListener('change', state => {
-      if (state === 'active' && active && revision === oauthRevision.current) {
-        if (timer) clearTimeout(timer);
-        timer = null;
-        void poll();
-      }
-    });
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible' || !active || revision !== oauthRevision.current) return;
-      if (timer) clearTimeout(timer);
-      timer = null;
-      void poll();
-    };
-    if (Platform.OS === 'web') document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => {
-      active = false;
-      if (timer) clearTimeout(timer);
-      appStateSubscription.remove();
-      if (Platform.OS === 'web') document.removeEventListener('visibilitychange', onVisibilityChange);
-    };
+    if (token) return;
+    resolvedOAuthCodes.current.clear();
+    setPendingOAuthDeviceRequests([]); setActiveOAuthDeviceRequest(null);
   }, [token]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {

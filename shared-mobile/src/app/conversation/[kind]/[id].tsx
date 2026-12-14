@@ -13,7 +13,8 @@ import { API_BASE_URL, api, resolveMediaURL } from '../../../core/api/client';
 import { Channel, DM, Message, MessagePoll, Server, User, useApp } from '../../../core/state/app-context';
 import { normalizeMessage } from '../../../core/messages/normalize';
 import { beginOperationActivity, finishOperationActivity, showOperationNotice } from '../../../core/ui/operation-activity';
-import { isRealtimeConnected, subscribeRealtime } from '../../../core/realtime/client';
+import { connectRealtime, isRealtimeConnected, subscribeRealtime } from '../../../core/realtime/client';
+import { readConversationCache, saveConversationCache } from '../../../core/storage/local-cache';
 
 const wallpapers = {
   aurora: ['#121a32', '#245c63', '#252447'],
@@ -25,10 +26,11 @@ type BackgroundSettings = { preset: Wallpaper | null; hidden: boolean; can_edit:
 type BackgroundChange = { preset: Wallpaper | null } | { hidden: boolean };
 
 export default function ConversationRoute() {
-  const { startDMCall, joinVoiceChannel } = useCalls();
+  const { startDMCall, joinVoiceChannel, setIncomingMonitoring } = useCalls();
   const { kind: rawKind, id: rawID, title: routeTitle, serverId, messageId, messageTime } = useLocalSearchParams<{ kind: string; id: string; title?: string; serverId?: string; messageId?: string; messageTime?: string }>();
   const kind = rawKind === 'dm' ? 'dm' : 'channel'; const id = String(rawID || '');
   const { token, me, bootstrap, markDMRead, setActiveDM } = useApp();
+  const accountID = me?.id;
   const [webhookPermissionChannelID, setWebhookPermissionChannelID] = useState<string | null>(null);
   const specialChannel = kind === 'channel' ? bootstrap?.channels.find(channel => channel.id === id) : undefined;
   const isVoiceChannel = kind === 'channel' && ['voice', 'stage'].includes(String((specialChannel as any)?.channel_kind || specialChannel?.type || '').toLowerCase());
@@ -66,6 +68,11 @@ export default function ConversationRoute() {
   const recorderState = useAudioRecorderState(recorder);
   const [recordingBusy, setRecordingBusy] = useState(false);
   const listRef = useRef<FlatList<Message>>(null); const lastTypingAt = useRef(0); const lastTimestamp = useRef(0); const syncBusy = useRef(false);
+  const messagesRef = useRef<Message[]>(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+  const initialBottomPending = useRef(true);
+  const activeConversationRef = useRef(`${kind}:${id}`);
+  useEffect(() => { activeConversationRef.current = `${kind}:${id}`; }, [kind, id]);
   const olderLoadingRef = useRef(false); const lastOlderCursor = useRef<string | null>(null); const olderLoadArmed = useRef(false);
   const title = String(routeTitle || (kind === 'dm' ? 'Direct Message' : 'Channel'));
   const activeDM = kind === 'dm' ? bootstrap?.dms.find(dm => dm.id === id) : undefined;
@@ -138,23 +145,64 @@ export default function ConversationRoute() {
     setActiveDM(id);
     return () => setActiveDM(null);
   }, [id, kind, setActiveDM]));
+  useFocusEffect(useCallback(() => {
+    if (!token) return;
+    setIncomingMonitoring(true);
+    return () => setIncomingMonitoring(false);
+  }, [setIncomingMonitoring, token]));
+  useFocusEffect(useCallback(() => {
+    if (!token) return;
+    return connectRealtime(token);
+  }, [token]));
   const load = useCallback(async (initial = false) => {
-    if (!token || !id) return; if (initial) { setLoading(true); setError(null); }
+    if (!token || !id) return;
+    let cachedPromise: ReturnType<typeof readConversationCache> | null = null;
+    let cacheTimer: ReturnType<typeof setTimeout> | null = null;
+    if (initial) {
+      setError(null); initialBottomPending.current = true;
+      cachedPromise = accountID ? readConversationCache(accountID, kind, id) : Promise.resolve(null);
+      setLoading(true);
+      cacheTimer = setTimeout(() => {
+        if (activeConversationRef.current !== `${kind}:${id}`) return;
+        void cachedPromise?.then(cached => {
+          if (activeConversationRef.current !== `${kind}:${id}`) return;
+          if (!cached) return;
+          setMessages(cached.messages); setHasMore(cached.hasMore);
+          lastTimestamp.current = Math.max(0, ...cached.messages.map(message => stamp(message.created_at)));
+          initialBottomPending.current = true;
+          setLoading(false);
+        });
+      }, 3000);
+    }
     try {
       const before = kind === 'channel' && initial && messageId && Number(messageTime) > 0 ? `&before_ts=${encodeURIComponent(String(Number(messageTime) + 1))}` : '';
-      const result = await api.get<{ messages?: Message[]; has_more?: boolean }>(`${messagePath}?limit=48${before}`, token);
-      const ordered = (result.messages || []).map(message => normalizeMessage(message, me?.id)).sort((a, b) => stamp(a.created_at) - stamp(b.created_at));
-      setMessages(ordered); setHasMore(result.has_more ?? ordered.length >= 48); lastTimestamp.current = Math.max(0, ...ordered.map(message => stamp(message.created_at)));
+      const result = await api.get<{ messages?: Message[]; has_more?: boolean }>(`${messagePath}?limit=30${before}`, token);
+      if (cacheTimer) clearTimeout(cacheTimer);
+      const ordered = (result.messages || []).map(message => normalizeMessage(message, accountID)).sort((a, b) => stamp(a.created_at) - stamp(b.created_at));
+      initialBottomPending.current = Boolean(initial);
+      setMessages(ordered); setHasMore(result.has_more ?? ordered.length >= 30); lastTimestamp.current = Math.max(0, ...ordered.map(message => stamp(message.created_at)));
+      if (accountID) void saveConversationCache(accountID, kind, id, ordered, result.has_more ?? ordered.length >= 30);
       await markRead();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not load messages.'); }
-    finally { if (initial) setLoading(false); }
-  }, [id, kind, markRead, me?.id, messageId, messagePath, messageTime, token]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load messages.');
+      const cached = await cachedPromise;
+      if (!cached) { if (cacheTimer) clearTimeout(cacheTimer); if (initial) setLoading(false); }
+    } finally { /* If no server response arrives, the three-second timer reveals the saved page. */ }
+  }, [accountID, id, kind, markRead, messageId, messagePath, messageTime, token]);
   useFocusEffect(useCallback(() => { void load(true); return () => undefined; }, [load]));
+
+  useFocusEffect(useCallback(() => {
+    if (!accountID) return;
+    const timer = setInterval(() => {
+      void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore);
+    }, 10_000);
+    return () => clearInterval(timer);
+  }, [accountID, hasMore, id, kind]));
 
   useFocusEffect(useCallback(() => {
     const unsubscribe = subscribeRealtime(event => {
       if (event.type !== 'message.created' || event.kind !== kind || event.target_id !== id || !event.message) return;
-      const incoming = normalizeMessage(event.message as Message, me?.id);
+      const incoming = normalizeMessage(event.message as Message, accountID);
       setMessages(previous => {
         if (previous.some(message => message.id === incoming.id)) return previous;
         const position = previous.findIndex(message => stamp(message.created_at) > stamp(incoming.created_at));
@@ -162,9 +210,10 @@ export default function ConversationRoute() {
         return [...previous.slice(0, position), incoming, ...previous.slice(position)];
       });
       lastTimestamp.current = Math.max(lastTimestamp.current, stamp(incoming.created_at));
+      if (accountID) setTimeout(() => void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore), 0);
     });
     return unsubscribe;
-  }, [id, kind, me?.id]));
+  }, [accountID, hasMore, id, kind]));
 
   const sync = useCallback(async () => {
     if (!token || !id || syncBusy.current) return;
@@ -173,7 +222,7 @@ export default function ConversationRoute() {
       const result = await api.post<{ updates?: { kind: string; id: string; messages?: Message[] }[] }>('/api/sync/cursor', { views: [{ kind, id, after: lastTimestamp.current }] }, token);
       const update = result.updates?.find(item => item.kind === kind && item.id === id);
       if (!update?.messages?.length) return;
-      const incoming = update.messages.map(message => normalizeMessage(message, me?.id));
+      const incoming = update.messages.map(message => normalizeMessage(message, accountID));
       setMessages(previous => {
         const map = new Map(previous.map(message => [message.id, message]));
         // The cursor API uses an inclusive timestamp (`created_at >= after`),
@@ -193,10 +242,11 @@ export default function ConversationRoute() {
         lastTimestamp.current = incoming.reduce((cursor, message) => Math.max(cursor, stamp(message.created_at), stamp(message.edited_at)), lastTimestamp.current);
         return merged;
       });
+      if (accountID) setTimeout(() => void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore), 0);
       await markRead();
     } catch { /* Reopening or pull-to-refresh recovers if cursor sync is offline. */ }
     finally { syncBusy.current = false; }
-  }, [id, kind, markRead, me?.id, token]);
+  }, [accountID, hasMore, id, kind, markRead, token]);
   useFocusEffect(useCallback(() => {
     // Messages arrive over the socket. Keep cursor sync as a recovery path only
     // when realtime is down, so every open conversation does not poll forever.
@@ -229,6 +279,7 @@ export default function ConversationRoute() {
         return [...newMessages.filter(message => !currentIDs.has(message.id)), ...previous];
       });
       setHasMore(result.has_more ?? older.length > 0);
+      if (me?.id) setTimeout(() => void saveConversationCache(me.id, kind, id, messagesRef.current, result.has_more ?? older.length > 0), 0);
     } catch (err) {
       lastOlderCursor.current = null;
       setError(err instanceof Error ? err.message : 'Could not load older messages.');
@@ -432,7 +483,7 @@ export default function ConversationRoute() {
       </View>
     </Modal>
     {error ? <View style={styles.error}><InlineError message={error} retry={() => void load(true)}/></View> : null}
-    {loading ? <View style={styles.center}><Text style={styles.secondary}>Loading messages…</Text></View> : messages.length === 0 ? <View style={styles.center}><Text style={styles.emptyTitle}>This is the beginning</Text><Text style={styles.secondary}>Send a message to start the conversation.</Text></View> : <FlatList ref={listRef} inverted data={reversed} keyExtractor={item => item.id} renderItem={renderMessage} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" onScrollBeginDrag={() => { olderLoadArmed.current = true; }} onEndReached={() => { if (olderLoadArmed.current && hasMore) { olderLoadArmed.current = false; void loadOlder(); } }} onEndReachedThreshold={0.2} ListFooterComponent={olderLoading ? <Text style={styles.secondary}>Loading older messages…</Text> : undefined} />}
+    {loading ? <View style={styles.center}><Text style={styles.secondary}>Loading messages…</Text></View> : messages.length === 0 ? <View style={styles.center}><Text style={styles.emptyTitle}>This is the beginning</Text><Text style={styles.secondary}>Send a message to start the conversation.</Text></View> : <FlatList ref={listRef} inverted data={reversed} keyExtractor={item => item.id} renderItem={renderMessage} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" onContentSizeChange={() => { if (initialBottomPending.current && messages.length) { initialBottomPending.current = false; requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated: false })); } }} onScrollBeginDrag={() => { olderLoadArmed.current = true; }} onEndReached={() => { if (olderLoadArmed.current && hasMore) { olderLoadArmed.current = false; void loadOlder(); } }} onEndReachedThreshold={0.2} ListFooterComponent={olderLoading ? <Text style={styles.secondary}>Loading older messages…</Text> : undefined} />}
     {replyTo || editing ? <View style={styles.composerMode}><Text numberOfLines={1} style={styles.composerModeText}>{editing ? 'Editing your message' : `Replying to ${replyTo?.user?.display_name || 'member'}`}</Text><Pressable onPress={() => { setReplyTo(null); setEditing(null); setDraft(''); }}><Text style={styles.cancelMode}>Cancel</Text></Pressable></View> : null}
     {recorderState.isRecording ? <View style={pollStyles.recordingBanner}><Text style={pollStyles.recordingText}>● Recording voice message · {Math.floor(recorderState.durationMillis / 1000)}s</Text><Pressable accessibilityRole="button" accessibilityLabel="Stop recording and attach voice message" onPress={() => void toggleVoiceRecording()}><Text style={pollStyles.recordingStop}>Stop</Text></Pressable></View> : null}
     {attachments.length ? <View style={styles.attachmentTray}>{attachments.map((file, index) => <View key={`${file.uri}-${index}`} style={styles.attachmentPreview}>{file.type.startsWith('image/') ? <Image source={{ uri: file.uri }} style={styles.previewImage}/> : <View style={styles.previewVideo}><Text style={styles.previewVideoIcon}>{file.type.startsWith('video/') ? '▶' : file.type.startsWith('audio/') ? '♫' : '▧'}</Text></View>}<Pressable accessibilityRole="button" accessibilityLabel="Remove attachment" onPress={() => setAttachments(previous => previous.filter((_, itemIndex) => itemIndex !== index))} style={styles.removeAttachment}><Text style={styles.removeAttachmentText}>×</Text></Pressable><Text numberOfLines={1} style={styles.previewName}>{file.name}</Text></View>)}</View> : null}

@@ -72,7 +72,8 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     noteNetworkFailure();
     throw new ApiError('Could not connect to Orbyte. Check your connection and try again.', 0, 'NETWORK');
   }
-  noteNetworkRecovery();
+  if (response.status >= 500) noteNetworkFailure();
+  else noteNetworkRecovery();
 
   const raw = await response.text();
   let payload: unknown = null;
