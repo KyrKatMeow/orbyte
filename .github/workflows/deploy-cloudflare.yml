@@ -57,7 +57,7 @@ jobs:
       - name: Export shared React Native web client
         working-directory: shared-mobile
         env:
-          EXPO_PUBLIC_ORBYTE_BETA: '1'
+          EXPO_PUBLIC_ORBYTE_BETA: ${{ (github.event_name == 'pull_request' && github.event.pull_request.merged == true) && '0' || '1' }}
         run: npm run export:web
 
       - name: Stage Pages assets
