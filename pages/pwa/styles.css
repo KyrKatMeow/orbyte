@@ -36,3 +36,20 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:12px
 .plus-gift-card{padding:24px;text-align:center;max-width:440px;margin:32px auto}.plus-gift-card .gift-mark{width:64px;height:64px;display:grid;place-items:center;margin:0 auto 16px;border-radius:20px;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent);font-size:30px}.plus-gift-card .large-title{font-size:30px}
 .admin-log-item{padding:14px}.admin-log-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.admin-log-heading strong{overflow-wrap:anywhere}.admin-log-heading time,.admin-log-item small{color:var(--secondary);font-size:12px}.admin-log-item p{margin:8px 0;color:var(--secondary)}.admin-log-item small{display:block;margin:4px 0}.admin-log-item details{margin-top:10px}.admin-log-item summary{color:var(--accent);cursor:pointer}.admin-log-item pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--secondary);font-size:12px;background:var(--bg);border-radius:8px;padding:10px;max-height:300px;overflow:auto}
 
+
+/* Conversation wallpapers sit behind the translucent mobile chat surfaces. */
+.pwa-chat-background { --pwa-chat-wallpaper: none; background-color: var(--bg); background-image: var(--pwa-chat-wallpaper); background-size: cover; background-position: center; background-attachment: fixed; }
+.pwa-chat-background[data-chat-background="aurora"] { --pwa-chat-wallpaper: radial-gradient(ellipse at 30% 65%,#28747a 0%,transparent 58%),linear-gradient(145deg,#121a32,#183d49 55%,#252447); }
+.pwa-chat-background[data-chat-background="dusk"] { --pwa-chat-wallpaper: radial-gradient(ellipse at 72% 45%,#754b65 0%,transparent 60%),linear-gradient(145deg,#201b35,#462b46 65%,#252044); }
+.pwa-chat-background[data-chat-background="tide"] { --pwa-chat-wallpaper: radial-gradient(ellipse at 30% 75%,#305b83 0%,transparent 63%),linear-gradient(145deg,#101c31,#203950 65%,#182940); }
+.pwa-chat-background[data-chat-background-image="true"] { background-image: linear-gradient(180deg,rgba(8,12,24,.24),rgba(8,12,24,.5)),var(--chat-background-image); }
+.pwa-chat-background[data-chat-background] .toolbar,
+.pwa-chat-background[data-chat-background] .content.chat,
+.pwa-chat-background[data-chat-background] .messages,
+.pwa-chat-background[data-chat-background-image] .toolbar,
+.pwa-chat-background[data-chat-background-image] .content.chat,
+.pwa-chat-background[data-chat-background-image] .messages { background: transparent; }
+@media(prefers-reduced-transparency:reduce) {
+  .pwa-chat-background[data-chat-background] .toolbar,
+  .pwa-chat-background[data-chat-background-image] .toolbar { background: color-mix(in srgb,var(--surface) 78%,transparent); }
+}
