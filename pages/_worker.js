@@ -51,9 +51,15 @@ export default {
             const headers = applySecurityHeaders(new Headers(response.headers));
             const location = headers.get('Location');
             headers.delete('Location');
+            let safeMobileDestination = false;
+            try {
+                const target = new URL(location);
+                safeMobileDestination = target.origin === 'https://www.orbyte.fun' && target.pathname === '/pwa/' && !target.hash;
+            } catch {}
             // Preserve only path-relative redirects emitted by Pages assets. Absolute
-            // and protocol-relative redirects stay stripped to prevent open redirects.
-            if (location && location.startsWith('/') && !location.startsWith('//') && !location.includes('\\')) {
+            // redirects are stripped except for the fixed, canonical mobile client.
+            if (safeMobileDestination ||
+                location?.startsWith('/') && !location.startsWith('//') && !location.includes('\\')) {
                 headers.set('Location', location);
             }
             headers.set('X-Orbyte-Router', 'R318');
@@ -120,11 +126,13 @@ export default {
         }
 
         if (['GET', 'HEAD'].includes(method) && ['/mobile', '/mobile/', '/mobile.html'].includes(path)) {
-            const destination = new URL('/pwa/', url);
+            // The production PWA is served on www. Keeping this absolute avoids
+            // an apex /mobile → /pwa → /mobile redirect loop.
+            const destination = new URL('https://www.orbyte.fun/pwa/');
             destination.search = url.search;
             return secureResponse(new Response(null, {
                 status: 302,
-                headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' }
+                headers: { Location: destination.href, 'Cache-Control': 'no-store' }
             }), { 'X-Orbyte-Client': 'mobile-web' });
         }
 
