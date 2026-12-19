@@ -53,3 +53,66 @@ fieldset{min-width:0;border:1px solid var(--line);border-radius:12px;margin:12px
   .pwa-chat-background[data-chat-background] .toolbar,
   .pwa-chat-background[data-chat-background-image] .toolbar { background: color-mix(in srgb,var(--surface) 78%,transparent); }
 }
+
+/* Small, route-change transitions keep the mobile client feeling connected. */
+.shell.view-entering .content-inner,
+.screen.view-entering .screen-content { animation: orbyte-view-arrive 420ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes orbyte-view-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.shell.view-entering .toolbar { animation: orbyte-toolbar-arrive 320ms cubic-bezier(.22,1,.36,1) both; }
+@keyframes orbyte-toolbar-arrive {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+.shell.view-entering .wrapped-stat { animation: orbyte-view-arrive 420ms cubic-bezier(.22,1,.36,1) both; }
+.shell.view-entering .wrapped-stat:nth-child(2) { animation-delay: 45ms; }
+.shell.view-entering .wrapped-stat:nth-child(3) { animation-delay: 90ms; }
+.shell.view-entering .wrapped-stat:nth-child(4) { animation-delay: 135ms; }
+.shell.view-entering .account-section { animation: orbyte-section-arrive 340ms cubic-bezier(.22,1,.36,1) both; }
+.shell.view-entering .account-section:nth-of-type(2) { animation-delay: 35ms; }
+.shell.view-entering .account-section:nth-of-type(3) { animation-delay: 75ms; }
+.shell.view-entering .account-section:nth-of-type(4) { animation-delay: 115ms; }
+.shell.view-entering .account-section:nth-of-type(5) { animation-delay: 155ms; }
+@keyframes orbyte-section-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.account-profile { border: 1px solid color-mix(in srgb,var(--line) 75%,transparent); }
+.account-profile .row { padding: 18px; }
+.account-profile .avatar { width: 52px; height: 52px; border-radius: 17px; }
+.account-section { margin-top: 24px; }
+.account-section h3 { margin: 0 0 8px; padding-inline: 2px; font-size: 15px; font-weight: 650; }
+.account-section .card { margin: 0; }
+.account-signout { margin-top: 28px; }
+.admin-shell .content-inner { padding-bottom: 32px; }
+.admin-eyebrow { margin: 20px 0 0; font-size: 12px; font-weight: 600; }
+.admin-summary { display: flex; align-items: baseline; gap: 8px; padding: 16px; }
+.admin-summary strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.admin-summary span,.admin-filter label { color: var(--secondary); font-size: 13px; }
+.admin-filter { padding: 12px 14px 0; }
+.admin-filter label { display: block; padding: 0 2px; }
+.admin-filter .row { padding-inline: 0; }
+.admin-log-list { display: grid; gap: 8px; }
+.admin-log-item { margin: 0; padding: 14px 16px; }
+.admin-log-item details summary { color: var(--accent); }
+.christmas-campaign { padding: 18px; border: 1px solid color-mix(in srgb,var(--accent) 24%,var(--line)); }
+.campaign-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.campaign-heading .eyebrow { margin: 0 0 4px; color: var(--secondary); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.campaign-heading h3 { margin: 0; font-size: 19px; }
+.campaign-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 12px; background: color-mix(in srgb,var(--accent) 12%,var(--surface)); color: var(--accent); }
+.christmas-campaign > .hint { margin-top: 12px; }
+.campaign-counts { display: flex; gap: 24px; padding: 14px 0 4px; }
+.campaign-counts span { display: grid; gap: 3px; color: var(--secondary); font-size: 12px; }
+.campaign-counts strong { color: var(--text); font-size: 20px; font-variant-numeric: tabular-nums; }
+.campaign-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.pwa-chat-background.has-conversation-background { min-height: 100dvh; background-attachment: fixed; background-size: cover; background-position: center; }
+.pwa-chat-background.has-conversation-background .toolbar,
+.pwa-chat-background.has-conversation-background .content.chat,
+.pwa-chat-background.has-conversation-background .messages,
+.pwa-chat-background.has-conversation-background .composer { background-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .shell.view-entering .content-inner,
+  .screen.view-entering .screen-content,
+  .shell.view-entering .toolbar,
+  .shell.view-entering .wrapped-stat,
+  .shell.view-entering .account-section { animation: none; }
+}
