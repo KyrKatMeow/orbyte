@@ -7,6 +7,15 @@ import { User, useApp } from '../../core/state/app-context';
 import ByteAIWorker from '../../core/byte-ai/bridge';
 import { getByteAIWorkerPreference, setByteAIWorkerPreference, subscribeByteAIWorkerPreference } from '../../core/byte-ai/preferences';
 import { useEffect, useState } from 'react';
+import { api } from '../../core/api/client';
+
+type PresenceStatus = 'online' | 'idle' | 'dnd' | 'invisible';
+const presenceOptions: { value: PresenceStatus; label: string; detail: string; color: string }[] = [
+  { value: 'online', label: 'Online', detail: 'Visible and available', color: '#36b37e' },
+  { value: 'idle', label: 'Idle', detail: 'Appear away', color: '#e8a23a' },
+  { value: 'dnd', label: 'Do Not Disturb', detail: 'Mute notification sounds', color: '#ed5965' },
+  { value: 'invisible', label: 'Invisible', detail: 'Appear offline to others', color: '#858a98' },
+];
 
 type ProfileDetails = User & {
   status_text?: string | null;
@@ -21,10 +30,21 @@ type MenuItem = {
 };
 
 export default function SelfProfileRoute() {
-  const { me } = useApp();
+  const { me, token, reportError } = useApp();
   const [byteAIEnabled, setByteAIEnabled] = useState(false);
   const [byteAIAvailable] = useState(() => Platform.OS === 'ios' && ByteAIWorker.isAvailable());
   const [byteAIWorking, setByteAIWorking] = useState(false);
+  const [presence, setPresence] = useState<PresenceStatus>(() => presenceOptions.some(option => option.value === me?.presence_status) ? me!.presence_status as PresenceStatus : 'online');
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const [presenceBusy, setPresenceBusy] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!token) return () => { active = false; };
+    void api.get<{ status?: string }>('/api/presence/status', token).then(result => {
+      if (active && presenceOptions.some(option => option.value === result.status)) setPresence(result.status as PresenceStatus);
+    }).catch(error => { if (active) reportError(error); });
+    return () => { active = false; };
+  }, [token, reportError]);
   useEffect(() => {
     let active = true;
     const unsubscribe = subscribeByteAIWorkerPreference(value => {
@@ -36,6 +56,17 @@ export default function SelfProfileRoute() {
     return () => { active = false; unsubscribe(); };
   }, [me?.id]);
   const profile = me as ProfileDetails | null;
+  const selectedPresence = presenceOptions.find(option => option.value === presence) || presenceOptions[0];
+  async function changePresence(next: PresenceStatus) {
+    if (!token || presenceBusy || next === presence) { setPresenceOpen(false); return; }
+    const previous = presence;
+    setPresence(next);
+    setPresenceOpen(false);
+    setPresenceBusy(true);
+    try { await api.put('/api/presence/status', { status: next }, token); }
+    catch (error) { setPresence(previous); reportError(error); }
+    finally { setPresenceBusy(false); }
+  }
   const displayName = profile?.display_name || profile?.username || 'Orbyte';
   const staffRole = profile?.role?.toLowerCase();
   const canOpenAdmin = staffRole === 'owner' || staffRole === 'admin' || staffRole === 'moderator';
@@ -75,6 +106,27 @@ export default function SelfProfileRoute() {
           {profile?.about || profile?.bio ? <Text style={styles.bio}>{profile.about || profile.bio}</Text> : <Text style={styles.bioPlaceholder}>Add a few words about yourself.</Text>}
           {profile?.badges?.length ? <View style={styles.badges}>{profile.badges.slice(0, 5).map((badge, index) => <View key={`${badge}-${index}`} style={styles.badge}><Text style={styles.badgeText}>{badgeSymbol(badge)}</Text></View>)}</View> : null}
         </Surface>
+
+        <View>
+          <Text style={styles.sectionTitle}>Status</Text>
+          <Surface style={styles.menuCard} contentStyle={styles.statusContent}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Status: ${selectedPresence.label}`} accessibilityState={{ expanded: presenceOpen, disabled: presenceBusy }} disabled={presenceBusy} onPress={() => setPresenceOpen(value => !value)} style={styles.statusRow}>
+              <View style={[styles.presenceDot, { backgroundColor: selectedPresence.color }]} />
+              <View style={styles.statusCopy}>
+                <Text style={styles.menuTitle}>{selectedPresence.label}</Text>
+                <Text style={styles.statusDetail}>{selectedPresence.detail}</Text>
+              </View>
+              <Text style={styles.chevron}>{presenceOpen ? '⌃' : '›'}</Text>
+            </Pressable>
+            {presenceOpen ? <View style={styles.presenceOptions}>
+              {presenceOptions.map(option => <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ checked: presence === option.value, disabled: presenceBusy }} disabled={presenceBusy} onPress={() => void changePresence(option.value)} style={[styles.presenceOption, presence === option.value && styles.presenceOptionSelected]}>
+                <View style={[styles.presenceDot, { backgroundColor: option.color }]} />
+                <View style={styles.statusCopy}><Text style={styles.menuTitle}>{option.label}</Text><Text style={styles.statusDetail}>{option.detail}</Text></View>
+                {presence === option.value ? <Text style={styles.presenceCheck}>✓</Text> : null}
+              </Pressable>)}
+            </View> : null}
+          </Surface>
+        </View>
 
         <MenuSection title="Account" items={accountItems} />
         <MenuSection title="Messages" items={[
@@ -185,6 +237,15 @@ const styles = StyleSheet.create({
   sectionTitle: { color: '#9c9ca6', fontSize: 14, fontWeight: '700', marginTop: 9, marginBottom: 7, paddingHorizontal: 5 },
   menuCard: { borderRadius: 22, marginVertical: 4, backgroundColor: mobileTheme.surface },
   menuContent: { paddingHorizontal: 16, paddingVertical: 2 },
+  statusContent: { paddingHorizontal: 13, paddingVertical: 5 },
+  statusRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statusCopy: { flex: 1, minWidth: 0, gap: 3 },
+  statusDetail: { color: mobileTheme.muted, fontSize: 12 },
+  presenceDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: mobileTheme.surface },
+  presenceOptions: { paddingTop: 4, paddingBottom: 5, borderTopColor: 'rgba(150,150,160,0.17)', borderTopWidth: StyleSheet.hairlineWidth },
+  presenceOption: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 9, borderRadius: 13 },
+  presenceOptionSelected: { backgroundColor: mobileTheme.raised },
+  presenceCheck: { color: mobileTheme.accent, fontSize: 16, fontWeight: '800', paddingHorizontal: 5 },
   byteAIContent: { padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
   byteAIIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: `${mobileTheme.accent}22`, alignItems: 'center', justifyContent: 'center' },
   byteAICopy: { flex: 1, minWidth: 0, gap: 4 },

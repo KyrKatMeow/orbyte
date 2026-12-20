@@ -26613,6 +26613,27 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 </style>
 
     <meta name="orbyte-cosmetic-studio-build" content="r422-figma-cosmetic-editor">
+<style id="orbyte-presence-selector-style">
+#orbytePresenceBtn {position:absolute;right:0;top:50%;transform:translateY(-50%);width:23px;height:23px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center;padding:2px;z-index:3}
+#orbytePresenceBtn .orbyte-presence-mark {display:block;width:14px;height:14px;border:3px solid var(--bg-1);box-shadow:0 0 0 1px #0005;border-radius:50%;background:#23a55a}
+#orbytePresenceBtn[data-status="idle"] .orbyte-presence-mark,.orbyte-presence-indicator[data-status="idle"] {background:#f0b232}
+#orbytePresenceBtn[data-status="dnd"] .orbyte-presence-mark,.orbyte-presence-indicator[data-status="dnd"] {background:#f23f43}
+#orbytePresenceBtn[data-status="invisible"] .orbyte-presence-mark,.orbyte-presence-indicator[data-status="invisible"] {background:#80848e}
+#orbytePresenceBtn[data-status="online"] .orbyte-presence-mark,.orbyte-presence-indicator[data-status="online"] {background:#23a55a}
+#orbytePresenceMenu {position:fixed;z-index:2147483600;width:245px;padding:7px;background:#1e1f22;color:#f2f3f5;border:1px solid #41434a;border-radius:12px;box-shadow:0 16px 55px #000a;font:500 14px/1.3 system-ui,sans-serif}
+#orbytePresenceMenu[hidden]{display:none!important}
+#orbytePresenceMenu .orbyte-presence-heading{padding:9px 11px;color:#b5bac1;font-size:11px;font-weight:850;text-transform:uppercase}
+#orbytePresenceMenu button{width:100%;display:flex;align-items:center;gap:12px;background:transparent;color:inherit;border:0;border-radius:8px;text-align:left;padding:10px;cursor:pointer}
+#orbytePresenceMenu button:hover,#orbytePresenceMenu button[aria-checked="true"]{background:#3d4149}
+#orbytePresenceMenu button span:last-child{display:grid;gap:2px}
+#orbytePresenceMenu button small{color:#b5bac1;font-size:11px}
+.orbyte-presence-indicator{height:14px;width:14px;flex:0 0 14px;border:3px solid #2b2d31;border-radius:50%}
+.presence-dot.dnd{background:#f23f43}
+#orbyteMobilePresenceButton{width:100%;text-align:left;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:15px;display:flex;align-items:center;gap:13px;font:inherit;margin:12px 0;cursor:pointer}
+#orbyteMobilePresenceButton strong{flex:1}
+#orbyteMobilePresenceButton .orbyte-presence-indicator{border:2px solid var(--bg-1);width:15px;height:15px}
+#meMain{position:relative;padding-right:27px}
+</style>
 </head>
 <body>
 
@@ -67411,5 +67432,144 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
 })();
 </script>
 
+<script id="orbyte-presence-selector-v1">
+(() => {
+  'use strict';
+  if (window.__orbytePresenceSelectorV1) return;
+  window.__orbytePresenceSelectorV1 = true;
+  const KEY = 'orbyte_presence_preference_v1';
+  const choices = [
+    ['online','Online','Visible and available'],
+    ['idle','Idle','Appear away'],
+    ['dnd','Do Not Disturb','Mute notification sounds'],
+    ['invisible','Invisible','Appear offline to others']
+  ];
+  const valid = value => choices.some(row => row[0] === value);
+  const read = () => { try { return localStorage.getItem(KEY) || 'online'; } catch { return 'online'; } };
+  let selected = valid(read()) ? read() : 'online';
+  let menu;
+  let openedFrom;
+  const hasToken = () => { try { return !!localStorage.getItem('orbyte_auth_token'); } catch { return false; } };
+  const label = s => choices.find(row => row[0] === s)?.[1] || 'Online';
+  function setLocal(status) {
+    if (!valid(status)) return;
+    selected = status;
+    try { localStorage.setItem(KEY, status); } catch {}
+    document.querySelectorAll('#orbytePresenceBtn, #orbyteMobilePresenceButton').forEach(button => {
+      button.dataset.status = status;
+      button.setAttribute('aria-label','Set status (currently '+label(status)+')');
+      const title = button.querySelector('[data-presence-label]');
+      if (title) title.textContent = label(status);
+      const indicator = button.querySelector('.orbyte-presence-indicator');
+      if (indicator) indicator.dataset.status = status;
+    });
+    if (menu) menu.querySelectorAll('[data-presence-choice]').forEach(button =>
+      button.setAttribute('aria-checked',String(button.dataset.presenceChoice === status)));
+    // The own profile should reflect the chosen visible status immediately.
+    try { if (typeof state !== 'undefined' && state.me?.id) {
+      state.presence ||= {};
+      state.presence[state.me.id] = status === 'invisible' ? 'offline' : status;
+      state.me.presence_status = status === 'invisible' ? 'offline' : status;
+    }} catch {}
+  }
+  async function send(status) {
+    if (!hasToken()) return;
+    if (typeof api !== 'function') throw new Error('Orbyte is not ready yet.');
+    return api('/api/presence/status', { method:'PUT', body:{ status }, timeoutMs:12000 });
+  }
+  async function choose(status) {
+    const previous = selected;
+    setLocal(status);
+    close();
+    try {
+      await send(status);
+      try { if (typeof toast === 'function') toast('Status set to '+label(status)); } catch {}
+    } catch (error) {
+      setLocal(previous);
+      try { if (typeof toast === 'function') toast(error.message || 'Could not change status'); } catch {}
+      console.warn('Could not save Orbyte presence',error);
+    }
+  }
+  function close(){ if (menu) menu.hidden = true; openedFrom = null; }
+  function ensureMenu(){
+    if (menu) return menu;
+    menu = document.createElement('div');
+    menu.id = 'orbytePresenceMenu';
+    menu.hidden = true;
+    menu.setAttribute('role','menu');
+    menu.setAttribute('aria-label','Set your status');
+    const heading = document.createElement('div');
+    heading.className = 'orbyte-presence-heading'; heading.textContent = 'Set your status';
+    menu.append(heading);
+    for (const [status,name,description] of choices){
+      const button = document.createElement('button');
+      button.type='button'; button.dataset.presenceChoice=status;
+      button.setAttribute('role','menuitemradio'); button.setAttribute('aria-checked', String(status === selected));
+      const dot = document.createElement('span'); dot.className='orbyte-presence-indicator'; dot.dataset.status=status;
+      const words = document.createElement('span');
+      const strong = document.createElement('strong');strong.textContent=name;
+      const small = document.createElement('small');small.textContent=description;
+      words.append(strong,small);button.append(dot,words);
+      button.addEventListener('click',event=>{event.stopPropagation();void choose(status);});
+      menu.append(button);
+    }
+    document.body.append(menu);
+    return menu;
+  }
+  function open(button){
+    const popup = ensureMenu();
+    if (!popup.hidden && openedFrom === button) return close();
+    openedFrom=button; popup.hidden=false;
+    const rect=button.getBoundingClientRect();
+    const width=245, height=popup.offsetHeight || 240;
+    popup.style.left=Math.min(Math.max(8,rect.left),window.innerWidth-width-8)+'px';
+    popup.style.top=Math.max(8,Math.min(rect.top-height-10,window.innerHeight-height-8))+'px';
+    popup.querySelectorAll('[data-presence-choice]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.presenceChoice===selected)));
+  }
+  function mount(){
+    const own = document.querySelector('#meMain');
+    if (own && !document.querySelector('#orbytePresenceBtn')) {
+      const button=document.createElement('button');button.id='orbytePresenceBtn';
+      button.type='button';button.title='Change your status';
+      button.innerHTML='<span class="orbyte-presence-mark" aria-hidden="true"></span>';
+      own.append(button);
+    }
+    const you=document.querySelector('#mobileYouScroll');
+    if (you && !you.__orbytePresenceObserve) {
+      you.__orbytePresenceObserve = true;
+      new MutationObserver(() => {
+        if (!you.querySelector('#orbyteMobilePresenceButton')) queueMicrotask(mount);
+      }).observe(you, { childList: true });
+    }
+    if (you && !document.querySelector('#orbyteMobilePresenceButton')){
+      const button=document.createElement('button');button.type='button';button.id='orbyteMobilePresenceButton';
+      button.innerHTML='<span class="orbyte-presence-indicator" aria-hidden="true"></span><strong>Your status: <span data-presence-label></span></strong><span aria-hidden="true">▾</span>';
+      you.prepend(button);
+    }
+    setLocal(selected);
+  }
+  // Capture before legacy profile click handlers can interpret the status button as opening a profile.
+  document.addEventListener('click',event=>{
+    const button=event.target.closest?.('#orbytePresenceBtn,#orbyteMobilePresenceButton');
+    if (button) {event.preventDefault();event.stopImmediatePropagation();open(button);return;}
+    if (menu && !menu.contains(event.target)) close();
+    if (event.target.closest?.('[data-mobile-tab="you"]')) setTimeout(mount,90);
+  },true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+  window.addEventListener('resize',close);
+  async function syncFromServer(){
+    if (!hasToken() || typeof api !== 'function') return;
+    try { const result=await api('/api/presence/status',{timeoutMs:12000,orbyteNoCache:true});
+      if (valid(result?.status)) setLocal(result.status);
+    } catch (error) { console.warn('Could not fetch Orbyte presence',error); }
+  }
+  function init(){mount();void syncFromServer();
+    [450,1400,3500].forEach(delay=>setTimeout(mount,delay));
+    window.addEventListener('focus',()=>{mount();if(hasToken()) void syncFromServer();});
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
 </body>
 </html>
