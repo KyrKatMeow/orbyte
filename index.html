@@ -19586,19 +19586,22 @@ async function startApp() {
             await loadInvitePage();
             return true;
         }
-        // Start on Home; channel history loads only after an explicit selection.
-        state.mode = 'home';
-        state.serverId = null;
-        state.channelId = null;
-        state.dmId = null;
+        state.serverId = state.serverId && state.servers.some(server => server.id === state.serverId)
+            ? state.serverId
+            : state.servers[0]?.id;
+        state.channelId = state.channels.find(channel => channel.server_id === state.serverId && isServerMessageChannel(channel))?.id || null;
         $('#authScreen').classList.add('hidden');
         $('#inviteScreen').classList.add('hidden');
         $('#giftScreen')?.classList.add('hidden');
         $('#app').classList.remove('hidden');
         renderShell();
         hydrateSettings();
+        void loadGlobalEmojis().then(() => refreshCustomEmojiSurfaces()).catch(error => console.warn('Could not load your custom emojis', error));
         try {
-            renderHome();
+            if (state.serverId)
+                await selectServer(state.serverId);
+            else
+                renderHome();
         }
         catch (navigationError) {
             console.warn('Initial server could not be opened; falling back to Home', navigationError);
@@ -20826,8 +20829,9 @@ async function selectServer(serverId) {
     state.dmId = null;
     state.serverId = serverId;
     state.messages = [];
-    state.channelId = null;
-    state.members = [];
+    const first = state.channels.find(c => c.server_id === serverId && isServerMessageChannel(c));
+    if (!state.channels.some(c => c.id === state.channelId && c.server_id === serverId && isServerMessageChannel(c)))
+        state.channelId = first?.id || null;
     $('#homeBtn').classList.remove('active');
     $('#serverName').textContent = server.name;
     $('#serverSearchBtn').classList.remove('hidden');
@@ -20836,14 +20840,31 @@ async function selectServer(serverId) {
     setTimeout(() => maybeShowServerOnboarding(server), 150);
     renderChannels();
     updateHeaderCallButtons();
-    $('#memberList').replaceChildren();
-    document.body.classList.remove('mobile-chat-open');
-    state.viewKey = `server:none:${serverId}`;
-    setLucideIcon($('#channelKindIcon'), 'volume-2');
-    $('#channelName').textContent = 'Select a channel';
-    $('#messages').innerHTML = '<div class="empty">Choose a channel to load its messages.</div>';
-    setComposerAccess({ show: false, placeholder: 'Select a channel' });
-    publishCurrentView();
+    void loadServerExtras(serverId).catch(error => console.warn('Could not load server extras', error));
+    if (state.channelId) {
+        if (window.matchMedia('(max-width: 820px)').matches) {
+            document.body.classList.remove('mobile-chat-open');
+            renderChannels();
+            updateHeaderCallButtons();
+            loadMembers();
+        }
+        else {
+            await selectChannel(state.channelId);
+            loadMembers();
+        }
+    }
+    else {
+        state.viewKey = `server:none:${serverId}`;
+        setLucideIcon($('#channelKindIcon'), 'volume-2');
+        $('#channelName').textContent = 'Select a channel';
+        $('#messages').innerHTML = '<div class="empty">Select a text channel to chat or a voice channel to join a call.</div>';
+        setComposerAccess({
+            show: false,
+            placeholder: 'Select a channel'
+        });
+        publishCurrentView();
+        loadMembers();
+    }
 }
 
 function isServerMessageChannel(channel) {
@@ -21129,9 +21150,6 @@ async function selectChannel(channelId) {
     }
     renderChannels();
     updateHeaderCallButtons();
-    void loadMembers();
-    void loadServerExtras(state.serverId).catch(error => console.warn('Could not load server extras', error));
-    void loadGlobalEmojis().then(() => refreshCustomEmojiSurfaces()).catch(error => console.warn('Could not load your custom emojis', error));
     $('#channelKindIcon').textContent = '#';
     $('#channelName').textContent = channel.name;
     setComposerAccess({
@@ -58695,11 +58713,7 @@ html[data-theme="light"] {
         const card = q('#customThemeCard');
         if (!card)
             return;
-        // Billing data is loaded lazily; leave the saved theme untouched until then.
-        const plus = window.state?.me?.plus;
-        if (!plus)
-            return;
-        const active = Boolean(plus.active && plus.advanced_themes !== false);
+        const active = Boolean(window.state?.me?.plus?.active && window.state?.me?.plus?.advanced_themes !== false);
         card.classList.toggle('orbyte-plus-theme-lock', !active);
         let note = q('.orbyte-plus-theme-note', card);
         if (!active && !note) {
