@@ -8,13 +8,13 @@ import { useAppPalette } from '../../core/preferences/app-theme';
 
 export default function DMsRoute() {
   const palette = useAppPalette();
-  const { bootstrap, token, refresh, markDMRead } = useApp();
+  const { bootstrap, token, loadDMs, markDMRead } = useApp();
   const [query, setQuery] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
   const dms = (bootstrap?.dms || [])
     .filter(dm => `${dm.is_saved_messages ? 'Saved Messages' : ''} ${dm.display_name || ''} ${dm.username || ''} ${dm.last_message || ''}`.toLowerCase().includes(query.trim().toLowerCase()))
     .slice()
     .sort((a, b) => Number(b.updated_at || 0) - Number(a.updated_at || 0));
-  const reload = useCallback(async () => { setBusy(true); setError(null); try { await refresh(); } catch (err) { setError(err instanceof Error ? err.message : 'Could not refresh conversations.'); } finally { setBusy(false); } }, [refresh]);
+  const reload = useCallback(async () => { setBusy(true); setError(null); try { await loadDMs(); } catch (err) { setError(err instanceof Error ? err.message : 'Could not refresh conversations.'); } finally { setBusy(false); } }, [loadDMs]);
   useFocusEffect(useCallback(() => { void reload(); }, [reload]));
   function actions(dm: DM) {
     Alert.alert(dm.display_name || dm.username || 'Conversation', undefined, [
@@ -29,7 +29,7 @@ export default function DMsRoute() {
       await markDMRead(dm.id);
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not update this conversation.'); }
   }
-  async function close(dm: DM) { if (!token) return; try { await api.delete(`/api/dms/${encodeURIComponent(dm.id)}`, token); await refresh(); } catch (err) { setError(err instanceof Error ? err.message : 'Could not close this conversation.'); } }
+  async function close(dm: DM) { if (!token) return; try { await api.delete(`/api/dms/${encodeURIComponent(dm.id)}`, token); await loadDMs(); } catch (err) { setError(err instanceof Error ? err.message : 'Could not close this conversation.'); } }
   return <ScreenFrame><Header title="Messages" subtitle="Your conversations" onBack action={() => router.push('/new-message')} actionLabel="＋ New message"/><SearchField style={styles.search} placeholder="Search messages" value={query} onChangeText={setQuery}/>
     <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={reload} tintColor="#929aff"/>} contentContainerStyle={styles.content}>
       {error ? <InlineError message={error} retry={reload}/> : null}

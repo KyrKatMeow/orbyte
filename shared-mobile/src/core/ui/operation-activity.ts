@@ -15,6 +15,15 @@ export type OperationActivity = {
 let activity: OperationActivity | null = null;
 let nextID = 0;
 let lastNetworkFailure = 0;
+let lastNetworkSuccess = 0;
+const networkListeners = new Set<() => void>();
+
+export function subscribeNetworkStatus(listener: () => void) {
+  networkListeners.add(listener);
+  return () => { networkListeners.delete(listener); };
+}
+export function getNetworkStatus() { return { lastFailure: lastNetworkFailure, lastSuccess: lastNetworkSuccess }; }
+function notifyNetworkStatus() { for (const listener of networkListeners) listener(); }
 
 export function getOperationActivity() { return activity; }
 
@@ -36,7 +45,7 @@ export function showOperationNotice(text: string, phase: 'error' | 'info' = 'err
   Alert.alert(phase === 'info' ? 'Orbyte' : 'Something went wrong', text);
 }
 
-export function noteNetworkFailure() { lastNetworkFailure = Date.now(); }
-export function noteNetworkRecovery() { lastNetworkFailure = 0; }
+export function noteNetworkFailure() { lastNetworkFailure = Date.now(); notifyNetworkStatus(); }
+export function noteNetworkRecovery() { lastNetworkSuccess = Date.now(); if (lastNetworkFailure) { lastNetworkFailure = 0; notifyNetworkStatus(); } }
 export function isReconnecting() { return lastNetworkFailure > 0 && Date.now() - lastNetworkFailure < 90_000; }
 export function clearOperationActivity() { activity = null; }

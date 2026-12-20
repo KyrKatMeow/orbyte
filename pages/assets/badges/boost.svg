@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Server Boost badge">
+  <defs>
+    <linearGradient id="boost" x1="12" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9dde"/><stop offset=".52" stop-color="#f15fbc"/><stop offset="1" stop-color="#8f68ff"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="36" y1="28" x2="88" y2="98" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <path d="M64 7 76 18l17-1 7 16 16 8-1 18 9 14-10 14-2 18-18 5-12 13-17-7-17 7-12-13-18-5-2-18L6 83l9-14-1-18 16-8 7-16 17 1L64 7Z" fill="url(#boost)" filter="url(#glow)"/>
+  <path d="m64 23 8 8 12-1 5 11 11 6-1 12 6 10-7 10-1 12-12 4-8 9-12-5-12 5-8-9-12-4-1-12-7-10 6-10-1-12 11-6 5-11 12 1 8-8Z" fill="#262034" fill-opacity=".78" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+  <path d="m69 34-23 32h16l-4 27 25-37H66l3-22Z" fill="url(#shine)" stroke="#fff" stroke-opacity=".68" stroke-linejoin="round" stroke-width="2"/>
+  <path d="m33 28 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Zm62 50 2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#fff" fill-opacity=".9"/>
+</svg>

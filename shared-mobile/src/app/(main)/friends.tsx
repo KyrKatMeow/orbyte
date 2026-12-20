@@ -10,7 +10,7 @@ type FriendTab = 'friends' | 'requests' | 'messages' | 'sent' | 'suggestions';
 type FriendSuggestion = { id: string; username: string; display_name?: string; avatar_url?: string | null; mutual_count?: number };
 export default function FriendsRoute() {
   const params = useLocalSearchParams<{ add_friend?: string }>();
-  const { bootstrap, messageRequests, token, refresh } = useApp();
+  const { bootstrap, messageRequests, token, loadSocial } = useApp();
   const [showAdd, setShowAdd] = useState(Boolean(params.add_friend));
   const [tab, setTab] = useState<FriendTab>('friends'); const [query, setQuery] = useState(''); const [friendTag, setFriendTag] = useState(params.add_friend || '');
   const [busyID, setBusyID] = useState<string | null>(null); const [error, setError] = useState<string | null>(null); const [refreshing, setRefreshing] = useState(false);
@@ -20,13 +20,13 @@ export default function FriendsRoute() {
   async function addFriend() {
     if (!token || !friendTag.trim()) return;
     setError(null); setBusyID('add');
-    try { await api.post('/api/friends/requests', { tag: friendTag.trim() }, token); setFriendTag(''); await refresh(); }
+    try { await api.post('/api/friends/requests', { tag: friendTag.trim() }, token); setFriendTag(''); await loadSocial(); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not send friend request.'); }
     finally { setBusyID(null); }
   }
   async function answerFriend(id: string, requestID: string, accept: boolean) {
     if (!token) return; setBusyID(id); setError(null);
-    try { await api.post(`/api/friends/requests/${encodeURIComponent(requestID)}/${accept ? 'accept' : 'decline'}`, {}, token); await refresh(); }
+    try { await api.post(`/api/friends/requests/${encodeURIComponent(requestID)}/${accept ? 'accept' : 'decline'}`, {}, token); await loadSocial(); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not update friend request.'); }
     finally { setBusyID(null); }
   }
@@ -34,7 +34,7 @@ export default function FriendsRoute() {
     if (!token) return; setBusyID(request.id); setError(null);
     try {
       await api.post(`/api/message-requests/${encodeURIComponent(request.id)}/${accept ? 'accept' : 'decline'}`, {}, token);
-      await refresh();
+      await loadSocial();
       if (accept) {
         const user = request.user || request;
         router.push({ pathname: '/conversation/[kind]/[id]', params: { kind: 'dm', id: request.id, title: user.display_name || user.username || 'Direct Message' } });
@@ -46,13 +46,13 @@ export default function FriendsRoute() {
   async function messageUser(user: any) {
     if (!token) return;
     setBusyID(user.id); setError(null);
-    try { const response = await api.post<{ conversation_id: string }>('/api/dms', { user_id: user.user_id || user.id }, token); await refresh(); router.push({ pathname: '/conversation/[kind]/[id]', params: { kind: 'dm', id: response.conversation_id, title: user.display_name || user.username } }); }
+    try { const response = await api.post<{ conversation_id: string }>('/api/dms', { user_id: user.user_id || user.id }, token); router.push({ pathname: '/conversation/[kind]/[id]', params: { kind: 'dm', id: response.conversation_id, title: user.display_name || user.username } }); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not open direct message.'); }
     finally { setBusyID(null); }
   }
   async function removeFriend(user: any) {
     if (!token) return; setBusyID(user.id); setError(null);
-    try { await api.delete(`/api/friends/${encodeURIComponent(user.friendship_id || user.id)}`, token); await refresh(); }
+    try { await api.delete(`/api/friends/${encodeURIComponent(user.friendship_id || user.id)}`, token); await loadSocial(); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not remove friend.'); }
     finally { setBusyID(null); }
   }
@@ -66,16 +66,16 @@ export default function FriendsRoute() {
   const reload = useCallback(async () => {
     setRefreshing(true); setError(null);
     try {
-      await refresh();
+      await loadSocial();
       await loadSuggestions();
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not refresh friends.'); }
     finally { setRefreshing(false); }
-  }, [loadSuggestions, refresh]);
+  }, [loadSocial, loadSuggestions]);
   useFocusEffect(useCallback(() => { void reload(); }, [reload]));
   async function addSuggestedFriend(user: FriendSuggestion) {
     if (!token) return;
     setBusyID(user.id); setError(null);
-    try { await api.post('/api/friends/requests', { tag: user.username }, token); setSuggestions(previous => previous.filter(item => item.id !== user.id)); await refresh(); }
+    try { await api.post('/api/friends/requests', { tag: user.username }, token); setSuggestions(previous => previous.filter(item => item.id !== user.id)); await loadSocial(); }
     catch (err) { setError(err instanceof Error ? err.message : 'Could not send friend request.'); }
     finally { setBusyID(null); }
   }
