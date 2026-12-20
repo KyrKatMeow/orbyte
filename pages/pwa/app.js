@@ -740,10 +740,7 @@ class OrbyteApp extends HTMLElement {
     const wallpaper = background && !background.hidden ? safeImageURL(background.custom_url) : '';
     if (wallpaper) {
       shell.dataset.chatBackgroundImage = 'true';
-      shell.style.setProperty('--chat-background-image', `url("${wallpaper.replace(/["\\\\]/g, '\\\\    if (background && !background.hidden && ['aurora', 'dusk', 'tide'].includes(background.preset)) {
-      shell.dataset.chatBackground = background.preset;
-    } else delete shell.dataset.chatBackground;
-    const action = shell.querySelector('[data-action="chat-background"]');')}")`);
+      shell.style.setProperty('--chat-background-image', `url("${wallpaper.replace(/["\\]/g, '\\$&')}")`);
     } else {
       delete shell.dataset.chatBackgroundImage;
       shell.style.removeProperty('--chat-background-image');
