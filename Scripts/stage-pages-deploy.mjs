@@ -40,6 +40,9 @@ await cp(source, destination, {
 // desktop client remains the maintained root `index.html`. Overlay it into
 // the Pages artifact so the Worker can serve the intended desktop experience.
 await cp(path.resolve(root, 'index.html'), path.join(destination, 'index.html'));
+// The maintained mobile web shell also lives at the repository root. Overlay
+// it into the Pages artifact so `/mobile` can serve its current source.
+await cp(path.resolve(root, 'mobile.html'), path.join(destination, 'mobile.html'));
 await cp(path.resolve(root, 'sw.js'), path.join(destination, 'sw.js'));
 
 console.log(destination);

@@ -25,7 +25,7 @@ export default {
             "media-src 'self' data: blob: https:",
             "font-src 'self' data:",
             "connect-src 'self' https://api.orbyte.fun wss://api.orbyte.fun https://beta.api.orbyte.fun wss://beta.api.orbyte.fun https://api.github.com https://api.whop.com https://*.whop.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com",
-            "frame-src 'self' https://*.whop.com https://whop.com https://api.orbyte.fun https://beta.api.orbyte.fun",
+            "frame-src 'self' https://*.orbytechat.pages.dev https://*.whop.com https://whop.com https://api.orbyte.fun https://beta.api.orbyte.fun",
             "worker-src 'self' blob:",
             "manifest-src 'self'",
             "form-action 'self' https://*.whop.com https://whop.com",
@@ -116,24 +116,22 @@ export default {
             return secureResponse(shell, { 'Cache-Control': 'no-store', 'X-Orbyte-Beta': '1', 'X-Orbyte-Client': 'react-native-web' });
         }
 
-        // The explicit mobile links open the installable React Native Web app
-        // on beta only. Keep the desktop shell and legacy PWA assets available.
-        if (['GET', 'HEAD'].includes(method) && isBetaHost && ['/mobile', '/mobile/', '/mobile.html', '/pwa', '/pwa/', '/pwa/index.html'].includes(path)) {
-            return secureResponse(new Response(null, {
-                status: 302,
-                headers: { Location: `/rn/${url.search}`, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Client': 'react-native-web' });
-        }
-
+        // Keep the previous mobile web shell as the mobile entry point. The
+        // shared React Native client remains available directly at `/rn/`.
         if (['GET', 'HEAD'].includes(method) && ['/mobile', '/mobile/', '/mobile.html'].includes(path)) {
-            // The production PWA is served on www. Keeping this absolute avoids
-            // an apex /mobile → /pwa → /mobile redirect loop.
-            const destination = new URL('https://www.orbyte.fun/pwa/');
-            destination.search = url.search;
-            return secureResponse(new Response(null, {
-                status: 302,
-                headers: { Location: destination.href, 'Cache-Control': 'no-store' }
-            }), { 'X-Orbyte-Client': 'mobile-web' });
+            const mobileUrl = new URL(request.url);
+            // Pages canonicalizes `.html` paths back to the clean URL. Fetch
+            // the clean asset path here to avoid a worker-level redirect loop.
+            mobileUrl.pathname = '/mobile';
+            const response = await env.ASSETS.fetch(new Request(mobileUrl, {
+                method,
+                headers: request.headers,
+                redirect: 'manual'
+            }));
+            return secureResponse(response, {
+                'Cache-Control': 'no-store',
+                'X-Orbyte-Client': 'mobile-web-legacy'
+            });
         }
 
         const VENDOR = Object.freeze({
@@ -410,11 +408,6 @@ export default {
         }
         if (path === '/') return serveAppShell({ forceDesktop: isBetaHost });
         if (path === '/index.html') return serveAppShell();
-        if (path === '/mobile.html') {
-            const destination = new URL(isBetaHost ? '/rn/' : '/pwa/', url);
-            destination.search = url.search;
-            return wrapped(new Response(null, { status: 302, headers: { Location: `${destination.pathname}${destination.search}`, 'Cache-Control': 'no-store' } }), { 'X-Orbyte-Client': isBetaHost ? 'react-native-web' : 'mobile-web' });
-        }
         if (path === '/push-helper' || path === '/push-helper/') {
             const response = await fetchAssetFinal('/push-helper/index.html');
             return wrapped(response, { 'Cache-Control': 'no-store' });
