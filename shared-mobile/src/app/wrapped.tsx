@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { mobileTheme, ScreenFrame} from '../components/AppChrome';
 import { OrbyteImage } from '../components/OrbyteImage';
 import { api } from '../core/api/client';
@@ -8,6 +8,16 @@ import { DM, useApp } from '../core/state/app-context';
 
 type WrappedFriend = { id: string; display_name: string; username: string; avatar_url: string; message_count: number };
 type WrappedStats = { year: number; servers_joined: number; servers_created: number; messages_sent: number; days_on_orbyte: number; months_on_orbyte: number; best_friends: WrappedFriend[]; most_active_server: { id: string; name: string; message_count: number } | null };
+type ArchiveMonth = { month: string; available: boolean; deployed_at?: string; deployment_id?: string; web_url?: string; mobile_url?: string };
+const archiveMonths: ArchiveMonth[] = [
+  { month: '2026-07', available: true, deployed_at: '2026-07-31T18:03:24.346Z', deployment_id: '9bbb650d-631d-4314-854b-5605b2ae366c', web_url: 'https://9bbb650d.orbytechat.pages.dev/', mobile_url: 'https://9bbb650d.orbytechat.pages.dev/mobile.html' },
+  { month: '2026-08', available: true, deployed_at: '2026-08-31T19:11:42.388Z', deployment_id: '0a3c6c27-3fc5-42cf-8b52-434fbcf3bd45', web_url: 'https://0a3c6c27.orbytechat.pages.dev/', mobile_url: 'https://0a3c6c27.orbytechat.pages.dev/mobile.html' },
+  { month: '2026-09', available: true, deployed_at: '2026-09-29T18:50:27.718Z', deployment_id: '1eecc880-6144-4f9f-96d0-3f52966f6056', web_url: 'https://1eecc880.orbytechat.pages.dev/', mobile_url: 'https://1eecc880.orbytechat.pages.dev/mobile.html' },
+  { month: '2026-10', available: true, deployed_at: '2026-10-31T10:36:21.209Z', deployment_id: 'e51c9efb-c072-4c7f-9c17-0357a90ee83b', web_url: 'https://e51c9efb.orbytechat.pages.dev/', mobile_url: 'https://e51c9efb.orbytechat.pages.dev/mobile.html' },
+  { month: '2026-11', available: true, deployed_at: '2026-11-30T20:42:59.630Z', deployment_id: 'aa82019c-9c71-4d39-b97f-276905ba571b', web_url: 'https://aa82019c.orbytechat.pages.dev/', mobile_url: 'https://aa82019c.orbytechat.pages.dev/mobile.html' },
+  { month: '2026-12', available: true, deployed_at: '2026-12-20T08:56:57.427Z', deployment_id: '0274567f-4e5d-42a3-bcec-6e4372715e14', web_url: 'https://0274567f.orbytechat.pages.dev/', mobile_url: 'https://0274567f.orbytechat.pages.dev/mobile.html' },
+];
+const archiveMonthName = (value: string) => new Date(`${value}-01T12:00:00Z`).toLocaleDateString(undefined, { month: 'long', timeZone: 'UTC' });
 
 export default function Wrapped2026Route() {
   const { token, bootstrap } = useApp();
@@ -16,6 +26,7 @@ export default function Wrapped2026Route() {
   const [sharing, setSharing] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
   const [busyDM, setBusyDM] = useState('');
+  const [selectedArchiveMonth, setSelectedArchiveMonth] = useState('2026-12');
   const fade = useMemo(() => new Animated.Value(0), []);
   const slide = useMemo(() => new Animated.Value(18), []);
 
@@ -38,6 +49,7 @@ export default function Wrapped2026Route() {
     const friend = stats.best_friends[0];
     return `✨ My Orbyte Wrapped 2026 ✨\n${stats.messages_sent.toLocaleString()} messages · ${stats.servers_joined} servers joined · ${stats.servers_created} created${friend ? `\nMy best friend was ${friend.display_name} (${friend.message_count.toLocaleString()} messages together)` : ''}\nI’ve been on Orbyte for ${stats.days_on_orbyte.toLocaleString()} days.`;
   }, [stats]);
+  const selectedArchive = archiveMonths.find(item => item.month === selectedArchiveMonth) || archiveMonths[archiveMonths.length - 1];
 
   async function shareToDM(dm: DM) {
     if (!token) return;
@@ -70,6 +82,24 @@ export default function Wrapped2026Route() {
         {stats.best_friends[0] ? <Text style={styles.bestFriend}>Your best friend was {stats.best_friends[0].display_name} 💜</Text> : null}
       </View>
       {stats.most_active_server ? <View style={styles.feature}><View style={styles.flex}><Text style={styles.panelTitle}>YOUR BUSIEST SERVER</Text><Text style={styles.featureTitle}>{stats.most_active_server.name}</Text><Text style={styles.muted}>{stats.most_active_server.message_count.toLocaleString()} messages there</Text></View><Text style={styles.star}>✦</Text></View> : null}
+      <View style={styles.archiveSection}>
+        <Text style={styles.archiveEyebrow}>THE YEAR, BUILD BY BUILD</Text>
+        <Text style={styles.archiveTitle}>2026 has been a long year…</Text>
+        <Text style={styles.archiveIntro}>Open an original Orbyte client from each month saved in Cloudflare.</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.archiveRail} accessibilityLabel="2026 monthly build timeline">
+          {archiveMonths.map(item => <Pressable key={item.month} accessibilityRole="button" accessibilityLabel={`${archiveMonthName(item.month)} 2026${item.available ? ' build available' : ' build unavailable'}`} accessibilityState={{ selected: selectedArchiveMonth === item.month }} onPress={() => setSelectedArchiveMonth(item.month)} style={[styles.archiveMonth, selectedArchiveMonth === item.month && styles.archiveMonthSelected, !item.available && styles.archiveMonthMissing]}><View style={[styles.archiveDot, selectedArchiveMonth === item.month && styles.archiveDotSelected, !item.available && styles.archiveDotMissing]}/><Text style={[styles.archiveMonthText, selectedArchiveMonth === item.month && styles.archiveMonthTextSelected]}>{archiveMonthName(item.month).slice(0, 3)}</Text></Pressable>)}
+        </ScrollView>
+        <View style={styles.archiveCard}>
+          <View style={styles.archiveCardHead}><View style={[styles.archiveDot, selectedArchive.available && styles.archiveDotAvailable]}/><Text style={styles.archiveCardMeta}>{String(Number(selectedArchiveMonth.slice(5))).padStart(2, '0')} / 12 · 2026</Text></View>
+          <Text style={styles.archiveCardTitle}>{archiveMonthName(selectedArchiveMonth)}</Text>
+          {selectedArchive.available ? <>
+            <Text style={styles.archiveCardCopy}>Saved {new Date(selectedArchive.deployed_at!).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}. This opens the original client without changing its interface.</Text>
+            <View style={styles.archiveActions}><Pressable accessibilityRole="link" onPress={() => void Linking.openURL(selectedArchive.web_url!).catch(() => setError('Could not open the archived web build.'))} style={styles.archivePrimary}><Text style={styles.archivePrimaryText}>Open web build</Text></Pressable><Pressable accessibilityRole="link" onPress={() => void Linking.openURL(selectedArchive.mobile_url!).catch(() => setError('Could not open the archived mobile build.'))} style={styles.archiveSecondary}><Text style={styles.archiveSecondaryText}>Open mobile build</Text></Pressable></View>
+            <Text style={styles.archiveFootnote}>Cloudflare deployment {selectedArchive.deployment_id?.slice(0, 8)}</Text>
+          </> : <Text style={styles.archiveCardCopy}>No Orbyte deployment was saved in Cloudflare for this month.</Text>}
+        </View>
+        <Text style={styles.archiveNote}>Original builds open from their saved Cloudflare deployments.</Text>
+      </View>
       <Pressable accessibilityRole="button" style={styles.button} onPress={() => setSharing(value => !value)}><Text style={styles.buttonText}>{sharing ? 'Choose a chat below' : 'Share in an Orbyte chat'}</Text></Pressable>
       {sharing ? <View style={styles.panel}><Text style={styles.panelTitle}>SEND YOUR RECAP</Text>{(bootstrap?.dms || []).filter(dm => !dm.is_saved_messages).slice(0, 12).map(dm => <Pressable key={dm.id} disabled={Boolean(busyDM)} style={styles.dmRow} onPress={() => void shareToDM(dm)}><View style={styles.avatar}><OrbyteImage uri={dm.avatar_url} style={StyleSheet.absoluteFill}/></View><Text style={styles.friendName}>{dm.display_name || dm.username || 'Direct message'}</Text><Text style={styles.friendCount}>{busyDM === dm.id ? 'Sending…' : 'Share ›'}</Text></Pressable>)}{!bootstrap?.dms?.length ? <Text style={styles.muted}>Start a direct message before sharing your recap.</Text> : null}{shareStatus ? <Text style={styles.shareStatus}>{shareStatus}</Text> : null}</View> : null}
       <Pressable style={styles.copyButton} onPress={async () => { try { const Clipboard = await import('expo-clipboard'); await Clipboard.setStringAsync(shareText); setShareStatus('Your recap is copied and ready to share ✨'); } catch { setShareStatus(shareText); } }}><Text style={styles.copyText}>Copy a shareable recap</Text></Pressable>
@@ -120,5 +150,31 @@ const styles = StyleSheet.create({
   muted: { color: '#bbb8cc', fontSize: 13, lineHeight: 19 },
   shareStatus: { color: '#74e0c2', fontSize: 12, paddingTop: 6 },
   footer: { color: '#88869a', fontSize: 11, textAlign: 'center', paddingTop: 1 },
+  archiveSection: { marginTop: 12, padding: 16, borderRadius: 18, backgroundColor: '#22252b', borderWidth: StyleSheet.hairlineWidth, borderColor: '#ffffff20', gap: 9 },
+  archiveEyebrow: { color: '#aeb4c0', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  archiveTitle: { color: '#f4f5f7', fontSize: 25, lineHeight: 30, fontWeight: '600', letterSpacing: -0.5 },
+  archiveIntro: { color: '#b8bdc7', fontSize: 13, lineHeight: 19 },
+  archiveRail: { gap: 7, paddingVertical: 6 },
+  archiveMonth: { minWidth: 76, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 10, backgroundColor: '#2b2f36', borderWidth: StyleSheet.hairlineWidth, borderColor: '#ffffff18' },
+  archiveMonthSelected: { backgroundColor: '#29314a', borderColor: '#7185ff99' },
+  archiveMonthMissing: { opacity: 0.62 },
+  archiveDot: { width: 9, height: 9, borderRadius: 5, borderWidth: 1, borderColor: '#9198a4' },
+  archiveDotSelected: { borderWidth: 3, borderColor: '#7185ff', backgroundColor: '#fff' },
+  archiveDotMissing: { backgroundColor: 'transparent' },
+  archiveDotAvailable: { borderWidth: 0, backgroundColor: '#65bd91' },
+  archiveMonthText: { color: '#c0c5ce', fontSize: 12, fontWeight: '600' },
+  archiveMonthTextSelected: { color: '#fff' },
+  archiveCard: { padding: 15, borderRadius: 13, backgroundColor: '#191b20', borderWidth: StyleSheet.hairlineWidth, borderColor: '#ffffff16' },
+  archiveCardHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  archiveCardMeta: { color: '#8e95a0', fontSize: 11 },
+  archiveCardTitle: { marginTop: 8, color: '#f4f5f7', fontSize: 21, fontWeight: '600', letterSpacing: -0.3 },
+  archiveCardCopy: { marginTop: 6, color: '#b6bbc5', fontSize: 12, lineHeight: 18 },
+  archiveActions: { flexDirection: 'row', gap: 8, marginTop: 15 },
+  archivePrimary: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9, borderRadius: 10, backgroundColor: '#e8ebf3' },
+  archivePrimaryText: { color: '#17191e', fontSize: 12, fontWeight: '700' },
+  archiveSecondary: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 9, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: '#ffffff28', backgroundColor: '#292d34' },
+  archiveSecondaryText: { color: '#e1e4e9', fontSize: 12, fontWeight: '600' },
+  archiveFootnote: { marginTop: 10, color: '#858b95', fontSize: 10 },
+  archiveNote: { color: '#818792', fontSize: 10, lineHeight: 15 },
   flex: { flex: 1 },
 });

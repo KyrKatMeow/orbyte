@@ -5,6 +5,7 @@ on:
     branches: [beta]
     paths:
       - 'index.html'
+      - 'mobile.html'
       - 'pages/**'
       - 'shared-mobile/**'
       - 'workspace-site/**'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'mobile.html'
       - 'pages/**'
       - 'shared-mobile/**'
       - 'workspace-site/**'

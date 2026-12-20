@@ -13,7 +13,8 @@ import { API_BASE_URL, api, resolveMediaURL } from '../../../core/api/client';
 import { Channel, DM, Message, MessagePoll, Server, User, useApp } from '../../../core/state/app-context';
 import { normalizeMessage } from '../../../core/messages/normalize';
 import { beginOperationActivity, finishOperationActivity, showOperationNotice } from '../../../core/ui/operation-activity';
-import { isRealtimeConnected, subscribeRealtime } from '../../../core/realtime/client';
+import { connectRealtime, isRealtimeConnected, subscribeRealtime } from '../../../core/realtime/client';
+import { readConversationCache, saveConversationCache } from '../../../core/storage/local-cache';
 
 const wallpapers = {
   aurora: ['#121a32', '#245c63', '#252447'],
@@ -25,10 +26,11 @@ type BackgroundSettings = { preset: Wallpaper | null; hidden: boolean; can_edit:
 type BackgroundChange = { preset: Wallpaper | null } | { hidden: boolean };
 
 export default function ConversationRoute() {
-  const { startDMCall, joinVoiceChannel } = useCalls();
+  const { startDMCall, joinVoiceChannel, setIncomingMonitoring } = useCalls();
   const { kind: rawKind, id: rawID, title: routeTitle, serverId, messageId, messageTime } = useLocalSearchParams<{ kind: string; id: string; title?: string; serverId?: string; messageId?: string; messageTime?: string }>();
   const kind = rawKind === 'dm' ? 'dm' : 'channel'; const id = String(rawID || '');
   const { token, me, bootstrap, markDMRead, setActiveDM } = useApp();
+  const accountID = me?.id;
   const [webhookPermissionChannelID, setWebhookPermissionChannelID] = useState<string | null>(null);
   const specialChannel = kind === 'channel' ? bootstrap?.channels.find(channel => channel.id === id) : undefined;
   const isVoiceChannel = kind === 'channel' && ['voice', 'stage'].includes(String((specialChannel as any)?.channel_kind || specialChannel?.type || '').toLowerCase());
@@ -47,6 +49,10 @@ export default function ConversationRoute() {
   const { width } = useWindowDimensions();
   const tablet = width >= 720;
   const [messages, setMessages] = useState<Message[]>([]); const [draft, setDraft] = useState('');
+  const [composerSelection, setComposerSelection] = useState({ start: 0, end: 0 });
+  const [mentionRemoteUsers, setMentionRemoteUsers] = useState<User[]>([]);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const composerRef = useRef<any>(null);
   const [tabletChannels, setTabletChannels] = useState<Channel[]>([]);
   const [tabletCategories, setTabletCategories] = useState<{ id: string; server_id: string; name: string; position?: number }[]>([]);
   const [loading, setLoading] = useState(true); const [olderLoading, setOlderLoading] = useState(false); const [hasMore, setHasMore] = useState(true);
@@ -66,6 +72,11 @@ export default function ConversationRoute() {
   const recorderState = useAudioRecorderState(recorder);
   const [recordingBusy, setRecordingBusy] = useState(false);
   const listRef = useRef<FlatList<Message>>(null); const lastTypingAt = useRef(0); const lastTimestamp = useRef(0); const syncBusy = useRef(false);
+  const messagesRef = useRef<Message[]>(messages);
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+  const initialBottomPending = useRef(true);
+  const activeConversationRef = useRef(`${kind}:${id}`);
+  useEffect(() => { activeConversationRef.current = `${kind}:${id}`; }, [kind, id]);
   const olderLoadingRef = useRef(false); const lastOlderCursor = useRef<string | null>(null); const olderLoadArmed = useRef(false);
   const title = String(routeTitle || (kind === 'dm' ? 'Direct Message' : 'Channel'));
   const activeDM = kind === 'dm' ? bootstrap?.dms.find(dm => dm.id === id) : undefined;
@@ -89,6 +100,45 @@ export default function ConversationRoute() {
     for (const user of [...(bootstrap?.friends || []), ...messages.flatMap(message => message.user ? [message.user] : []), ...(me ? [me] : [])]) result.set(user.id, user);
     return [...result.values()];
   }, [bootstrap?.friends, me, messages]);
+  const activeReference = useMemo(() => {
+    const before = draft.slice(0, composerSelection.start);
+    const match = before.match(/(^|\s)(<)?([@#&])([^\n@#&>]*)$/);
+    return match ? { trigger: match[3] as '@' | '#' | '&', query: match[4], start: before.length - match[4].length - 1 - (match[2] ? 1 : 0) } : null;
+  }, [composerSelection.start, draft]);
+  useEffect(() => {
+    setMentionRemoteUsers([]);
+    if (activeReference?.trigger !== '@' || activeReference.query.trim().length < 2 || kind !== 'channel' || !serverId || !token) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void api.get<{ results?: User[] }>(`/api/search/members?q=${encodeURIComponent(activeReference.query)}&server_id=${encodeURIComponent(String(serverId))}`, token)
+        .then(result => { if (active) setMentionRemoteUsers(result.results || []); }).catch(() => undefined);
+    }, 180);
+    return () => { active = false; clearTimeout(timer); };
+  }, [activeReference?.query, activeReference?.trigger, kind, serverId, token]);
+  const referenceSuggestions = useMemo(() => {
+    if (!activeReference) return [];
+    const q = activeReference.query.toLocaleLowerCase();
+    if (activeReference.trigger === '@') {
+      const users = [...mentionRemoteUsers, ...knownUsers, ...(activeDM?.participants || []).map(user => ({ id: user.user_id, username: user.username, display_name: user.display_name, avatar_url: user.avatar_url }))];
+      const seen = new Set<string>();
+      return users.filter(user => {
+        const id = String(user.id || ('user_id' in user ? user.user_id : '') || '');
+        if (!id || seen.has(id) || !`${user.display_name || ''} ${user.username || ''}`.toLocaleLowerCase().includes(q)) return false;
+        seen.add(id); return true;
+      }).slice(0, 7).map(user => ({ trigger: '@' as const, id: String(user.id || ('user_id' in user ? user.user_id : '')), label: user.display_name || user.username, detail: user.username ? `@${user.username}` : 'Member' }));
+    }
+    if (activeReference.trigger === '#') return serverChannels.filter(channel => channel.name.toLocaleLowerCase().includes(q)).slice(0, 7).map(channel => ({ trigger: '#' as const, id: channel.id, label: channel.name, detail: 'Channel' }));
+    return messages.filter(message => String(message.content || '').toLocaleLowerCase().includes(q)).slice(-7).reverse().map(message => ({ trigger: '&' as const, id: message.id, label: String(message.content || 'Attachment').replace(/\s+/g, ' ').slice(0, 72), detail: `${message.user?.display_name || message.display_name || message.username || 'Member'} · message` }));
+  }, [activeDM?.participants, activeReference, knownUsers, mentionRemoteUsers, messages, serverChannels]);
+  function insertReference(item: { trigger: '@' | '#' | '&'; id: string }) {
+    if (!activeReference) return;
+    const marker = item.trigger === '@' ? '<@' : item.trigger === '#' ? '<#' : '<&';
+    const replacement = `${marker}${item.id}> `;
+    const next = draft.slice(0, activeReference.start) + replacement + draft.slice(composerSelection.start);
+    const cursor = activeReference.start + replacement.length;
+    setDraft(next); setComposerSelection({ start: cursor, end: cursor }); setMentionIndex(0);
+    requestAnimationFrame(() => composerRef.current?.focus());
+  }
   const messagePath = kind === 'dm' ? `/api/dms/${encodeURIComponent(id)}/messages` : `/api/channels/${encodeURIComponent(id)}/messages`;
   const reversed = useMemo(() => messages.slice().reverse(), [messages]);
   const backgroundPath = `${messagePath.slice(0, -'/messages'.length)}/background`;
@@ -138,23 +188,64 @@ export default function ConversationRoute() {
     setActiveDM(id);
     return () => setActiveDM(null);
   }, [id, kind, setActiveDM]));
+  useFocusEffect(useCallback(() => {
+    if (!token) return;
+    setIncomingMonitoring(true);
+    return () => setIncomingMonitoring(false);
+  }, [setIncomingMonitoring, token]));
+  useFocusEffect(useCallback(() => {
+    if (!token) return;
+    return connectRealtime(token);
+  }, [token]));
   const load = useCallback(async (initial = false) => {
-    if (!token || !id) return; if (initial) { setLoading(true); setError(null); }
+    if (!token || !id) return;
+    let cachedPromise: ReturnType<typeof readConversationCache> | null = null;
+    let cacheTimer: ReturnType<typeof setTimeout> | null = null;
+    if (initial) {
+      setError(null); initialBottomPending.current = true;
+      cachedPromise = accountID ? readConversationCache(accountID, kind, id) : Promise.resolve(null);
+      setLoading(true);
+      cacheTimer = setTimeout(() => {
+        if (activeConversationRef.current !== `${kind}:${id}`) return;
+        void cachedPromise?.then(cached => {
+          if (activeConversationRef.current !== `${kind}:${id}`) return;
+          if (!cached) return;
+          setMessages(cached.messages); setHasMore(cached.hasMore);
+          lastTimestamp.current = Math.max(0, ...cached.messages.map(message => stamp(message.created_at)));
+          initialBottomPending.current = true;
+          setLoading(false);
+        });
+      }, 3000);
+    }
     try {
       const before = kind === 'channel' && initial && messageId && Number(messageTime) > 0 ? `&before_ts=${encodeURIComponent(String(Number(messageTime) + 1))}` : '';
-      const result = await api.get<{ messages?: Message[]; has_more?: boolean }>(`${messagePath}?limit=48${before}`, token);
-      const ordered = (result.messages || []).map(message => normalizeMessage(message, me?.id)).sort((a, b) => stamp(a.created_at) - stamp(b.created_at));
-      setMessages(ordered); setHasMore(result.has_more ?? ordered.length >= 48); lastTimestamp.current = Math.max(0, ...ordered.map(message => stamp(message.created_at)));
+      const result = await api.get<{ messages?: Message[]; has_more?: boolean }>(`${messagePath}?limit=30${before}`, token);
+      if (cacheTimer) clearTimeout(cacheTimer);
+      const ordered = (result.messages || []).map(message => normalizeMessage(message, accountID)).sort((a, b) => stamp(a.created_at) - stamp(b.created_at));
+      initialBottomPending.current = Boolean(initial);
+      setMessages(ordered); setHasMore(result.has_more ?? ordered.length >= 30); lastTimestamp.current = Math.max(0, ...ordered.map(message => stamp(message.created_at)));
+      if (accountID) void saveConversationCache(accountID, kind, id, ordered, result.has_more ?? ordered.length >= 30);
       await markRead();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not load messages.'); }
-    finally { if (initial) setLoading(false); }
-  }, [id, kind, markRead, me?.id, messageId, messagePath, messageTime, token]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load messages.');
+      const cached = await cachedPromise;
+      if (!cached) { if (cacheTimer) clearTimeout(cacheTimer); if (initial) setLoading(false); }
+    } finally { /* If no server response arrives, the three-second timer reveals the saved page. */ }
+  }, [accountID, id, kind, markRead, messageId, messagePath, messageTime, token]);
   useFocusEffect(useCallback(() => { void load(true); return () => undefined; }, [load]));
+
+  useFocusEffect(useCallback(() => {
+    if (!accountID) return;
+    const timer = setInterval(() => {
+      void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore);
+    }, 10_000);
+    return () => clearInterval(timer);
+  }, [accountID, hasMore, id, kind]));
 
   useFocusEffect(useCallback(() => {
     const unsubscribe = subscribeRealtime(event => {
       if (event.type !== 'message.created' || event.kind !== kind || event.target_id !== id || !event.message) return;
-      const incoming = normalizeMessage(event.message as Message, me?.id);
+      const incoming = normalizeMessage(event.message as Message, accountID);
       setMessages(previous => {
         if (previous.some(message => message.id === incoming.id)) return previous;
         const position = previous.findIndex(message => stamp(message.created_at) > stamp(incoming.created_at));
@@ -162,9 +253,10 @@ export default function ConversationRoute() {
         return [...previous.slice(0, position), incoming, ...previous.slice(position)];
       });
       lastTimestamp.current = Math.max(lastTimestamp.current, stamp(incoming.created_at));
+      if (accountID) setTimeout(() => void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore), 0);
     });
     return unsubscribe;
-  }, [id, kind, me?.id]));
+  }, [accountID, hasMore, id, kind]));
 
   const sync = useCallback(async () => {
     if (!token || !id || syncBusy.current) return;
@@ -173,7 +265,7 @@ export default function ConversationRoute() {
       const result = await api.post<{ updates?: { kind: string; id: string; messages?: Message[] }[] }>('/api/sync/cursor', { views: [{ kind, id, after: lastTimestamp.current }] }, token);
       const update = result.updates?.find(item => item.kind === kind && item.id === id);
       if (!update?.messages?.length) return;
-      const incoming = update.messages.map(message => normalizeMessage(message, me?.id));
+      const incoming = update.messages.map(message => normalizeMessage(message, accountID));
       setMessages(previous => {
         const map = new Map(previous.map(message => [message.id, message]));
         // The cursor API uses an inclusive timestamp (`created_at >= after`),
@@ -193,10 +285,11 @@ export default function ConversationRoute() {
         lastTimestamp.current = incoming.reduce((cursor, message) => Math.max(cursor, stamp(message.created_at), stamp(message.edited_at)), lastTimestamp.current);
         return merged;
       });
+      if (accountID) setTimeout(() => void saveConversationCache(accountID, kind, id, messagesRef.current, hasMore), 0);
       await markRead();
     } catch { /* Reopening or pull-to-refresh recovers if cursor sync is offline. */ }
     finally { syncBusy.current = false; }
-  }, [id, kind, markRead, me?.id, token]);
+  }, [accountID, hasMore, id, kind, markRead, token]);
   useFocusEffect(useCallback(() => {
     // Messages arrive over the socket. Keep cursor sync as a recovery path only
     // when realtime is down, so every open conversation does not poll forever.
@@ -229,6 +322,7 @@ export default function ConversationRoute() {
         return [...newMessages.filter(message => !currentIDs.has(message.id)), ...previous];
       });
       setHasMore(result.has_more ?? older.length > 0);
+      if (me?.id) setTimeout(() => void saveConversationCache(me.id, kind, id, messagesRef.current, result.has_more ?? older.length > 0), 0);
     } catch (err) {
       lastOlderCursor.current = null;
       setError(err instanceof Error ? err.message : 'Could not load older messages.');
@@ -380,7 +474,7 @@ export default function ConversationRoute() {
         <View style={styles.messageBody}>
           {!grouped ? <View style={styles.authorLine}><Pressable onPress={() => (item.user?.id || item.user_id) && openUserProfile(item.user?.id || item.user_id!)}><Text style={styles.author}>{messageName(item)}</Text></Pressable><Text style={styles.time}>{formatTime(item.created_at)}</Text></View> : null}
           {item.reply_to_id ? <Text numberOfLines={1} style={styles.replyRef}>↩ {item.reply ? `${item.reply.display_name || 'Member'}: ${item.reply.content}` : 'Replied to a message'}</Text> : null}
-          {item.content ? <MentionText content={item.content} users={knownUsers} channels={serverChannels} onUserPress={(label, userID) => void openMentionedUser(label, userID)} onChannelPress={openChannelMention}/> : null}
+          {item.content ? <MentionText content={item.content} users={knownUsers} channels={serverChannels} messages={messages} onUserPress={(label, userID) => void openMentionedUser(label, userID)} onChannelPress={openChannelMention}/> : null}
           {item.poll ? <PollCard poll={item.poll} disabled={pollBusy} onVote={optionID => void votePoll(item.poll!, optionID)}/> : null}
           {item.attachments?.map((file, fileIndex) => file.content_type?.startsWith('image/') ? <OrbyteImage key={file.id || fileIndex} uri={file.url} style={styles.attachmentImage} resizeMode="cover"/> : file.content_type?.startsWith('audio/') ? <VoiceAttachment key={file.id || fileIndex} url={file.url} name={file.name || 'Voice message'}/> : <Pressable key={file.id || fileIndex} style={styles.fileCard} onPress={() => void Share.share({ url: file.url, message: file.name || file.url })}><Text style={styles.fileName}>▧  {file.name || 'Open attachment'}</Text>{file.size ? <Text style={styles.fileMeta}>{formatBytes(file.size)}</Text> : null}</Pressable>)}
           {item.reactions?.length ? <View style={styles.reactions}>{item.reactions.map(reaction => <Pressable key={reaction.emoji} onPress={() => void react(item, reaction.emoji)} style={[styles.reaction, reaction.me && styles.reactionMine]}><Text style={styles.reactionText}>{reaction.emoji} {reaction.count}</Text></Pressable>)}</View> : null}
@@ -432,11 +526,12 @@ export default function ConversationRoute() {
       </View>
     </Modal>
     {error ? <View style={styles.error}><InlineError message={error} retry={() => void load(true)}/></View> : null}
-    {loading ? <View style={styles.center}><Text style={styles.secondary}>Loading messages…</Text></View> : messages.length === 0 ? <View style={styles.center}><Text style={styles.emptyTitle}>This is the beginning</Text><Text style={styles.secondary}>Send a message to start the conversation.</Text></View> : <FlatList ref={listRef} inverted data={reversed} keyExtractor={item => item.id} renderItem={renderMessage} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" onScrollBeginDrag={() => { olderLoadArmed.current = true; }} onEndReached={() => { if (olderLoadArmed.current && hasMore) { olderLoadArmed.current = false; void loadOlder(); } }} onEndReachedThreshold={0.2} ListFooterComponent={olderLoading ? <Text style={styles.secondary}>Loading older messages…</Text> : undefined} />}
+    {loading ? <View style={styles.center}><Text style={styles.secondary}>Loading messages…</Text></View> : messages.length === 0 ? <View style={styles.center}><Text style={styles.emptyTitle}>This is the beginning</Text><Text style={styles.secondary}>Send a message to start the conversation.</Text></View> : <FlatList ref={listRef} inverted data={reversed} keyExtractor={item => item.id} renderItem={renderMessage} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled" onContentSizeChange={() => { if (initialBottomPending.current && messages.length) { initialBottomPending.current = false; requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated: false })); } }} onScrollBeginDrag={() => { olderLoadArmed.current = true; }} onEndReached={() => { if (olderLoadArmed.current && hasMore) { olderLoadArmed.current = false; void loadOlder(); } }} onEndReachedThreshold={0.2} ListFooterComponent={olderLoading ? <Text style={styles.secondary}>Loading older messages…</Text> : undefined} />}
     {replyTo || editing ? <View style={styles.composerMode}><Text numberOfLines={1} style={styles.composerModeText}>{editing ? 'Editing your message' : `Replying to ${replyTo?.user?.display_name || 'member'}`}</Text><Pressable onPress={() => { setReplyTo(null); setEditing(null); setDraft(''); }}><Text style={styles.cancelMode}>Cancel</Text></Pressable></View> : null}
     {recorderState.isRecording ? <View style={pollStyles.recordingBanner}><Text style={pollStyles.recordingText}>● Recording voice message · {Math.floor(recorderState.durationMillis / 1000)}s</Text><Pressable accessibilityRole="button" accessibilityLabel="Stop recording and attach voice message" onPress={() => void toggleVoiceRecording()}><Text style={pollStyles.recordingStop}>Stop</Text></Pressable></View> : null}
     {attachments.length ? <View style={styles.attachmentTray}>{attachments.map((file, index) => <View key={`${file.uri}-${index}`} style={styles.attachmentPreview}>{file.type.startsWith('image/') ? <Image source={{ uri: file.uri }} style={styles.previewImage}/> : <View style={styles.previewVideo}><Text style={styles.previewVideoIcon}>{file.type.startsWith('video/') ? '▶' : file.type.startsWith('audio/') ? '♫' : '▧'}</Text></View>}<Pressable accessibilityRole="button" accessibilityLabel="Remove attachment" onPress={() => setAttachments(previous => previous.filter((_, itemIndex) => itemIndex !== index))} style={styles.removeAttachment}><Text style={styles.removeAttachmentText}>×</Text></Pressable><Text numberOfLines={1} style={styles.previewName}>{file.name}</Text></View>)}</View> : null}
-    <View style={styles.composer}>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel="Add attachment or poll" onPress={() => setShowAttachmentMenu(true)} style={styles.attach}><Text style={styles.attachText}>＋</Text></Pressable> : null}<TextInput style={styles.input} multiline placeholder={kind === 'dm' ? 'Message' : `Message #${title}`} placeholderTextColor="#83838d" value={draft} onChangeText={value => { setDraft(value); void typing(); }} onSubmitEditing={event => { if (!event.nativeEvent.text.includes('\n')) void send(); }} blurOnSubmit={false}/>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel={recorderState.isRecording ? 'Stop voice recording' : 'Record voice message'} disabled={recordingBusy || sending} onPress={() => void toggleVoiceRecording()} style={[pollStyles.voiceButton, recorderState.isRecording && pollStyles.voiceButtonActive]}><Text style={pollStyles.voiceSymbol}>{recorderState.isRecording ? '■' : '♫'}</Text></Pressable> : null}<Pressable disabled={(!draft.trim() && !attachments.length) || sending || recorderState.isRecording} onPress={() => void send()} style={[styles.send, ((!draft.trim() && !attachments.length) || sending || recorderState.isRecording) && styles.sendDisabled]}><Text style={styles.sendText}>{sending ? '…' : '➤'}</Text></Pressable></View>
+    {activeReference && referenceSuggestions.length ? <View accessibilityLabel="Mention suggestions" style={{ maxHeight: 230, marginHorizontal: 10, marginBottom: 5, padding: 5, borderRadius: 14, backgroundColor: mobileTheme.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: mobileTheme.border }}>{referenceSuggestions.map((item, index) => <Pressable key={`${item.trigger}:${item.id}`} accessibilityRole="button" onPress={() => insertReference(item)} style={{ minHeight: 42, borderRadius: 9, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: index === mentionIndex ? '#6877ff24' : 'transparent' }}><Text style={{ width: 25, color: mobileTheme.accent, fontWeight: '800', textAlign: 'center' }}>{item.trigger}</Text><View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: mobileTheme.text, fontSize: 13, fontWeight: '700' }}>{item.label}</Text><Text numberOfLines={1} style={{ color: mobileTheme.muted, fontSize: 10 }}>{item.detail}</Text></View></Pressable>)}</View> : null}
+    <View style={styles.composer}>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel="Add attachment or poll" onPress={() => setShowAttachmentMenu(true)} style={styles.attach}><Text style={styles.attachText}>＋</Text></Pressable> : null}<TextInput ref={composerRef} style={styles.input} multiline placeholder={kind === 'dm' ? 'Message' : `Message #${title}`} placeholderTextColor="#83838d" value={draft} onChangeText={value => { setDraft(value); void typing(); }} onSelectionChange={event => setComposerSelection(event.nativeEvent.selection)} onKeyPress={event => { const key = event.nativeEvent.key; if (activeReference && referenceSuggestions.length && (key === 'ArrowDown' || key === 'ArrowUp')) setMentionIndex(index => (index + (key === 'ArrowDown' ? 1 : -1) + referenceSuggestions.length) % referenceSuggestions.length); else if (activeReference && referenceSuggestions.length && key === 'Enter') { insertReference(referenceSuggestions[mentionIndex]); } }} onSubmitEditing={event => { if (!event.nativeEvent.text.includes('\n')) void send(); }} blurOnSubmit={false}/>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel={recorderState.isRecording ? 'Stop voice recording' : 'Record voice message'} disabled={recordingBusy || sending} onPress={() => void toggleVoiceRecording()} style={[pollStyles.voiceButton, recorderState.isRecording && pollStyles.voiceButtonActive]}><Text style={pollStyles.voiceSymbol}>{recorderState.isRecording ? '■' : '♫'}</Text></Pressable> : null}<Pressable disabled={(!draft.trim() && !attachments.length) || sending || recorderState.isRecording} onPress={() => void send()} style={[styles.send, ((!draft.trim() && !attachments.length) || sending || recorderState.isRecording) && styles.sendDisabled]}><Text style={styles.sendText}>{sending ? '…' : '➤'}</Text></Pressable></View>
     </KeyboardAvoidingView>
     <Modal visible={Boolean(actionMessage)} transparent animationType="fade" onRequestClose={() => setActionMessage(null)}>
       <View style={pollStyles.modalScrim}>
@@ -562,8 +657,8 @@ function formatTime(value?: number) { if (!value) return ''; return new Date(sta
 function formatBytes(value: number) { return value < 1024 * 1024 ? `${Math.round(value / 1024)} KB` : `${(value / (1024 * 1024)).toFixed(1)} MB`; }
 async function apiRequestReaction(path: string, method: 'POST' | 'DELETE', emoji: string, token: string) { return api[method.toLowerCase() as 'post' | 'delete'](path, ...(method === 'POST' ? [{ emoji }, token] : [token, { emoji }]) as any); }
 
-type Mention = { start: number; end: number; label: string; kind: 'user' | 'channel' | 'special'; id?: string };
-function MentionText({ content, users, channels, onUserPress, onChannelPress }: { content: string; users: User[]; channels: Channel[]; onUserPress: (label: string, id?: string) => void; onChannelPress: (channel: Channel) => void }) {
+type Mention = { start: number; end: number; label: string; display?: string; kind: 'user' | 'channel' | 'special'; id?: string };
+function MentionText({ content, users, channels, messages, onUserPress, onChannelPress }: { content: string; users: User[]; channels: Channel[]; messages: Message[]; onUserPress: (label: string, id?: string) => void; onChannelPress: (channel: Channel) => void }) {
   const mentions: Mention[] = [];
   const addMatches = (label: string, kind: Mention['kind'], id?: string) => {
     if (!label.trim()) return;
@@ -583,6 +678,14 @@ function MentionText({ content, users, channels, onUserPress, onChannelPress }: 
     if (discriminator) addMatches(`${user.username}#${discriminator}`, 'user', user.id);
   }
   for (const channel of channels) addMatches(channel.name.replace(/^#/, ''), 'channel', channel.id);
+  for (const match of content.matchAll(/<([@#&])([^>\s]{1,128})>/g)) {
+    const token = match[0]; const id = match[2]; const kind = match[1] === '@' ? 'user' : match[1] === '#' ? 'channel' : 'special';
+    const user = kind === 'user' ? users.find(item => item.id === id) : undefined;
+    const channel = kind === 'channel' ? channels.find(item => item.id === id) : undefined;
+    const message = match[1] === '&' ? messages.find(item => item.id === id) : undefined;
+    const label = user?.display_name || user?.username || channel?.name || message?.content?.replace(/\s+/g, ' ').slice(0, 62) || (kind === 'special' ? `Message ${id.slice(0, 8)}` : id);
+    mentions.push({ start: match.index || 0, end: (match.index || 0) + token.length, label, display: `${match[1]}${label}`, kind, id });
+  }
   const unresolved = /(^|[\s([{])(@[\p{L}\p{N}_.-]+(?:#\d{4})?)(?=$|[\s.,!?;:)}\]])/gu;
   for (const match of content.matchAll(unresolved)) {
     const label = match[2] || '';
@@ -606,7 +709,7 @@ function MentionText({ content, users, channels, onUserPress, onChannelPress }: 
     const onPress = mention.kind === 'channel'
       ? () => { const channel = channels.find(item => item.id === mention.id); if (channel) onChannelPress(channel); }
       : mention.kind === 'user' ? () => onUserPress(mention.label, mention.id) : undefined;
-    return <Text key={index} accessibilityRole={onPress ? 'link' : undefined} onPress={onPress} style={styles.inlineMention}>{part.text}</Text>;
+    return <Text key={index} accessibilityRole={onPress ? 'link' : undefined} onPress={onPress} style={styles.inlineMention}>{mention.display || part.text}</Text>;
   })}</Text>;
 }
 
