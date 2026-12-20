@@ -7994,12 +7994,12 @@ html[data-theme="light"] .diamond-shop-preview, html[data-theme="light"] .diamon
   }
 }
 </style>
-  <link rel="apple-touch-icon" href="https://orbytechat.pages.dev/assets/icon.png">
-  <link rel="icon" type="image/png" href="https://orbytechat.pages.dev/assets/icon.png">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
+  <link rel="icon" type="image/png" href="/assets/icon.png">
 
 <link rel="preconnect" href="https://orbytechat.pages.dev">
 <link rel="dns-prefetch" href="//orbytechat.pages.dev">
-<link rel="apple-touch-icon" href="https://orbytechat.pages.dev/assets/icon.png">
+<link rel="apple-touch-icon" href="/assets/icon.png">
 <meta name="theme-color" content="#1E1F22">
 
 
@@ -15194,7 +15194,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 
     <meta name="orbyte-cosmetic-studio-build" content="r422-figma-cosmetic-editor">
 <link rel="stylesheet" href="/orbyte-conversation.css?v=1">
-<link rel="stylesheet" href="/orbyte-refined-ui.css?v=20261213r1">
+<link rel="stylesheet" href="/orbyte-refined-ui.css?v=20261220-ios-material">
 <style id="orbyte-presence-selector-style">
 #orbytePresenceBtn {position:absolute;right:0;top:50%;transform:translateY(-50%);width:23px;height:23px;border:0;border-radius:50%;background:transparent;cursor:pointer;display:grid;place-items:center;padding:2px;z-index:3}
 #orbytePresenceBtn .orbyte-presence-mark {display:block;width:14px;height:14px;border:3px solid var(--bg-1);box-shadow:0 0 0 1px #0005;border-radius:50%;background:#23a55a}
@@ -15234,7 +15234,7 @@ void 0;
 </script>
     <section id="sessionSplash" class="session-splash hidden" aria-label="Opening Orbyte">
         <div class="session-splash-logo">
-            <img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte">
+            <img src="/assets/icon.png" alt="Orbyte">
             <span class="session-splash-ring"></span>
         </div>
         <strong>Orbyte</strong>
@@ -15249,11 +15249,39 @@ void 0;
         </div>
     </section>
 
-    <section id="authScreen" class="auth-screen">
-        <div class="auth-card">
+    <section id="authScreen" class="auth-screen public-home-mode">
+        <main id="publicHome" class="public-home" aria-labelledby="publicHomeTitle">
+            <header class="public-home-nav">
+                <a class="public-home-brand" href="/" aria-label="Orbyte home"><img src="/assets/icon.png" alt=""><strong>Orbyte</strong></a>
+                <div class="public-home-actions"><button id="publicLoginBtn" class="home-login" type="button">Log in</button><button id="publicSignupBtn" class="home-signup" type="button">Create account</button></div>
+            </header>
+            <section class="public-home-hero">
+                <div class="public-home-copy">
+                    <p class="public-home-eyebrow"><span></span> Your people, in orbit</p>
+                    <h1 id="publicHomeTitle">A place for your communities.</h1>
+                    <p class="public-home-lede">Talk with friends, find your people, and make a home for the things you love.</p>
+                    <div class="public-home-cta"><button id="publicHomeSignupBtn" class="home-signup" type="button">Create your account <i data-lucide="arrow-up-right" class="lucide-ui-icon" aria-hidden="true"></i></button><button id="publicHomeLoginBtn" class="home-login" type="button">I already have an account</button></div>
+                    <div class="public-home-traits"><span><i data-lucide="messages-square" class="lucide-ui-icon" aria-hidden="true"></i> Conversations</span><span><i data-lucide="users-round" class="lucide-ui-icon" aria-hidden="true"></i> Communities</span><span><i data-lucide="sparkles" class="lucide-ui-icon" aria-hidden="true"></i> Your space</span></div>
+                </div>
+                <div class="public-home-art" aria-label="Illustration of the Orbyte app">
+                    <div class="home-window">
+                        <div class="home-window-top"><span class="home-dots"><i></i><i></i><i></i></span><span>Orbyte</span><span class="home-window-status"><i></i> your space</span></div>
+                        <div class="home-window-body">
+                            <aside class="home-server-rail" aria-hidden="true"><b>O</b><i></i><i></i><i></i></aside>
+                            <section class="home-channel-list"><strong>Your communities</strong><span class="home-server selected"><b>✳</b><span>Little corners</span></span><span class="home-server"><b>♫</b><span>Music friends</span></span><span class="home-server"><b>⌂</b><span>Weekend plans</span></span><div class="home-channel-rule"></div><small>CHANNELS</small><span class="home-channel"># general</span><span class="home-channel"># share-a-song</span><span class="home-channel"># photos</span></section>
+                            <section class="home-chat-preview"><div class="home-chat-head"><span><b>#</b> general</span><i>•••</i></div><div class="home-chat-messages"><div class="home-day">TODAY</div><div class="home-message"><b class="home-avatar lavender">M</b><span><strong>Morgan <small>10:42</small></strong><em>Found a little place for all of us ✨</em></span></div><div class="home-message"><b class="home-avatar green">J</b><span><strong>Jamie <small>10:44</small></strong><em>Already feels like home.</em></span></div><div class="home-message"><b class="home-avatar blue">A</b><span><strong>Alex <small>10:45</small></strong><em>Welcome in, everyone 🌙</em></span></div></div><div class="home-compose"><span>Message #general</span><b>↑</b></div></section>
+                        </div>
+                    </div>
+                    <div class="home-float-card"><span class="home-float-mark"><i data-lucide="heart" class="lucide-ui-icon" aria-hidden="true"></i></span><span><strong>Made for your people</strong><small>Friends · chats · communities</small></span></div>
+                </div>
+            </section>
+            <footer class="public-home-footer"><span>Orbyte</span><span>Make a little room for connection.</span><nav aria-label="Policies"><button type="button" data-open-legal="tos">Terms</button><button type="button" data-open-legal="privacy">Privacy</button></nav></footer>
+        </main>
+        <div class="auth-card hidden">
+            <button id="authBackHome" class="auth-back-home" type="button"><i data-lucide="arrow-left" class="lucide-ui-icon" aria-hidden="true"></i> Home</button>
             <div class="auth-logo">
                 <div class="logo-mark">
-                    <img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte">
+                    <img src="/assets/icon.png" alt="Orbyte">
                 </div>
                 <div>
                     <h1>Orbyte</h1>
@@ -15573,7 +15601,7 @@ void 0;
             <header class="restricted-top">
                 <div class="restricted-brand">
                     <div class="logo-mark">
-                        <img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte">
+                        <img src="/assets/icon.png" alt="Orbyte">
                     </div>
                     <div>
                         <h1>Orbyte Safety &amp; Appeals</h1>
@@ -15642,7 +15670,7 @@ void 0;
         <div class="as-shell">
             <header class="as-header">
                 <div class="as-brand">
-                    <div class="as-brand-logo"><img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte"></div>
+                    <div class="as-brand-logo"><img src="/assets/icon.png" alt="Orbyte"></div>
                     <div><h1>Orbyte Account Standing</h1><p>Restricted account access and appeals</p></div>
                 </div>
                 <div class="as-account">
@@ -15681,7 +15709,7 @@ void 0;
     <section id="app" class="app-shell hidden">
         <nav class="guild-rail">
             <button id="homeBtn" class="guild home active" title="Friends & DMs">
-                <img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte">
+                <img src="/assets/icon.png" alt="Orbyte">
             </button>
             <div id="dmRailList" class="dm-rail-list" aria-label="Direct messages"></div>
             <div class="rail-separator"></div>
@@ -16170,10 +16198,10 @@ void 0;
                         <div class="diamonds-hero">
                             <div>
                                 <div class="diamonds-kicker">ORBYTE WALLET</div>
-                                <div class="diamonds-balance"><img src="https://orbytechat.pages.dev/assets/badges/diamonds.png" alt=""><span id="diamondBalance">0</span> Diamonds</div>
+                                <div class="diamonds-balance"><img src="/assets/badges/diamonds.png" alt=""><span id="diamondBalance">0</span> Diamonds</div>
                                 <p class="help">Earn Diamonds from referrals and your free daily claim, then spend them on profile cosmetics or Orbyte Plus.</p>
                             </div>
-                            <img class="diamonds-hero-art" src="https://orbytechat.pages.dev/assets/badges/diamonds.png" alt="Diamonds">
+                            <img class="diamonds-hero-art" src="/assets/badges/diamonds.png" alt="Diamonds">
                         </div>
                         <div class="diamonds-grid">
                             <article class="diamonds-card">
@@ -16916,7 +16944,7 @@ void 0;
                 <aside class="policy-sidebar">
                     <div class="policy-brand">
                         <div class="policy-brand-mark">
-                            <img src="https://orbytechat.pages.dev/assets/icon.png" alt="Orbyte">
+                            <img src="/assets/icon.png" alt="Orbyte">
                         </div>
                         <div>
                             <strong>Orbyte</strong>
@@ -19111,6 +19139,9 @@ function switchAuth(mode) {
     const login = mode === 'login';
     const signup = mode === 'signup';
     const reset = mode === 'reset';
+    $('#publicHome')?.classList.add('hidden');
+    $('#authScreen').classList.remove('public-home-mode');
+    $('.auth-card').classList.remove('hidden');
     $('#loginForm').classList.toggle('hidden', !login);
     $('#signupForm').classList.toggle('hidden', !signup);
     $('#passwordResetForm').classList.toggle('hidden', !reset);
@@ -19128,6 +19159,19 @@ function switchAuth(mode) {
     refreshLucide();
     if (signup) requestAnimationFrame(() => { $('#authScreen').scrollTop = 0; });
 }
+
+$('#publicLoginBtn').onclick = () => switchAuth('login');
+$('#publicHomeLoginBtn').onclick = () => switchAuth('login');
+$('#publicSignupBtn').onclick = () => switchAuth('signup');
+$('#publicHomeSignupBtn').onclick = () => switchAuth('signup');
+$('#authBackHome').onclick = () => {
+    $('#authScreen').classList.remove('signup-scroll-mode');
+    $('.auth-card').classList.add('hidden');
+    $('#publicHome').classList.remove('hidden');
+    $('#authScreen').classList.add('public-home-mode');
+    $('#authScreen').scrollTop = 0;
+    refreshLucide();
+};
 
 $('#loginTab').onclick = () => switchAuth('login');
 
@@ -22994,72 +23038,72 @@ function openMemberContextMenu(x, y, user) {
 const PROFILE_BADGES = {
     staff: {
         label: 'Staff',
-        icon: 'https://orbytechat.pages.dev/assets/badges/staff.png',
+        icon: '/assets/badges/staff.png',
         fallback: 'shield-check'
     },
     verified: {
         label: 'Verified Server Owner',
-        icon: webAsset('/assets/badges/verified.png'),
+        icon: '/assets/badges/verified.png',
         fallback: 'badge-check'
     },
     beta_tester: {
         label: 'Beta Tester',
-        icon: 'https://orbytechat.pages.dev/assets/badges/beta.png',
+        icon: '/assets/badges/beta.png',
         fallback: 'flask-conical'
     },
     bug_hunter: {
         label: 'Bug Hunter',
-        icon: 'https://orbytechat.pages.dev/assets/badges/bug.png',
+        icon: '/assets/badges/bug.png',
         fallback: 'bug'
     },
     anniversary: {
         label: 'Account Anniversary',
-        icon: 'https://orbytechat.pages.dev/assets/badges/anniversary.png',
+        icon: '/assets/badges/anniversary.png',
         fallback: 'cake'
     },
     community_builder: {
         label: 'Community Builder',
-        icon: 'https://orbytechat.pages.dev/assets/badges/community.png',
+        icon: '/assets/badges/community.png',
         fallback: 'landmark'
     },
     contributor: {
         label: 'Contributor',
-        icon: 'https://orbytechat.pages.dev/assets/badges/contributor.png',
+        icon: '/assets/badges/contributor.png',
         fallback: 'puzzle'
     },
     support: {
         label: 'Orbyte Support',
-        icon: webAsset('/assets/badges/support.png'),
+        icon: '/assets/badges/support.png',
         fallback: 'headset'
     },
     plus: {
         label: 'Orbyte Plus Subscriber',
-        icon: webAsset('/assets/badges/plus.png'),
+        icon: '/assets/badges/plus.png',
         fallback: 'sparkles'
     },
     reporter: {
         label: 'Reporter',
-        icon: webAsset('/assets/badges/reporter.png'),
+        icon: '/assets/badges/reporter.png',
         fallback: 'badge-check'
     },
     ai: {
         label: 'Artificial Intelligence',
-        icon: webAsset('/assets/icon.png'),
+        icon: '/assets/icon.png',
         fallback: 'sparkles'
     },
     diamonds: {
         label: 'Diamonds',
-        icon: webAsset('/assets/badges/diamonds.png'),
+        icon: '/assets/badges/diamonds.png',
         fallback: 'gem'
     },
     previous_name: {
         label: 'Previous Name',
-        icon: webAsset('/assets/badges/oldname.png'),
+        icon: '/assets/badges/oldname.png',
         fallback: 'history'
     },
     game: {
         label: 'Orbyte Boss Fight',
-        icon: webAsset('/assets/badges/game.png'),
+        icon: '/assets/badges/game.png',
         fallback: 'swords'
     }
 };
@@ -41334,7 +41378,7 @@ html[data-theme="light"] #restrictedNormalStandingHost .restricted-normal-standi
         host.setAttribute('aria-label', 'Account Standing');
         host.innerHTML = `
       <header class="restricted-normal-standing-header">
-        <div class="restricted-normal-standing-mark"><img src="https://orbytechat.pages.dev/assets/icon.png" alt=""></div>
+        <div class="restricted-normal-standing-mark"><img src="/assets/icon.png" alt=""></div>
         <div class="restricted-normal-standing-title">
           <strong>Account Standing</strong>
           <span>Your account is restricted to safety, appeals, and support.</span>
@@ -48221,7 +48265,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
   padding: 24px;
   overflow: auto;
   background: linear-gradient(rgba(10,11,18,.22),rgba(10,11,18,.38)),
-    url('https://orbytechat.pages.dev/assets/login/backround.png') center/cover no-repeat fixed !important;
+    url("https://orbytechat.pages.dev/assets/login/backround.png") center/cover no-repeat fixed !important;
 }
 
 #authScreen .auth-card {
@@ -52296,6 +52340,70 @@ body.orbyte-fast-typing .settings-page {
     }
 })();
 </script>
+<style id="orbyte-public-home-v1">
+  #authScreen.public-home-mode {
+    display:flex !important;
+    align-items:stretch;
+    justify-content:center;
+    min-height:100vh;
+    height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    padding:0;
+    background:
+      radial-gradient(ellipse at 82% 15%,rgba(93,110,255,.2),transparent 36%),
+      radial-gradient(ellipse at 18% 82%,rgba(146,91,209,.11),transparent 34%),
+      linear-gradient(145deg,#111319 4%,#171923 55%,#111319 100%);
+  }
+  #publicHome.public-home {
+    width:min(1440px,100%);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:20px clamp(22px,6vw,92px) 18px;
+    color:#f6f7fb;
+  }
+  .public-home-nav {display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:54px}
+  .public-home-brand {display:inline-flex;align-items:center;gap:10px;color:#f7f8fb;text-decoration:none;font-size:18px;letter-spacing:-.03em}
+  .public-home-brand img {width:34px;height:34px;border-radius:11px}
+  .public-home-actions,.public-home-cta {display:flex;align-items:center;gap:10px}
+  .public-home-actions button,.public-home-cta button {min-height:42px;padding:0 17px;border-radius:13px;font:inherit;font-weight:650;cursor:pointer;transition:transform .16s ease,background .16s ease,border-color .16s ease}
+  .public-home-actions button:active,.public-home-cta button:active {transform:scale(.98)}
+  .home-login {border:1px solid #ffffff25;background:#ffffff09;color:#eef0f6}
+  .home-login:hover {background:#ffffff12;border-color:#ffffff3d}
+  .home-signup {display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #8894ff;background:linear-gradient(135deg,#6577ff,#5268ed);color:white;box-shadow:0 8px 26px #5268ed3c}
+  .home-signup:hover {filter:brightness(1.08)}
+  .home-signup .lucide-ui-icon {width:16px;height:16px}
+  .public-home-hero {flex:1;display:grid;grid-template-columns:minmax(320px,.82fr) minmax(430px,1.18fr);align-items:center;gap:clamp(38px,6vw,94px);padding:38px 0 42px}
+  .public-home-copy {max-width:570px}
+  .public-home-eyebrow {display:flex;align-items:center;gap:9px;margin:0 0 20px;color:#bdc5ff;font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+  .public-home-eyebrow span {width:8px;height:8px;border-radius:50%;background:#7f91ff;box-shadow:0 0 0 5px #7f91ff1e}
+  .public-home-copy h1 {max-width:640px;margin:0;font-size:clamp(50px,6.6vw,88px);line-height:.98;letter-spacing:-.075em;font-weight:720}
+  .public-home-lede {max-width:480px;margin:22px 0 27px;color:#b1b5c2;font-size:clamp(17px,1.65vw,20px);line-height:1.55}
+  .public-home-cta {flex-wrap:wrap}
+  .public-home-cta button {min-height:50px;padding-inline:20px}
+  .public-home-traits {display:flex;flex-wrap:wrap;gap:16px 21px;margin-top:35px;color:#a8adba;font-size:12px;font-weight:600}
+  .public-home-traits span {display:flex;align-items:center;gap:7px}
+  .public-home-traits .lucide-ui-icon {width:15px;height:15px;color:#8f9cff}
+  .public-home-art {position:relative;min-width:0;padding:16px 0 25px 22px}
+  .home-window {position:relative;overflow:hidden;border:1px solid #ffffff28;border-radius:23px;background:#1a1d26;box-shadow:0 30px 90px #0007,0 0 0 8px #ffffff04;transform:perspective(1200px) rotateY(-5deg) rotateX(1deg)}
+  .home-window-top {height:48px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 17px;border-bottom:1px solid #ffffff12;background:#20232d;color:#c5c8d2;font-size:12px;font-weight:650}
+  .home-dots {display:flex;gap:6px}.home-dots i {width:8px;height:8px;border-radius:50%;background:#f06b67}.home-dots i:nth-child(2){background:#efba4b}.home-dots i:nth-child(3){background:#54bd7b}
+  .home-window-status {display:flex;justify-self:end;align-items:center;gap:6px;color:#9097a7;font-size:10px;font-weight:550}.home-window-status i{width:7px;height:7px;border-radius:50%;background:#51c18a}
+  .home-window-body {height:clamp(325px,38vw,440px);display:grid;grid-template-columns:48px minmax(145px,.62fr) minmax(0,1.38fr)}
+  .home-server-rail {display:flex;align-items:center;flex-direction:column;gap:13px;padding:15px 7px;border-right:1px solid #ffffff0d;background:#141720}
+  .home-server-rail b,.home-server-rail i {width:29px;height:29px;display:grid;place-items:center;border-radius:11px;background:#586cf1;color:#fff;font-size:12px}.home-server-rail i{background:#292d39;border-radius:10px}.home-server-rail i:nth-of-type(2){background:#494268}.home-server-rail i:nth-of-type(3){background:#344a49}
+  .home-channel-list {padding:17px 10px;border-right:1px solid #ffffff12;background:#1c1f29;color:#e5e7ee;font-size:10px}.home-channel-list>strong{display:block;margin:0 0 17px;font-size:12px}.home-server{display:flex;align-items:center;gap:8px;height:34px;padding:0 6px;border-radius:9px;color:#aeb3c0;white-space:nowrap}.home-server b{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#303541;color:#e2e5ef}.home-server.selected{background:#2c3350;color:#e8eaff}.home-server.selected b{background:#6374ff;color:#fff}.home-channel-rule{height:1px;margin:14px 0;background:#ffffff10}.home-channel-list small{display:block;margin:0 0 8px 5px;color:#828898;font-size:8px;letter-spacing:.13em}.home-channel{display:block;padding:7px 5px;color:#aeb3c0;white-space:nowrap}
+  .home-chat-preview {min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 82% 15%,#5969cc18,transparent 42%),#191c24}.home-chat-head{height:49px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid #ffffff11;color:#f0f1f5;font-weight:700;font-size:12px}.home-chat-head span b{color:#8f9aff;margin-right:5px}.home-chat-head>i{color:#a7adbc;font-style:normal}.home-chat-messages{flex:1;padding:20px 14px}.home-day{margin-bottom:20px;color:#808696;font-size:8px;font-weight:700;letter-spacing:.13em}.home-message{display:flex;align-items:flex-start;gap:9px;margin:15px 0}.home-avatar{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:10px;color:#fff;font-size:10px;font-style:normal}.home-avatar.lavender{background:#8c70ce}.home-avatar.green{background:#478e77}.home-avatar.blue{background:#5376b5}.home-message>span{min-width:0;display:grid;gap:5px}.home-message strong{color:#edf0f7;font-size:10px}.home-message strong small{margin-left:5px;color:#777e8d;font-size:8px;font-weight:500}.home-message em{color:#c0c4d0;font-size:10px;font-style:normal}.home-compose{display:flex;align-items:center;justify-content:space-between;margin:0 12px 12px;padding:8px 9px 8px 12px;border:1px solid #ffffff1b;border-radius:13px;background:#ffffff08;color:#858b99;font-size:9px}.home-compose b{width:22px;height:22px;display:grid;place-items:center;border-radius:8px;background:#5c6ef4;color:white;font-size:14px}
+  .home-float-card {position:absolute;right:-4px;bottom:0;display:flex;align-items:center;gap:10px;padding:11px 15px 11px 11px;border:1px solid #ffffff2a;border-radius:15px;background:#242833eF;box-shadow:0 14px 38px #0005;backdrop-filter:blur(18px)}
+  .home-float-mark {width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:#39416a;color:#aab5ff}.home-float-mark .lucide-ui-icon{width:16px;height:16px}.home-float-card strong,.home-float-card small{display:block}.home-float-card strong{font-size:10px;color:#eef0f8}.home-float-card small{margin-top:3px;color:#a5abba;font-size:9px}
+  .public-home-footer {display:flex;align-items:center;gap:20px;padding:14px 0;border-top:1px solid #ffffff16;color:#818796;font-size:10px}.public-home-footer>span:first-child{color:#d8dbe5;font-weight:700}.public-home-footer nav{display:flex;gap:14px;margin-left:auto}.public-home-footer button {border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}.public-home-footer button:hover{color:#f4f5f8}
+  .auth-back-home {display:flex;align-items:center;gap:6px;margin:-8px 0 16px;padding:5px 0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}.auth-back-home:hover{color:var(--text)}.auth-back-home .lucide-ui-icon{width:15px;height:15px}
+  @media(max-width:980px){.public-home-hero{grid-template-columns:minmax(270px,.8fr) minmax(360px,1.2fr);gap:28px}.public-home-copy h1{font-size:clamp(48px,6.5vw,68px)}.home-window-body{grid-template-columns:42px minmax(130px,.65fr) minmax(0,1.35fr)}.home-channel-list{padding-inline:8px}}
+  @media(max-width:760px){#authScreen.public-home-mode{padding:0 18px}.public-home{padding:17px 0 12px!important}.public-home-hero{grid-template-columns:1fr;gap:27px;padding:38px 0 26px}.public-home-copy{max-width:600px}.public-home-copy h1{max-width:540px;font-size:clamp(45px,11vw,70px)}.public-home-lede{font-size:17px;margin:18px 0 23px}.public-home-traits{margin-top:24px}.public-home-art{max-width:620px;width:100%;margin:0 auto;padding:0 0 23px 10px}.home-window{transform:none}.home-window-body{height:clamp(280px,72vw,390px);grid-template-columns:39px minmax(120px,.65fr) minmax(0,1.35fr)}.home-window-top{height:42px;padding:0 12px}.home-channel-list{padding:13px 7px}.home-channel{font-size:9px}.home-chat-messages{padding:15px 9px}.home-float-card{right:-2px}.public-home-footer{gap:10px;flex-wrap:wrap}.public-home-footer>span:nth-child(2){flex:1}.public-home-footer nav{margin-left:0}}
+  @media(max-width:420px){#authScreen.public-home-mode{padding-inline:14px}.public-home-actions{gap:6px}.public-home-actions button{min-height:38px;padding-inline:12px;font-size:12px}.public-home-copy h1{font-size:46px}.public-home-cta{align-items:stretch;flex-direction:column}.public-home-cta button{width:100%}.home-window-body{height:270px;grid-template-columns:34px 116px minmax(0,1fr)}.home-channel-list{padding-inline:6px}.home-channel{font-size:8px}.home-chat-messages{padding:13px 7px}.home-message{gap:6px}.home-message em{font-size:9px}.home-float-card{padding:8px 10px 8px 8px}}
+  @media(prefers-reduced-motion:reduce){.public-home-actions button,.public-home-cta button{transition:none}}
+</style>
 <script>
 (() => {
     'use strict';
@@ -54265,7 +54373,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
         return;
     window.__orbyteR114SystemNotifications = true;
     const recentDmSystem = new Map();
-    const ICON = 'https://orbytechat.pages.dev/assets/icon.png';
+    const ICON = webAsset('/assets/icon.png');
     function isMobileClient() {
         return document.documentElement.dataset.orbyteClient === 'mobile';
     }
@@ -58828,7 +58936,7 @@ html[data-theme="light"] {
     }
     try {
         if (typeof PROFILE_BADGES === 'object')
-            PROFILE_BADGES.plus = { label: 'Orbyte Plus Subscriber', icon: webAsset('/assets/badges/plus.png'), fallback: 'sparkles' };
+            PROFILE_BADGES.plus = { label: 'Orbyte Plus Subscriber', icon: '/assets/badges/plus.png', fallback: 'sparkles' };
     }
     catch { }
     document.addEventListener('click', event => {
@@ -82140,6 +82248,101 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
+})();
+</script>
+<script>
+(() => {
+  if (window.__orbyteTypedReferences) return;
+  window.__orbyteTypedReferences = true;
+  const input = document.querySelector('#messageInput');
+  const menu = document.querySelector('#mentionSuggestions');
+  if (!input || !menu) return;
+  let selected = 0;
+  function queryAtCursor() {
+    const before = input.value.slice(0, input.selectionStart);
+    const match = before.match(/(^|\s)(<)?([@#&])([^\n@#&>]*)$/);
+    return match ? { trigger: match[3], query: match[4], start: before.length - match[4].length - 1 - (match[2] ? 1 : 0) } : null;
+  }
+  function candidates(trigger, query) {
+    const q = query.toLocaleLowerCase();
+    if (trigger === '@') {
+      const seen = new Set();
+      return mentionCandidates().flatMap(person => {
+        const label = String(person.label || 'Member');
+        const id = person.kind === 'user' ? String(person.id || person.user_id || '') : '';
+        const key = id || `${person.kind}:${label.toLocaleLowerCase()}`;
+        if (seen.has(key) || !label.toLocaleLowerCase().includes(q)) return [];
+        seen.add(key);
+        return [{ trigger, id, label, detail: person.kind === 'user' ? (person.username ? `@${person.username}` : 'Member') : person.kind === 'role' ? 'Role' : 'Notify everyone' }];
+      }).slice(0, 8);
+    }
+    if (trigger === '#') return (state.channels || []).filter(channel => String(channel.server_id) === String(state.serverId) && String(channel.name || '').toLocaleLowerCase().includes(q)).slice(0, 8).map(channel => ({ trigger, id: channel.id, label: channel.name, detail: 'Channel' }));
+    return (state.messages || []).filter(message => String(message.content || '').toLocaleLowerCase().includes(q)).slice(-8).reverse().map(message => ({ trigger, id: message.id, label: String(message.content || 'Attachment').replace(/\s+/g, ' ').slice(0, 72), detail: `${message.username || message.display_name || 'Member'} · message` }));
+  }
+  function hide() { menu.classList.add('hidden'); menu.replaceChildren(); selected = 0; }
+  function insert(item) {
+    const info = queryAtCursor(); if (!info) return;
+    const token = item.trigger === '@' && !item.id ? `@${item.label} ` : `${item.trigger === '&' ? '<&' : item.trigger === '#' ? '<#' : '<@'}${item.id}> `;
+    input.value = input.value.slice(0, info.start) + token + input.value.slice(input.selectionStart);
+    const cursor = info.start + token.length; input.setSelectionRange(cursor, cursor); input.focus(); hide();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  const previousInlineMarkdown = window.inlineMarkdown;
+  if (typeof previousInlineMarkdown === 'function') window.inlineMarkdown = function (raw) {
+    let html = previousInlineMarkdown(raw);
+    html = html.replace(/&lt;([@#&])([^&<>\s]{1,128})&gt;/g, (token, marker, id) => {
+      const type = marker === '@' ? 'user' : marker === '#' ? 'channel' : 'message';
+      let label = id;
+      if (type === 'user') { const user = [...(state.members || []), ...(state.friends || []), ...(state.dms || [])].find(item => String(item.id || item.user_id) === String(id)); label = user?.display_name || user?.username || id; }
+      if (type === 'channel') label = state.channels?.find(item => String(item.id) === String(id))?.name || id;
+      if (type === 'message') { const message = state.messages?.find(item => String(item.id) === String(id)); label = message ? String(message.content || 'Attachment').replace(/\s+/g, ' ').slice(0, 62) : `Message ${id.slice(0, 8)}`; }
+      return `<span class="mention" data-mention-kind="${type}" data-mention-id="${escapeHtml(id)}">${marker}${escapeHtml(label)}</span>`;
+    });
+    return html;
+  };
+  window.renderMentionSuggestions = function () {
+    const info = queryAtCursor();
+    if (!info) { hide(); return; }
+    const items = candidates(info.trigger, info.query);
+    if (!items.length) { hide(); return; }
+    selected = Math.min(selected, items.length - 1); menu.replaceChildren();
+    for (const [index, item] of items.entries()) {
+      const button = document.createElement('button'); button.type = 'button'; button.className = `mention-suggestion${index === selected ? ' active' : ''}`;
+      const icon = document.createElement('span'); icon.className = 'avatar'; icon.textContent = item.trigger;
+      const copy = document.createElement('span'); const strong = document.createElement('strong'); strong.textContent = `${item.trigger}${item.label}`;
+      const detail = document.createElement('small'); detail.textContent = item.detail; copy.append(strong, detail); button.append(icon, copy);
+      button.addEventListener('mousedown', event => event.preventDefault()); button.addEventListener('click', () => insert(item)); menu.append(button);
+    }
+    menu.classList.remove('hidden');
+  };
+  input.addEventListener('keydown', event => {
+    if (menu.classList.contains('hidden')) return;
+    const buttons = [...menu.querySelectorAll('.mention-suggestion')];
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); event.stopImmediatePropagation(); selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length; window.renderMentionSuggestions(); }
+    else if ((event.key === 'Enter' || event.key === 'Tab') && buttons.length) { event.preventDefault(); event.stopImmediatePropagation(); buttons[selected]?.click(); }
+    else if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); hide(); }
+  }, true);
+})();
+</script>
+<script>
+(() => {
+  function mountOrbyteYearArchiveLink() {
+    const settings = document.querySelector('#settingsBtn');
+    if (!settings || document.querySelector('#orbyteYearArchiveLink')) return;
+    const link = document.createElement('a');
+    link.id = 'orbyteYearArchiveLink';
+    link.className = 'icon-btn';
+    link.href = '/archive/2026/';
+    link.title = '2026 timeline';
+    link.setAttribute('aria-label', 'Open the 2026 Orbyte timeline');
+    link.innerHTML = '<i data-lucide="calendar-days" class="lucide-ui-icon" aria-hidden="true"></i>';
+    settings.before(link);
+    if (typeof window.lucide?.createIcons === 'function') window.lucide.createIcons();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountOrbyteYearArchiveLink, { once: true });
+  else mountOrbyteYearArchiveLink();
+  const bar = document.querySelector('.me-bar');
+  if (bar) new MutationObserver(mountOrbyteYearArchiveLink).observe(bar, { childList: true });
 })();
 </script>
 </body>

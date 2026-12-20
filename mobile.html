@@ -83,11 +83,11 @@
 <link href="https://pages.dev" rel="canonical"/>
 
 
-<link href="https://orbytechat.pages.dev/assets/icon.png" rel="apple-touch-icon"/>
-<link href="https://orbytechat.pages.dev/assets/icon.png" rel="icon" type="image/png"/>
+<link href="/assets/icon.png" rel="apple-touch-icon"/>
+<link href="/assets/icon.png" rel="icon" type="image/png"/>
 <link href="https://orbytechat.pages.dev" rel="preconnect"/>
 <link href="//orbytechat.pages.dev" rel="dns-prefetch"/>
-<link href="https://orbytechat.pages.dev/assets/icon.png" rel="apple-touch-icon"/>
+<link href="/assets/icon.png" rel="apple-touch-icon"/>
 <meta content="#1E1F22" name="theme-color"/>
 
 
@@ -20800,7 +20800,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
   padding: 24px;
   overflow: auto;
   background: linear-gradient(rgba(10,11,18,.22),rgba(10,11,18,.38)),
-    url('https://orbytechat.pages.dev/assets/login/backround.png') center/cover no-repeat fixed !important;
+    url("https://orbytechat.pages.dev/assets/login/backround.png") center/cover no-repeat fixed !important;
 }
 
 #authScreen .auth-card {
@@ -26634,12 +26634,13 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 #orbyteMobilePresenceButton .orbyte-presence-indicator{border:2px solid var(--bg-1);width:15px;height:15px}
 #meMain{position:relative;padding-right:27px}
 </style>
+<link rel="stylesheet" href="/orbyte-refined-ui.css?v=20261220-ios-material"/>
 </head>
 <body>
 
 <section aria-label="Opening Orbyte" class="session-splash hidden" id="sessionSplash">
 <div class="session-splash-logo">
-<img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png"/>
+<img alt="Orbyte" src="/assets/icon.png"/>
 <span class="session-splash-ring"></span>
 </div>
 <strong>Orbyte</strong>
@@ -26657,7 +26658,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <div class="auth-card">
 <div class="auth-logo">
 <div class="logo-mark">
-<img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png"/>
+<img alt="Orbyte" src="/assets/icon.png"/>
 </div>
 <div>
 <h1>Orbyte</h1>
@@ -26894,7 +26895,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <header class="restricted-top">
 <div class="restricted-brand">
 <div class="logo-mark">
-<img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png"/>
+<img alt="Orbyte" src="/assets/icon.png"/>
 </div>
 <div>
 <h1>Orbyte Safety &amp; Appeals</h1>
@@ -26956,7 +26957,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <div class="as-shell">
 <header class="as-header">
 <div class="as-brand">
-<div class="as-brand-logo"><img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png"/></div>
+<div class="as-brand-logo"><img alt="Orbyte" src="/assets/icon.png"/></div>
 <div><h1>Orbyte Account Standing</h1><p>Restricted account access and appeals</p></div>
 </div>
 <div class="as-account">
@@ -26989,7 +26990,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <section class="app-shell hidden" id="app">
 <nav class="guild-rail">
 <button class="guild home active" id="homeBtn" title="Friends &amp; DMs">
-<img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png"/>
+<img alt="Orbyte" src="/assets/icon.png"/>
 </button>
 <div aria-label="Direct messages" class="dm-rail-list" id="dmRailList"></div>
 <div class="rail-separator"></div>
@@ -27428,10 +27429,10 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <div class="diamonds-hero">
 <div>
 <div class="diamonds-kicker">ORBYTE WALLET</div>
-<div class="diamonds-balance"><img alt="" src="https://orbytechat.pages.dev/assets/badges/diamonds.png"/><span id="diamondBalance">0</span> Diamonds</div>
+<div class="diamonds-balance"><img alt="" src="/assets/badges/diamonds.png"/><span id="diamondBalance">0</span> Diamonds</div>
 <p class="help">Earn Diamonds from referrals and your free daily claim, then spend them on profile cosmetics.</p>
 </div>
-<img alt="Diamonds" class="diamonds-hero-art" src="https://orbytechat.pages.dev/assets/badges/diamonds.png"/>
+<img alt="Diamonds" class="diamonds-hero-art" src="/assets/badges/diamonds.png"/>
 </div>
 <div class="diamonds-grid">
 <article class="diamonds-card">
@@ -27486,7 +27487,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 </div>
 <div class="r406-plus-badge-art" aria-hidden="true">
 <div class="r406-plus-badge-halo"></div>
-<img alt="" src="https://orbytechat.pages.dev/assets/badges/plus.png"/>
+<img alt="" src="/assets/badges/plus.png"/>
 </div>
 </section>
 
@@ -28110,7 +28111,7 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 <aside class="policy-sidebar">
 <div class="policy-brand">
 <div class="policy-brand-mark">
-<img alt="Orbyte" src="https://orbytechat.pages.dev/assets/icon.png">
+<img alt="Orbyte" src="/assets/icon.png">
 </img></div>
 <div>
 <strong>Orbyte</strong>
@@ -34003,62 +34004,62 @@ function openMemberContextMenu(x, y, user) {
 const PROFILE_BADGES = {
     staff: {
         label: 'Staff',
-        icon: 'https://orbytechat.pages.dev/assets/badges/staff.png',
+        icon: '/assets/badges/staff.png',
         fallback: 'shield-check'
     },
     beta_tester: {
         label: 'Beta Tester',
-        icon: 'https://orbytechat.pages.dev/assets/badges/beta.png',
+        icon: '/assets/badges/beta.png',
         fallback: 'flask-conical'
     },
     bug_hunter: {
         label: 'Bug Hunter',
-        icon: 'https://orbytechat.pages.dev/assets/badges/bug.png',
+        icon: '/assets/badges/bug.png',
         fallback: 'bug'
     },
     anniversary: {
         label: '1 Year Anniversary',
-        icon: 'https://orbytechat.pages.dev/assets/badges/anniversary.png',
+        icon: '/assets/badges/anniversary.png',
         fallback: 'cake'
     },
     community_builder: {
         label: 'Community Builder',
-        icon: 'https://orbytechat.pages.dev/assets/badges/community.png',
+        icon: '/assets/badges/community.png',
         fallback: 'landmark'
     },
     contributor: {
         label: 'Contributor',
-        icon: 'https://orbytechat.pages.dev/assets/badges/contributor.png',
+        icon: '/assets/badges/contributor.png',
         fallback: 'puzzle'
     },
     support: {
         label: 'Orbyte Support',
-        icon: webAsset('/assets/badges/support.png'),
+        icon: '/assets/badges/support.png',
         fallback: 'headset'
     },
     reporter: {
         label: 'Reporter',
-        icon: webAsset('/assets/badges/reporter.png'),
+        icon: '/assets/badges/reporter.png',
         fallback: 'badge-check'
     },
     ai: {
         label: 'Artificial Intelligence',
-        icon: webAsset('/assets/icon.png'),
+        icon: '/assets/icon.png',
         fallback: 'sparkles'
     },
     diamonds: {
         label: 'Diamonds',
-        icon: webAsset('/assets/badges/diamonds.png'),
+        icon: '/assets/badges/diamonds.png',
         fallback: 'gem'
     },
     previous_name: {
         label: 'Previous Name',
-        icon: webAsset('/assets/badges/oldname.png'),
+        icon: '/assets/badges/oldname.png',
         fallback: 'history'
     },
     game: {
         label: 'Orbyte Boss Fight',
-        icon: webAsset('/assets/badges/game.png'),
+        icon: '/assets/badges/game.png',
         fallback: 'swords'
     }
 };
@@ -46765,7 +46766,7 @@ ${targetUserId}`;
             badge.setAttribute('aria-label', label);
             const image = document.createElement('img');
             const file = assetNames[id] || id;
-            image.src = id === 'ai' ? 'https://orbytechat.pages.dev/assets/icon.png' : `https://orbytechat.pages.dev/assets/badges/${encodeURIComponent(file)}.png`;
+            image.src = id === 'ai' ? '/assets/icon.png' : `/assets/badges/${encodeURIComponent(file)}.png`;
             image.alt = label;
             image.onerror = () => {
                 image.remove();
@@ -48421,7 +48422,7 @@ ${targetUserId}`;
         host.setAttribute('aria-label', 'Account Standing');
         host.innerHTML = `
       <header class="restricted-normal-standing-header">
-        <div class="restricted-normal-standing-mark"><img src="https://orbytechat.pages.dev/assets/icon.png" alt=""></div>
+        <div class="restricted-normal-standing-mark"><img src="/assets/icon.png" alt=""></div>
         <div class="restricted-normal-standing-title">
           <strong>Account Standing</strong>
           <span>Your account is restricted to safety, appeals, and support.</span>
@@ -57696,7 +57697,7 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
             return;
         const accent = colors[level], user = userFrom(data);
         if (restricted) {
-            scroll.innerHTML = `<div class="r403-restricted-banner"><span>${icons.x}</span><div>You lost access to Orbyte. Review your violations to understand for how long and why. <a href="#" data-r403-learn>Learn More</a></div></div><div class="r403-restricted-wrap"><section class="r403-restricted-hero"><div class="r403-restricted-logo"><img src="https://orbytechat.pages.dev/assets/icon.png" alt=""></div><h1 class="r403-status-title">Your account is <strong style="color:${accent}">${esc(names[level].toLowerCase())}</strong></h1><p class="r403-status-copy">${esc(statusCopy(level, true, data))}</p>${meter(level)}</section><div class="r403-restricted-sections">${section('Active violations', 'These affect your account status until they expire.', lists.active, false, 'active')}${section('Expired violations', 'These no longer affect your account status.', lists.expired, true, 'expired')}</div><button class="r403-logout" type="button" data-r403-logout>Log out</button></div>`;
+            scroll.innerHTML = `<div class="r403-restricted-banner"><span>${icons.x}</span><div>You lost access to Orbyte. Review your violations to understand for how long and why. <a href="#" data-r403-learn>Learn More</a></div></div><div class="r403-restricted-wrap"><section class="r403-restricted-hero"><div class="r403-restricted-logo"><img src="/assets/icon.png" alt=""></div><h1 class="r403-status-title">Your account is <strong style="color:${accent}">${esc(names[level].toLowerCase())}</strong></h1><p class="r403-status-copy">${esc(statusCopy(level, true, data))}</p>${meter(level)}</section><div class="r403-restricted-sections">${section('Active violations', 'These affect your account status until they expire.', lists.active, false, 'active')}${section('Expired violations', 'These no longer affect your account status.', lists.expired, true, 'expired')}</div><button class="r403-logout" type="button" data-r403-logout>Log out</button></div>`;
         }
         else {
             const badge = lists.active.length ? `<span class="r403-account-badge">${lists.active.length > 99 ? '99+' : lists.active.length}</span>` : '';
