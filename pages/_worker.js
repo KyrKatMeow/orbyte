@@ -403,6 +403,18 @@ export default {
             target.search = url.search;
             return Response.redirect(target.toString(), 302);
         }
+        // Keep both the short invite alias and legacy /invites links working.
+        // Use the classic shell here because it owns the invite preview/join flow;
+        // the mobile shell is selected for phone and tablet user agents.
+        if (['GET', 'HEAD'].includes(method) && /^\/(?:i|invites)\/[A-Za-z0-9_-]{1,128}\/?$/i.test(path)) {
+            const inviteShell = await fetchAssetFinal(useMobile ? '/mobile' : '/index.html');
+            if (!inviteShell.ok) return friendlyErrorPage('Invite unavailable', 'Orbyte could not load this invite. Please try again.', inviteShell.status || 500);
+            return secureResponse(inviteShell, {
+                'Cache-Control': 'no-store',
+                'X-Orbyte-Invite-Alias': path,
+                'X-Orbyte-Client': useMobile ? 'mobile-web-legacy' : 'desktop'
+            });
+        }
         if (isBetaHost && (path === '/index.html' || path === '/servers' || path === '/servers/' || path === '/friends' || path === '/friends/' || path === '/feed' || path === '/feed/' || path === '/plus' || path === '/plus/' || path === '/map' || path === '/map/' || path === '/dms' || path === '/dms/' || path === '/profile' || path === '/profile/' || path === '/settings' || path.startsWith('/settings/'))) {
             return serveAppShell({ forceDesktop: true });
         }

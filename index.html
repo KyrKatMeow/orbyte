@@ -17350,7 +17350,8 @@ const TAB_ID = `tab_${crypto.randomUUID()}`;
 
 const PAGE_ASSET_REVISION = Date.now();
 
-const INVITE_PATH = location.pathname.match(/^\/invites\/([A-Za-z0-9_-]{1,128})\/?$/i);
+const INVITE_LINK_BASE = `${location.origin}/i/`;
+const INVITE_PATH = location.pathname.match(/^\/(?:i|invites)\/([A-Za-z0-9_-]{1,128})\/?$/i);
 const INVITE_ENTRY = /^\/invites\/?$/i.test(location.pathname);
 const queryInviteCode = INVITE_ENTRY ? new URLSearchParams(location.search).get('code') : '';
 const inviteCodeFromURL = INVITE_PATH?.[1] || (/^[A-Za-z0-9_-]{1,128}$/.test(queryInviteCode || '') ? queryInviteCode : null);
@@ -18852,7 +18853,7 @@ async function loadGiftPage() {
 $('#inviteCodeEntry').onsubmit = event => {
     event.preventDefault();
     const code = $('#inviteEnterCode').value.trim();
-    if (/^[A-Za-z0-9_-]{1,128}$/.test(code)) location.assign(`/invites/${encodeURIComponent(code)}`);
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(code)) location.assign(`/i/${encodeURIComponent(code)}`);
 };
 
 function setInviteStep(step) {
@@ -26554,7 +26555,7 @@ $('#createChannelForm').onsubmit = async (e) => {
     }
 };
 
-$('#invitePrefix').textContent = `${WEB_ASSET_BASE}/invites/`;
+$('#invitePrefix').textContent = INVITE_LINK_BASE;
 
 $('#createInviteBtn').onclick = () => {
     $('#inviteCreatorForm').classList.toggle('hidden');
@@ -26587,7 +26588,7 @@ $('#inviteCreatorForm').onsubmit = async (e) => {
                 max_uses: maxUses ? Number(maxUses) : null
             }
         });
-        await copy(`${WEB_ASSET_BASE}/invites/${x.code}`, 'Invite link copied');
+        await copy(`${INVITE_LINK_BASE}${encodeURIComponent(x.code)}`, 'Invite link copied');
         form.reset();
         form.classList.add('hidden');
         await loadServerSettings();
@@ -26612,7 +26613,7 @@ function renderInvites() {
         main.className = 'main';
         const title = document.createElement('div');
         title.className = 'title mono';
-        title.textContent = `${WEB_ASSET_BASE}/invites/${i.code}`;
+        title.textContent = `${INVITE_LINK_BASE}${encodeURIComponent(i.code)}`;
         const sub = document.createElement('div');
         sub.className = 'sub';
         const expiry = i.expires_at ? ` · expires ${new Date(i.expires_at).toLocaleString()}` : ' · never expires';
@@ -26622,7 +26623,7 @@ function renderInvites() {
         const cp = document.createElement('button');
         cp.className = 'btn secondary small';
         cp.textContent = 'Copy';
-        cp.onclick = () => copy(`${WEB_ASSET_BASE}/invites/${i.code}`, 'Invite link copied');
+        cp.onclick = () => copy(`${INVITE_LINK_BASE}${encodeURIComponent(i.code)}`, 'Invite link copied');
         const rv = document.createElement('button');
         rv.className = 'btn danger small';
         rv.textContent = 'Revoke';
