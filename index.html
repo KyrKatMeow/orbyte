@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r183-feed-message-window';
+window.ORBYTE_BUILD = 'orbyte-r184-friends-shell-refresh-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -20324,6 +20324,9 @@ function renderGuildRail() {
 }
 
 function renderShell() {
+    const app = $('#app');
+    app.dataset.viewMode = state.mode;
+    app.dataset.homeView = state.homeView || 'friends';
     renderGuildRail();
     $('#homeBtn').classList.toggle('active', state.mode === 'home' || state.mode === 'dm');
     $('#homeBtn').classList.remove('has-unread');
@@ -24379,8 +24382,8 @@ function renderFriends(tab = 'all') {
     const wrap = $('#messages');
     wrap.innerHTML = '';
     const box = document.createElement('div');
-    box.className = 'section-block';
-    box.innerHTML = '<h2>Friends</h2>';
+    box.className = 'section-block friends-home';
+    box.innerHTML = '<header class="friends-home-header"><div><span class="friends-home-eyebrow">YOUR PEOPLE</span><h2>Friends</h2><p>Catch up with friends and keep your conversations close.</p></div><span class="friends-home-orbit" aria-hidden="true">✳</span></header>';
     const tabs = document.createElement('div');
     tabs.className = 'friend-tabs';
     [['all', 'All'], ['incoming', `Incoming (${state.friendRequests.length})`], ['pending', `Pending (${state.sentFriendRequests.length})`]].forEach(([id, label]) => {
@@ -24402,13 +24405,19 @@ function renderFriends(tab = 'all') {
     const list = tab === 'incoming' ? state.friendRequests : tab === 'pending' ? state.sentFriendRequests : state.friends;
     if (!list.length) {
         const e = document.createElement('div');
-        e.className = 'empty';
-        e.textContent = tab === 'all' ? 'No friends yet.' : tab === 'incoming' ? 'No incoming requests.' : 'No pending requests.';
+        e.className = 'empty friends-empty';
+        if (tab === 'all') {
+            e.innerHTML = '<span class="friends-empty-icon" aria-hidden="true"><i data-lucide="users" class="lucide-ui-icon"></i></span><strong>Your people will show up here</strong><span>Add a friend to start a conversation and see them in this space.</span><button class="btn" type="button">Find a friend</button>';
+            e.querySelector('button').onclick = () => $('#addFriendOverlay').classList.remove('hidden');
+        } else {
+            e.textContent = tab === 'incoming' ? 'No incoming requests.' : 'No pending requests.';
+        }
         box.appendChild(e);
     }
     else
         list.forEach(u => box.appendChild(friendCard(u, tab === 'incoming', tab === 'pending')));
     wrap.appendChild(box);
+    refreshLucide?.();
 }
 
 function friendCard(u, isRequest, isPending = false) {
@@ -82718,6 +82727,54 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 .forum-feed-replies b{font-size:12px;color:var(--text)}
 .forum-feed-card-bottom .forum-feed-chevron{width:16px;height:16px;margin-left:auto;color:var(--faint)}
 @media(max-width:820px){.forum-v13-shell{padding:18px 14px calc(88px + env(safe-area-inset-bottom))!important}.forum-feed-title h2{font-size:23px!important}.forum-feed-title p{font-size:13px}.forum-feed-search{min-height:54px;padding:6px 7px 6px 12px;gap:7px}.forum-feed-search input{font-size:15px}.forum-feed-search .btn{padding:0 11px;font-size:12px}.forum-feed-search .btn svg{display:none}.forum-v13-card{padding:14px!important;border-radius:16px!important}.forum-v13-card h3{font-size:16px!important}.forum-v13-card p{font-size:13px!important}.forum-feed-thumb{max-height:190px}}
+</style>
+
+<style id="orbyte-2027-friends-refresh">
+@media (min-width:1000px) {
+  #app.app-shell[data-view-mode="home"] {
+    grid-template-columns:72px 272px minmax(0,1fr)!important;
+    background:var(--bg-3);
+  }
+  #app[data-view-mode="home"] .member-panel,
+  #app[data-view-mode="home"] .member-resize-handle {display:none!important}
+  #app .guild-rail {background:color-mix(in srgb,var(--bg-0) 96%,var(--brand) 4%);border-right:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+  #app .channel-panel {background:color-mix(in srgb,var(--bg-2) 96%,var(--brand) 4%);border-right:1px solid var(--line)}
+  #app .server-head,#app .chat-head {background:color-mix(in srgb,var(--bg-2) 92%,var(--brand) 8%);border-bottom:1px solid var(--line)}
+  #app .chat-panel {background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--brand) 7%,transparent),transparent 42%),var(--bg-3)}
+  #app .channel {border-radius:11px;min-height:39px;margin:3px 5px;width:calc(100% - 10px);padding-inline:11px}
+  #app .channel.active {box-shadow:inset 3px 0 color-mix(in srgb,var(--brand) 76%,white 24%)}
+  #app .chat-head {min-height:60px!important;padding-inline:24px}
+  #app .head-btn {border-radius:11px}
+  #app .composer {border-radius:17px}
+  #app .home-card {padding:15px 16px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--bg-2) 92%,transparent);margin:10px 0}
+  #app .home-card:hover {border-color:color-mix(in srgb,var(--brand) 45%,var(--line));background:var(--bg-4)}
+}
+.friends-home {max-width:980px!important;padding:clamp(24px,4vh,48px) clamp(18px,3vw,34px) 48px!important;margin:0 auto!important}
+.friends-home-header {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 27px}
+.friends-home-header h2 {margin:8px 0 5px!important;font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.045em;line-height:1.08}
+.friends-home-header p {margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.friends-home-eyebrow {color:var(--brand);font-size:11px;font-weight:850;letter-spacing:.16em}
+.friends-home-orbit {width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--brand) 13%,var(--bg-2));color:var(--brand);font-size:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--brand) 12%,transparent)}
+.friends-home .friend-tabs {gap:8px;margin:0 0 18px;padding:4px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg-2) 82%,transparent);width:max-content;max-width:100%}
+.friends-home .friend-tabs button {padding:10px 15px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:13px;font-weight:650}
+.friends-home .friend-tabs button.active {background:var(--bg-4);border-color:var(--line);color:var(--text);box-shadow:0 2px 6px #0002}
+.friends-home .quick-actions {display:flex;justify-content:flex-end;margin:0 0 12px}
+.friends-home .quick-actions .btn {min-height:42px;padding-inline:17px;border-radius:12px;font-weight:700}
+.friends-empty {min-height:265px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px!important;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 6%,var(--bg-2)),var(--bg-2) 58%);text-align:center}
+.friends-empty-icon {width:55px;height:55px;display:grid;place-items:center;margin-bottom:3px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--brand) 12%,var(--bg-3));color:var(--brand)}
+.friends-empty-icon svg {width:25px;height:25px}
+.friends-empty strong {color:var(--text);font-size:17px}
+.friends-empty>span:not(.friends-empty-icon) {max-width:350px;color:var(--muted);font-size:13px;line-height:1.5}
+.friends-empty .btn {margin-top:7px;min-height:39px;padding-inline:15px;border-radius:11px;font-weight:700}
+@media(max-width:999px) {
+  .friends-home {padding:24px 18px 34px!important}
+  .friends-home-header h2 {font-size:31px!important}
+  .friends-home-orbit {width:44px;height:44px;border-radius:14px}
+  .friends-empty {min-height:230px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #app .home-card,#app .channel,#app .btn {transition:none!important}
+}
 </style>
 
 </body>
