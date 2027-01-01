@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r188-figma-flat-layout-20270101';
+window.ORBYTE_BUILD = 'orbyte-r189-public-auth-controls-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -82982,6 +82982,68 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
   #restrictedScreen .restricted-notice,#restrictedScreen .restricted-actions,#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedViolationList),#restrictedScreen #restrictedViolationList,#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedAppealList),#restrictedScreen #restrictedAppealList {grid-column:1;grid-row:auto}
 }
 </style>
+
+<!-- Keep the public landing page usable even if an earlier app initializer fails. -->
+<style id="orbyte-r189-public-home-interaction">
+  #authScreen.public-home-mode { position:relative; z-index:10001; isolation:isolate; }
+  #authScreen.public-home-mode #publicHome { position:relative; z-index:1; }
+  #authScreen.public-home-mode .public-home-nav,
+  #authScreen.public-home-mode .public-home-copy,
+  #authScreen.public-home-mode .public-home-footer { position:relative; z-index:2; }
+  #authScreen.public-home-mode .public-home-actions,
+  #authScreen.public-home-mode .public-home-cta,
+  #authScreen.public-home-mode .public-home-actions button,
+  #authScreen.public-home-mode .public-home-cta button { pointer-events:auto; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('authScreen');
+  const home = document.getElementById('publicHome');
+  const card = root?.querySelector('.auth-card');
+  if (!root || !home || !card) return;
+
+  function showAuth(mode) {
+    const login = mode === 'login';
+    const signup = mode === 'signup';
+    const reset = mode === 'reset';
+    home.classList.add('hidden');
+    root.classList.remove('public-home-mode');
+    card.classList.remove('hidden');
+    card.classList.toggle('signup-mode', signup);
+    root.classList.toggle('signup-scroll-mode', signup);
+    document.getElementById('loginForm')?.classList.toggle('hidden', !login);
+    document.getElementById('signupForm')?.classList.toggle('hidden', !signup);
+    document.getElementById('passwordResetForm')?.classList.toggle('hidden', !reset);
+    card.querySelector('.auth-tabs')?.classList.toggle('hidden', reset);
+    document.getElementById('loginTab')?.classList.toggle('active', login);
+    document.getElementById('signupTab')?.classList.toggle('active', signup);
+    if (signup) requestAnimationFrame(() => { root.scrollTop = 0; });
+  }
+
+  document.addEventListener('click', event => {
+    const control = event.target.closest('#publicLoginBtn,#publicHomeLoginBtn,#publicSignupBtn,#publicHomeSignupBtn,#authBackHome');
+    if (!control) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (control.id === 'authBackHome') {
+      root.classList.remove('signup-scroll-mode');
+      card.classList.add('hidden');
+      home.classList.remove('hidden');
+      root.classList.add('public-home-mode');
+      root.scrollTop = 0;
+      return;
+    }
+    const mode = control.id.includes('Signup') ? 'signup' : 'login';
+    try {
+      if (typeof switchAuth === 'function') switchAuth(mode);
+      else showAuth(mode);
+    } catch (error) {
+      console.error('[Orbyte] Auth screen fallback:', error);
+      showAuth(mode);
+    }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
