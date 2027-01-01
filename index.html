@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r185-ios-chat-refresh-20270101';
+window.ORBYTE_BUILD = 'orbyte-r186-chat-scroll-refresh-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -35646,7 +35646,7 @@ body::before {
     if (window.__orbytePerformanceV1)
         return;
     window.__orbytePerformanceV1 = true;
-    const PERF_DB = 'orbyte-performance-v1', STORE = 'cache', MAX_CACHED_MESSAGES = 60, MAX_RENDERED_MESSAGES = 100;
+    const PERF_DB = 'orbyte-performance-v1', STORE = 'cache', MAX_CACHED_MESSAGES = 60, MAX_RENDERED_MESSAGES = 120;
     let perfDbPromise = null, perfSyncCursor = 0, perfCoreAt = 0, perfRealtime = null, perfRealtimeRetry = 0, perfMessageWindow = MAX_RENDERED_MESSAGES, perfMemberFrame = 0;
     const pill = document.createElement('div');
     pill.id = 'orbyteConnectionPill';
@@ -35835,12 +35835,6 @@ body::before {
         }
     } if (state.viewKey)
         scheduleMessageCache(state.viewKey, full); return result; };
-    document.querySelector('#messages')?.addEventListener('scroll', () => { const wrap = document.querySelector('#messages'); if (wrap && wrap.scrollTop < 160 && state.messages.length > perfMessageWindow) {
-        const oldHeight = wrap.scrollHeight;
-        perfMessageWindow = Math.min(state.messages.length, perfMessageWindow + 120);
-        renderMessages(false);
-        requestAnimationFrame(() => { wrap.scrollTop += wrap.scrollHeight - oldHeight; });
-    } }, { passive: true });
     const originalRenderMembers = renderMembers;
     renderMembers = function () { const list = document.querySelector('#memberList'); if (!list || !state.members?.length || state.members.length < 220)
         return originalRenderMembers(); const rowHeight = 44, viewport = Math.max(300, list.clientHeight || 600), start = Math.max(0, Math.floor(list.scrollTop / rowHeight) - 12), end = Math.min(state.members.length, start + Math.ceil(viewport / rowHeight) + 28), full = state.members, slice = full.slice(start, end); state.members = slice; const result = originalRenderMembers(); state.members = full; const top = document.createElement('div'), bottom = document.createElement('div'); top.className = bottom.className = 'orbyte-virtual-spacer'; top.style.height = `${start * rowHeight}px`; bottom.style.height = `${(full.length - end) * rowHeight}px`; list.prepend(top); list.append(bottom); return result; };
@@ -37145,7 +37139,7 @@ body::before {
     let unseenWhileScrolled = 0;
     let draftViewKey = '';
     let draftSaveTimer = 0;
-    const MESSAGE_WINDOW_INITIAL = 25;
+    const MESSAGE_WINDOW_INITIAL = 1000000;
     const MESSAGE_WINDOW_STEP = 15;
     let messageWindow = MESSAGE_WINDOW_INITIAL;
     let loadOlderFrame = 0;
@@ -37423,6 +37417,10 @@ body::before {
     function enhanceMessageRow(row, message) {
         if (!row || !message)
             return row;
+        if (state.me?.id && String(message.user_id) === String(state.me.id))
+            row.dataset.chatOwn = 'true';
+        else
+            delete row.dataset.chatOwn;
         row.dataset.orbyteFingerprint = fingerprint(message, row.classList.contains('grouped'));
         if (message.user_id === state.me?.id && matchMedia('(pointer:fine)').matches) {
             row.addEventListener('dblclick', event => {
@@ -37496,17 +37494,7 @@ body::before {
             setTimeout(updateJumpButton, 220);
         };
         panel.appendChild(button);
-        $q('#messages')?.addEventListener('scroll', () => {
-            updateJumpButton();
-            const wrap = $q('#messages');
-            if (!wrap || wrap.scrollTop > 120 || (state.messages || []).length <= messageWindow)
-                return;
-            cancelAnimationFrame(loadOlderFrame);
-            loadOlderFrame = requestAnimationFrame(() => {
-                messageWindow = Math.min((state.messages || []).length, messageWindow + MESSAGE_WINDOW_STEP);
-                reconcileMessages(false);
-            });
-        }, { passive: true });
+        $q('#messages')?.addEventListener('scroll', updateJumpButton, { passive: true });
     }
     function draftStorageKey(key) {
         const user = state?.me?.id || 'anonymous';
@@ -64495,9 +64483,18 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         const list = full(), next = viewKey();
         if (next !== key)
             reset();
+        else if (scroll) {
+            end = list.length;
+            start = Math.max(0, end - PAGE);
+            clamp();
+        }
         else {
             if (end === 0 && list.length)
                 reset();
+            else if (end >= list.length - 1 && end < list.length) {
+                end = list.length;
+                start = Math.max(0, end - MAX_DOM);
+            }
             clamp();
         }
         const wrap = q('#messages');
@@ -82792,6 +82789,11 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   #app .home-card,#app .channel,#app .btn {transition:none!important}
 }
 @media (min-width:1000px) {
+  #app.app-shell[data-view-mode="server"] {gap:9px;padding:10px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 58%),var(--bg-0)}
+  #app.app-shell[data-view-mode="server"] .guild-rail,#app.app-shell[data-view-mode="server"] .channel-panel,#app.app-shell[data-view-mode="server"] .chat-panel,#app.app-shell[data-view-mode="server"] .member-panel {min-height:0;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:22px;overflow:hidden;box-shadow:0 12px 40px #00000012}
+  #app.app-shell[data-view-mode="server"] .guild-rail {margin-right:0}
+  #app.app-shell[data-view-mode="server"] .channel-panel {margin-right:0}
+  #app.app-shell[data-view-mode="server"] .member-panel {margin-left:0}
   #app .guild-rail {padding:16px 10px;background:color-mix(in srgb,var(--bg-0) 92%,var(--brand) 8%);backdrop-filter:blur(24px) saturate(135%)}
   #app .channel-panel {grid-template-rows:68px minmax(0,1fr) 70px;background:color-mix(in srgb,var(--bg-1) 90%,var(--brand) 10%);backdrop-filter:blur(24px) saturate(135%)}
   #app .server-head {min-height:68px;padding:0 18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;letter-spacing:-.02em;background:color-mix(in srgb,var(--bg-1) 86%,var(--brand) 14%)}
