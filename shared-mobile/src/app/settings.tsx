@@ -203,6 +203,14 @@ export default function Settings() {
         <Choice label="Send to Requests" detail="Send all new non-friend messages to Message Requests." selected={dmPrivacy === 'all_requests'} disabled={busy} onPress={() => void updateDMPrivacy('all_requests')}/>
       </Surface>
 
+      <SectionTitle>Email</SectionTitle>
+      <Surface contentStyle={styles.group}>
+        <Text style={styles.rowTitle}>Your Orbyte address</Text>
+        <Text style={styles.muted}>Create a unique @orbyte.fun address and manage your inbox in Email.</Text>
+        <ActionButton title="Create email or open inbox" onPress={() => router.push('/(main)/email')} />
+        <Text style={styles.warning}>Official emails are only kyrri@orbyte.fun and noreply@orbyte.fun. All other Orbyte addresses are user-created.</Text>
+      </Surface>
+
       <SectionTitle>Server notifications</SectionTitle>
       <Surface contentStyle={styles.group}>
         {(bootstrap?.servers || []).map(server => <View key={server.id} style={styles.server}>

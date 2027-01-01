@@ -1,0 +1,54 @@
+{
+  "year": 2026,
+  "selection": "latest production deployment in each month, when available",
+  "months": [
+    {
+      "month": "2026-07",
+      "available": true,
+      "deployed_at": "2026-07-31T18:03:24.346Z",
+      "deployment_id": "9bbb650d-631d-4314-854b-5605b2ae366c",
+      "web_url": "https://9bbb650d.orbytechat.pages.dev/",
+      "mobile_url": "https://9bbb650d.orbytechat.pages.dev/mobile.html"
+    },
+    {
+      "month": "2026-08",
+      "available": true,
+      "deployed_at": "2026-08-31T19:11:42.388Z",
+      "deployment_id": "0a3c6c27-3fc5-42cf-8b52-434fbcf3bd45",
+      "web_url": "https://0a3c6c27.orbytechat.pages.dev/",
+      "mobile_url": "https://0a3c6c27.orbytechat.pages.dev/mobile.html"
+    },
+    {
+      "month": "2026-09",
+      "available": true,
+      "deployed_at": "2026-09-29T18:50:27.718Z",
+      "deployment_id": "1eecc880-6144-4f9f-96d0-3f52966f6056",
+      "web_url": "https://1eecc880.orbytechat.pages.dev/",
+      "mobile_url": "https://1eecc880.orbytechat.pages.dev/mobile.html"
+    },
+    {
+      "month": "2026-10",
+      "available": true,
+      "deployed_at": "2026-10-31T10:36:21.209Z",
+      "deployment_id": "e51c9efb-c072-4c7f-9c17-0357a90ee83b",
+      "web_url": "https://e51c9efb.orbytechat.pages.dev/",
+      "mobile_url": "https://e51c9efb.orbytechat.pages.dev/mobile.html"
+    },
+    {
+      "month": "2026-11",
+      "available": true,
+      "deployed_at": "2026-11-30T20:42:59.630Z",
+      "deployment_id": "aa82019c-9c71-4d39-b97f-276905ba571b",
+      "web_url": "https://aa82019c.orbytechat.pages.dev/",
+      "mobile_url": "https://aa82019c.orbytechat.pages.dev/mobile.html"
+    },
+    {
+      "month": "2026-12",
+      "available": true,
+      "deployed_at": "2026-12-20T08:56:57.427Z",
+      "deployment_id": "0274567f-4e5d-42a3-bcec-6e4372715e14",
+      "web_url": "https://0274567f.orbytechat.pages.dev/",
+      "mobile_url": "https://0274567f.orbytechat.pages.dev/mobile.html"
+    }
+  ]
+}

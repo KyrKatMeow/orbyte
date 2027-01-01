@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 const paths = {
   servers: 'M4 3h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4l-4 3v-3H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5h10M7 12h6',
   friends: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2h14Zm-7-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 9v-2a4 4 0 0 0-3-4m-3-11a4 4 0 0 1 0 8',
+  email: 'M3 5h18v14H3V5Zm1 1 8 7 8-7',
   map: 'm2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3V6Zm6-3v15m8-12v15',
   feed: 'M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5h10m-10 5h6',
   you: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM5 19a7 7 0 0 1 14 0m-7-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',

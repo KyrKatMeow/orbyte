@@ -6,6 +6,7 @@ import { useAppPalette } from '../../core/preferences/app-theme';
 const tabs = [
   { route: '/servers', label: 'Servers', icon: 'servers' },
   { route: '/friends', label: 'Friends', icon: 'friends' },
+  { route: '/email', label: 'Email', icon: 'email' },
   { route: '/map', label: 'Map', icon: 'map' },
   { route: '/feed', label: 'Feed', icon: 'feed' },
   { route: '/profile', label: 'You', icon: 'you' },

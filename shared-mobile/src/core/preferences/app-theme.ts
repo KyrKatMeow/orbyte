@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 export const appThemeOptions = [
   ['system', 'System'], ['discord', 'Discord'], ['midnight', 'Midnight'], ['oled', 'OLED'],
   ['light', 'Light'], ['rose', 'Rose'], ['arch', 'Arch'], ['vice', 'Vice City'],
-  ['aurora', 'Aurora'], ['sunset', 'Sunset'], ['forest', 'Forest'], ['ocean', 'Ocean'], ['lavender', 'Lavender'],
+  ['aurora', 'Aurora'], ['sunset', 'Sunset'], ['forest', 'Forest'], ['ocean', 'Ocean'], ['lavender', 'Lavender'], ['year2027', '2027'],
 ] as const;
 export type AppThemeName = typeof appThemeOptions[number][0];
 export type AppPalette = { background: string; sidebar: string; surface: string; raised: string; border: string; text: string; secondary: string; muted: string; accent: string; danger: string; success: string };
@@ -30,6 +30,7 @@ const themes: Partial<Record<AppThemeName, Partial<AppPalette>>> = {
   forest: { background: '#14251d', sidebar: '#101d17', surface: '#1c3327', raised: '#274333', accent: '#78d69b' },
   ocean: { background: '#12202d', sidebar: '#0e1924', surface: '#192d3d', raised: '#223b50', accent: '#65b7f3' },
   lavender: { background: '#211b31', sidebar: '#191426', surface: '#2b2340', raised: '#392d52', accent: '#b39aff' },
+  year2027: { background: '#18223a', sidebar: '#11182c', surface: '#202e4c', raised: '#2a3a5e', border: '#a8a0ff35', accent: '#8e8aff' },
 };
 
 export function getAppPalette(theme: AppThemeName = current, systemScheme?: 'light' | 'dark' | null): AppPalette {

@@ -8,6 +8,7 @@ import { DM, useApp } from '../core/state/app-context';
 
 type WrappedFriend = { id: string; display_name: string; username: string; avatar_url: string; message_count: number };
 type WrappedStats = { year: number; servers_joined: number; servers_created: number; messages_sent: number; days_on_orbyte: number; months_on_orbyte: number; best_friends: WrappedFriend[]; most_active_server: { id: string; name: string; message_count: number } | null };
+type Wrapped2027Claim = { claimed: boolean; slot: number | null; claimed_count: number; limit: number; remaining: number };
 type ArchiveMonth = { month: string; available: boolean; deployed_at?: string; deployment_id?: string; web_url?: string; mobile_url?: string };
 const archiveMonths: ArchiveMonth[] = [
   { month: '2026-07', available: true, deployed_at: '2026-07-31T18:03:24.346Z', deployment_id: '9bbb650d-631d-4314-854b-5605b2ae366c', web_url: 'https://9bbb650d.orbytechat.pages.dev/', mobile_url: 'https://9bbb650d.orbytechat.pages.dev/mobile.html' },
@@ -27,20 +28,25 @@ export default function Wrapped2026Route() {
   const [shareStatus, setShareStatus] = useState('');
   const [busyDM, setBusyDM] = useState('');
   const [selectedArchiveMonth, setSelectedArchiveMonth] = useState('2026-12');
+  const [claim, setClaim] = useState<Wrapped2027Claim | null>(null);
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState('');
   const fade = useMemo(() => new Animated.Value(0), []);
   const slide = useMemo(() => new Animated.Value(18), []);
 
   useEffect(() => {
     if (!token) return;
     let active = true;
-    api.get<WrappedStats>('/api/wrapped/2026', token).then(value => {
+    Promise.allSettled([api.get<WrappedStats>('/api/wrapped/2026', token), api.get<Wrapped2027Claim>('/api/wrapped/2027/claim', token)]).then(results => {
       if (!active) return;
-      setStats(value);
+      if (results[0].status === 'fulfilled') setStats(results[0].value);
+      else setError(results[0].reason instanceof Error ? results[0].reason.message : 'Could not load your Wrapped.');
+      if (results[1].status === 'fulfilled') setClaim(results[1].value);
       Animated.parallel([
         Animated.timing(fade, { toValue: 1, duration: 520, useNativeDriver: true }),
         Animated.spring(slide, { toValue: 0, speed: 14, bounciness: 5, useNativeDriver: true }),
       ]).start();
-    }).catch(e => { if (active) setError(e instanceof Error ? e.message : 'Could not load your Wrapped.'); });
+    });
     return () => { active = false; };
   }, [token, fade, slide]);
 
@@ -61,9 +67,20 @@ export default function Wrapped2026Route() {
     finally { setBusyDM(''); }
   }
 
+  async function claim2027Set() {
+    if (!token || claimBusy || claim?.claimed || claim?.remaining === 0) return;
+    setClaimBusy(true); setClaimError('');
+    try { setClaim(await api.post<Wrapped2027Claim>('/api/wrapped/2027/claim', {}, token)); }
+    catch (e) {
+      setClaimError(e instanceof Error ? e.message : 'Could not claim the 2027 set.');
+      try { setClaim(await api.get<Wrapped2027Claim>('/api/wrapped/2027/claim', token)); } catch { /* Keep the retry message visible. */ }
+    } finally { setClaimBusy(false); }
+  }
+
   return <ScreenFrame>
     <View style={styles.backdrop}><View style={styles.orbPink}/><View style={styles.orbBlue}/><View style={styles.orbGold}/></View>
     <View style={styles.top}><Text style={styles.brand}>ORBYTE · 2026</Text><Pressable accessibilityRole="button" accessibilityLabel="Close Wrapped" style={styles.close} onPress={() => router.back()}><Text style={styles.closeText}>×</Text></Pressable></View>
+    <View style={styles.rewardCard}><Text style={styles.rewardEyebrow}>A LITTLE NEW YEAR GIFT</Text><Text style={styles.rewardTitle}>Step into 2027</Text><Text style={styles.rewardCopy}>Choose the 2027 theme in Appearance, then claim the free Starlight avatar frame and First Light nameplate. The set is limited to the first 100 people.</Text><View style={styles.rewardPreview}><OrbyteImage uri="/assets/cosmetics/wrapped-2027-frame.svg" style={styles.rewardFrame}/><OrbyteImage uri="/assets/cosmetics/wrapped-2027-nameplate.svg" style={styles.rewardNameplate}/></View>{claim?.claimed ? <Text style={styles.rewardClaimed}>Claimed · spot {claim.slot} of 100 · both cosmetics equipped</Text> : <Pressable accessibilityRole="button" disabled={!claim || claimBusy || claim.remaining===0} style={[styles.rewardButton,(!claim||claimBusy||claim.remaining===0)&&styles.rewardButtonDisabled]} onPress={() => void claim2027Set()}><Text style={styles.rewardButtonText}>{claimBusy?'Claiming…':claim?.remaining===0?'All 100 claimed':claim?`Claim free set · ${claim.remaining} left`:'Checking availability…'}</Text></Pressable>}{claimError ? <Text style={styles.shareStatus}>{claimError}</Text> : null}</View>
     {!stats && !error ? <View style={styles.loading}><ActivityIndicator color="#ff67b7" size="large"/><Text style={styles.muted}>Gathering your year… ✦</Text></View> : null}
     {error ? <View style={styles.loading}><Text style={styles.title}>Your year is still here.</Text><Text style={styles.muted}>{error}</Text><Pressable style={styles.button} onPress={() => router.back()}><Text style={styles.buttonText}>Close</Text></Pressable></View> : null}
     {stats ? <Animated.ScrollView style={{ opacity: fade, transform: [{ translateY: slide }] }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -123,6 +140,17 @@ const styles = StyleSheet.create({
   closeText: { color: '#fff', fontSize: 26, lineHeight: 29 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 25 },
   content: { paddingHorizontal: 18, paddingTop: 23, paddingBottom: 40, gap: 16 },
+  rewardCard: { marginHorizontal: 16, marginTop: 10, padding: 16, borderRadius: 19, backgroundColor: '#22294a', borderWidth: 1, borderColor: '#9b9aff55', gap: 8 },
+  rewardEyebrow: { color: '#c5c0ff', fontSize: 10, fontWeight: '900', letterSpacing: 1.6 },
+  rewardTitle: { color: '#fff', fontSize: 24, lineHeight: 29, fontWeight: '800', letterSpacing: -0.5 },
+  rewardCopy: { color: '#d1d1e4', fontSize: 12, lineHeight: 18 },
+  rewardPreview: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+  rewardFrame: { width: 58, height: 58 },
+  rewardNameplate: { flex: 1, height: 52, borderRadius: 10 },
+  rewardButton: { minHeight: 44, paddingHorizontal: 12, borderRadius: 13, backgroundColor: '#7475ef', alignItems: 'center', justifyContent: 'center' },
+  rewardButtonDisabled: { opacity: 0.62 },
+  rewardButtonText: { color: '#fff', fontSize: 13, fontWeight: '800' },
+  rewardClaimed: { color: '#84e1bd', fontSize: 12, fontWeight: '700' },
   eyebrow: { color: '#66daf2', fontSize: 11, fontWeight: '900', letterSpacing: 2 },
   title: { color: '#fff', fontSize: 48, lineHeight: 50, fontWeight: '900', letterSpacing: -2.3 },
   intro: { color: '#e1ddf0', fontSize: 16, lineHeight: 23, maxWidth: 430 },

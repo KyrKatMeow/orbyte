@@ -214,6 +214,21 @@ html[data-theme="rose"] {
   --brand-hover: #b9478c;
 }
 
+html[data-theme="year2027"] {
+  --bg-0: #11182c;
+  --bg-1: #18223a;
+  --bg-2: #202e4c;
+  --bg-3: #29385b;
+  --bg-4: #34466d;
+  --line: #a8a0ff35;
+  --text: #f5f4ff;
+  --muted: #c3c4df;
+  --faint: #9298ba;
+  --brand: #8e8aff;
+  --brand-hover: #aaa6ff;
+  color-scheme: dark;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -15216,6 +15231,46 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 #orbyteMobilePresenceButton .orbyte-presence-indicator{border:2px solid var(--bg-1);width:15px;height:15px}
 #meMain{position:relative;padding-right:27px}
 </style>
+<style>
+/* Account standing and workspace refresh: compact, dark surfaces with clear case states. */
+.as-deletion-notice {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0 0;
+  padding: 14px 17px;
+  border: 1px solid rgba(255, 91, 91, .38);
+  border-left: 4px solid #e34b50;
+  border-radius: 12px;
+  background: linear-gradient(110deg,rgba(122,32,36,.34),rgba(40,25,28,.76));
+  color: var(--text);
+}
+.as-deletion-notice.hidden { display:none !important; }
+.as-deletion-notice strong { font-size:14px; }
+.as-deletion-notice span { color:var(--muted); font-size:12px; line-height:1.5; }
+#accountStandingScreen { background:radial-gradient(ellipse at 50% -18%,rgba(191,42,49,.24),transparent 48%),#111214; }
+.as-card { border-radius:14px; border-color:#36383d; background:#18191c; }
+.as-hero { position:relative; overflow:hidden; background:linear-gradient(180deg,rgba(124,29,34,.3),transparent 78%); }
+.as-status-pill { background:rgba(222,60,67,.16); color:#ff777d; border:1px solid rgba(255,91,91,.3); }
+.as-section { border-radius:12px; background:#1d1e21; border-color:#34363a; }
+
+@media (min-width:1000px) {
+  .app-shell { background:#17181a; grid-template-columns:72px 252px minmax(360px,1fr) 252px; gap:0; }
+  .guild-rail { background:#101113; border-right:1px solid #292a2d; }
+  .channel-panel,.member-panel { background:#151618; border-right:1px solid #292a2d; }
+  .member-panel { border-right:0; border-left:1px solid #292a2d; }
+  .chat-panel { background:#1a1b1e; }
+  .server-head,.chat-header { background:#17181a; border-bottom:1px solid #303136; }
+  .channel { border:1px solid transparent; border-radius:8px; min-height:36px; margin:2px 6px; width:calc(100% - 12px); }
+  .channel:hover { background:#202226; }
+  .channel.active { background:#17191e; border-color:#4b91f1; box-shadow:inset 3px 0 #4b91f1; }
+  .member { border-radius:8px; }
+  .member:hover { background:#202226; }
+  .messages { padding-inline:clamp(18px,3vw,54px); }
+  .composer { border:1px solid #393b40; border-radius:14px; background:#242529; }
+  .message { border-radius:8px; }
+  .message:hover { background:#222327; }
+}
+</style>
 </head>
 <body>
 <script>
@@ -15690,6 +15745,7 @@ void 0;
                     <div><div class="as-kicker">Account access restricted</div><h2 id="asTitle">Your account is restricted</h2><p id="asMessage">You can review this action and submit an appeal.</p></div>
                     <span id="asStatusPill" class="as-status-pill">Restricted</span>
                 </section>
+                <section id="asDeletionNotice" class="as-deletion-notice hidden" aria-live="polite"></section>
                 <section class="as-summary">
                     <div class="as-summary-item"><span>Account status</span><strong id="asStatusValue">Restricted</strong></div>
                     <div class="as-summary-item"><span>Restriction ends</span><strong id="asEndValue">No automatic end date</strong></div>
@@ -15821,6 +15877,7 @@ void 0;
                 <nav class="settings-nav">
                     <button class="active" data-settings-page="profilePage">My profile</button>
                     <button data-settings-page="appearancePage">Appearance</button>
+                    <button data-settings-page="wrappedPage">Wrapped</button>
                     <button data-settings-page="performancePage">Performance</button>
                     <button data-settings-page="notificationsSettingsPage">Notifications</button>
                     <button data-settings-page="languagePage">Language</button>
@@ -15842,6 +15899,16 @@ void 0;
                     </div>
                 </nav>
                 <div>
+                    <section id="wrappedPage" class="settings-page hidden">
+                        <h3>Orbyte Wrapped · 2027</h3>
+                        <p class="help">Choose the 2027 theme in Appearance. The first 100 people can claim a free Starlight avatar decoration and First Light nameplate here.</p>
+                        <div style="display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #8e8aff55;border-radius:18px;background:linear-gradient(135deg,#17223b,#29274c 60%,#183c48)">
+                            <img src="/assets/cosmetics/wrapped-2027-frame.svg" alt="Starlight avatar frame" style="width:62px;height:62px;flex:none">
+                            <img src="/assets/cosmetics/wrapped-2027-nameplate.svg" alt="First Light nameplate" style="width:min(320px,60%);height:64px;object-fit:cover;border-radius:12px">
+                        </div>
+                        <p id="wrapped2027ClaimStatus" class="help" aria-live="polite">Checking claim availability…</p>
+                        <button id="wrapped2027ClaimButton" class="btn" type="button" disabled>Checking availability…</button>
+                    </section>
                     <form id="profilePage" class="settings-page">
                         <div class="profile-editor-layout">
                             <div>
@@ -16747,6 +16814,7 @@ void 0;
                     <option id="adminUsernameMigrationOption" value="username_migration">Username update</option>
 <option id="adminUsersOption" value="users">Users & staff</option>
 <option id="adminPlusOption" value="plus">Plus</option>
+<option id="adminAnalyticsOption" value="analytics">Analytics</option>
                 </select>
                 <select id="adminStatus" class="field" style="width:160px">
                     <option value="open">Open</option>
@@ -16788,6 +16856,12 @@ void 0;
     <div class="r186-admin-assign-actions"><button id="adminAssignPlusGift" class="btn" type="button">Add to account</button><span id="adminPlusAssignStatus" class="help"></span></div>
   </div>
   <div><h3>Recent keys</h3><div id="adminPlusRecent" class="admin-plus-recent"></div><div id="adminPlusPager" class="r186-pager hidden"></div></div>
+</div>
+<div id="adminAnalytics" class="card-list hidden">
+  <section class="section-block">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Orbyte analytics</h3><p class="help" style="margin:5px 0 0">Usage and growth from account, presence, and message activity.</p></div><span class="spacer"></span><select id="adminAnalyticsRange" class="field" style="width:170px"><option value="7d">Last 7 days</option><option value="1m" selected>Last month</option><option value="3m">Last 3 months</option><option value="6m">Last 6 months</option><option value="year">This year</option><option value="all">All time</option></select><button id="adminAnalyticsRefresh" type="button" class="btn secondary small">Refresh</button></div>
+    <div id="adminAnalyticsContent" style="margin-top:20px"><div class="empty">Loading analytics…</div></div>
+  </section>
 </div>
             </div>
         </section>
@@ -17285,10 +17359,12 @@ void 0;
     <script>
 window.__orbyteLucidePlaceholder = true;
 </script>
-    <script>
-const API_BASE = (/^beta\./i.test(location.hostname) || /\.orbytechat\.pages\.dev$/i.test(location.hostname))
+    <script src="/discord-activity.js"></script>
+<script>
+const IS_ORBYTE_DISCORD_ACTIVITY = new URLSearchParams(location.search).has('frame_id');
+const API_BASE = IS_ORBYTE_DISCORD_ACTIVITY ? location.origin : ((/^beta\./i.test(location.hostname) || /\.orbytechat\.pages\.dev$/i.test(location.hostname))
     ? location.origin
-    : 'https://api.orbyte.fun';
+    : 'https://api.orbyte.fun');
 window.ORBYTE_API_BASE = API_BASE.replace(/\/+$/, '');
 
 const WEB_ASSET_BASE = 'https://orbytechat.pages.dev';
@@ -17361,6 +17437,15 @@ const GIFT_PATH = location.pathname.match(/^\/gifts\/+([^/]+)\/?$/i);
 const LEGACY_GIFT_CODE = String(new URLSearchParams(location.search).get('plus_gift') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
 
 const REFERRAL_CODE = (/^[a-z0-9_-]{4,24}$/i.test(new URLSearchParams(location.search).get('ref') || '') ? (new URLSearchParams(location.search).get('ref') || '').toLowerCase() : '');
+
+const ORBYTE_TAB_VIEW_KEY = 'orbyte-tab-view-v1';
+
+function readOrbyteTabView() {
+    try { return JSON.parse(sessionStorage.getItem(ORBYTE_TAB_VIEW_KEY) || 'null'); } catch { return null; }
+}
+function writeOrbyteTabView(view) {
+    try { sessionStorage.setItem(ORBYTE_TAB_VIEW_KEY, JSON.stringify(view)); } catch {}
+}
 
 const state = {
     me: null,
@@ -17738,6 +17823,11 @@ const THEMES = {
         name: 'Rose',
         description: 'Warm magenta',
         colors: ['#160d16', '#351f34', '#d85ca7']
+    },
+    year2027: {
+        name: '2027',
+        description: 'New Year · midnight blue, aurora, and champagne',
+        colors: ['#11182c', '#24345a', '#8e8aff', '#67d8df', '#f0ce8b']
     }
 };
 
@@ -19631,6 +19721,7 @@ async function fetchBootstrapForStartup() {
 }
 
 async function startApp() {
+    const restoreTabView = readOrbyteTabView();
     const storedInvite = localStorage.getItem('orbyte_pending_invite');
     const storedGift = localStorage.getItem('orbyte_pending_gift');
     if (!state.pendingInvite && storedInvite)
@@ -19711,6 +19802,20 @@ async function startApp() {
         }
         catch (syncError) {
             console.warn('Live sync will retry later', syncError);
+        }
+        // A tab may be suspended or reloaded while the user is in another
+        // browser tab. Restore its own last conversation after bootstrap.
+        try {
+            if (restoreTabView?.kind === 'channel' && state.servers.some(item => String(item.id) === String(restoreTabView.serverId)) && state.channels.some(item => String(item.id) === String(restoreTabView.id) && String(item.server_id) === String(restoreTabView.serverId))) {
+                state.serverId = restoreTabView.serverId;
+                await selectChannel(restoreTabView.id);
+            } else if (restoreTabView?.kind === 'dm' && state.dms.some(item => String(item.id) === String(restoreTabView.id))) {
+                await selectDm(restoreTabView.id);
+            } else if (restoreTabView?.kind === 'server' && state.servers.some(item => String(item.id) === String(restoreTabView.id))) {
+                await selectServer(restoreTabView.id);
+            }
+        } catch (restoreError) {
+            console.warn('Could not restore the last conversation', restoreError);
         }
         sessionStorage.removeItem('orbyte_startup_failed_once');
         return true;
@@ -19808,12 +19913,21 @@ function showAccountStanding(data) {
         $('#asAccountName').textContent = state.me.display_name || state.me.username || 'Account';
         $('#asAccountTag').textContent = state.me.username ? formatOrbyteUsername(state.me) : '';
     }
-    $('#asTitle').textContent = restriction.title || (suspended ? 'Your account is suspended' : 'Your account is banned');
+    $('#asTitle').textContent = restriction.title || (suspended ? 'Your account is suspended' : 'Your account is suspended');
     $('#asMessage').textContent = restriction.message || restriction.standing_text || 'You can review the action below and submit an appeal. Regular Orbyte features are unavailable.';
-    $('#asStatusPill').textContent = suspended ? 'Suspended' : 'Banned';
-    $('#asStatusValue').textContent = suspended ? 'Temporarily suspended' : 'Banned';
+    $('#asStatusPill').textContent = 'Suspended';
+    $('#asStatusValue').textContent = suspended ? 'Temporarily suspended' : 'Suspended';
     const endsAt = restriction.ends_at || data?.restriction_ends_at || null;
-    $('#asEndValue').textContent = accountStandingDate(endsAt) || (suspended ? 'No automatic end date' : 'Permanent until reversed');
+    const deletionAt = restriction.deletion_at || data?.safety?.deletion_at || null;
+    const hasAppeal = Boolean(restriction.appeal_pauses_deletion || data?.safety?.appeal_pauses_deletion || (data?.safety?.appeals || []).some(appeal => ['pending', 'reviewing'].includes(String(appeal.status || '').toLowerCase())));
+    $('#asEndValue').textContent = accountStandingDate(endsAt) || (suspended ? 'No automatic end date' : (hasAppeal ? 'Paused while appeal is on record' : accountStandingDate(deletionAt) || 'One year after suspension'));
+    const deletionNotice = $('#asDeletionNotice');
+    if (!suspended && deletionNotice) {
+        deletionNotice.innerHTML = hasAppeal
+            ? '<strong>Automatic deletion is paused</strong><span>An appeal is being reviewed. The one-year deletion process will stay paused while the appeal is pending. Plus renewal will be canceled automatically.</span>'
+            : `<strong>Account deletion scheduled</strong><span>This account will be automatically deleted after one year of suspension${deletionAt ? `, on ${accountStandingEscape(accountStandingDate(deletionAt))}` : ''}. Submit an appeal before then to pause automatic deletion. Plus renewal is being canceled automatically.</span>`;
+        deletionNotice.classList.remove('hidden');
+    } else if (deletionNotice) deletionNotice.classList.add('hidden');
     $('#asWarning').classList.add('hidden');
     renderAccountStandingDetails(data?.safety || null);
     queueMicrotask(() => loadAccountStandingDetails({ force: true }).catch(() => { }));
@@ -19824,6 +19938,18 @@ function renderAccountStandingDetails(data) {
         return;
     const violations = Array.isArray(data.violations) ? data.violations : [];
     const appeals = Array.isArray(data.appeals) ? data.appeals : [];
+    const deletionAt = data.deletion_at || accountStandingGate?.restriction?.deletion_at || null;
+    if (accountStandingStatus(accountStandingGate) === 'banned') {
+        const notice = $('#asDeletionNotice');
+        const paused = Boolean(data.appeal_pauses_deletion || appeals.some(appeal => ['pending', 'reviewing'].includes(String(appeal.status || '').toLowerCase())));
+        if (notice) {
+            notice.innerHTML = paused
+                ? '<strong>Automatic deletion is paused</strong><span>An appeal is being reviewed. The one-year deletion process stays paused while the appeal is pending.</span>'
+                : `<strong>Account deletion scheduled</strong><span>This account will be automatically deleted after one year of suspension${deletionAt ? `, on ${accountStandingEscape(accountStandingDate(deletionAt))}` : ''}. Submit an appeal before then to pause automatic deletion.</span>`;
+            notice.classList.remove('hidden');
+        }
+        $('#asEndValue').textContent = paused ? 'Paused while appeal is on record' : accountStandingDate(deletionAt) || 'One year after suspension';
+    }
     const appealByViolation = new Map(appeals.map(appeal => [String(appeal.violation_id || ''), appeal]));
     const warning = $('#asWarning');
     if (data.warning) {
@@ -20220,6 +20346,10 @@ function setComposerAccess({ show = true, disabled = false, placeholder = '' } =
     $('#sendMessageButton').disabled = locked;
     if (placeholder)
         $('#messageInput').placeholder = placeholder;
+    else if (show) {
+        $('#messageInput').placeholder = 'Message · start with @silent to skip notifications';
+        $('#messageInput').title = 'Start a message with @silent to send without notifications';
+    }
     if (!show)
         clearPendingAttachments();
 }
@@ -20908,6 +21038,7 @@ async function selectServer(serverId) {
     state.mode = 'server';
     state.dmId = null;
     state.serverId = serverId;
+    writeOrbyteTabView({ kind: 'server', id: serverId });
     state.messages = [];
     state.channelId = null;
     state.members = [];
@@ -21203,6 +21334,7 @@ async function selectChannel(channelId) {
     state.mode = 'server';
     state.dmId = null;
     state.channelId = channelId;
+    writeOrbyteTabView({ kind: 'channel', serverId: state.serverId, id: channelId });
     state.messages = [];
     clearPendingAttachments();
     state.viewKey = key;
@@ -24212,9 +24344,17 @@ function renderDmSidebar() {
         fragment.appendChild(b);
     });
     c.replaceChildren(fragment);
+    const emailButton = document.createElement('button');
+    emailButton.className = 'channel' + (state.mode === 'home' && state.homeView === 'mailbox' ? ' active' : '');
+    emailButton.dataset.orbyteMailboxNav = '1';
+    emailButton.innerHTML = '<i data-lucide="mail" class="lucide-ui-icon" aria-hidden="true"></i><span>Email</span>';
+    emailButton.onclick = () => window.openOrbyteMailbox?.();
+    c.appendChild(emailButton);
+    refreshLucide?.();
 }
 
 function renderHome() {
+    writeOrbyteTabView({ kind: 'home' });
     state.mode = 'home';
     state.dmId = null;
     clearPendingAttachments();
@@ -24384,6 +24524,7 @@ async function selectDm(id) {
     clearInterval(state.poller);
     state.mode = 'dm';
     state.dmId = id;
+    writeOrbyteTabView({ kind: 'dm', id });
     state.channelId = null;
     state.messages = [];
     state.botCommands = [];
@@ -27547,7 +27688,7 @@ $('#openDecorationShop').onclick = () => document.querySelector('[data-settings-
 
 $$('.settings-nav [data-settings-page]').forEach(b => b.onclick = () => {
     $$('.settings-nav [data-settings-page]').forEach(x => x.classList.toggle('active', x === b));
-    ['profilePage', 'appearancePage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage', 'diamondsPage', 'plusPage', 'giftInventoryPage', 'safetyPage', 'supportPage', 'developerPage', 'privacyPage', 'accountPage', 'devicesPage'].forEach(id => $('#' + id).classList.toggle('hidden', b.dataset.settingsPage !== id));
+    ['profilePage', 'appearancePage', 'wrappedPage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage', 'diamondsPage', 'plusPage', 'giftInventoryPage', 'safetyPage', 'supportPage', 'developerPage', 'privacyPage', 'accountPage', 'devicesPage'].forEach(id => $('#' + id)?.classList.toggle('hidden', b.dataset.settingsPage !== id));
     if (b.dataset.settingsPage === 'profilePage')
         loadProfileDecorations().catch(err => { const status = $('#profileDecorationStatus'); if (status)
             status.textContent = err.message; });
@@ -27564,6 +27705,32 @@ $$('.settings-nav [data-settings-page]').forEach(b => b.onclick = () => {
         loadBlockedUsers();
     if (b.dataset.settingsPage === 'diamondsPage')
         loadDiamondsPage().catch(err => toast(err.message));
+    if (b.dataset.settingsPage === 'wrappedPage')
+        loadWrapped2027Claim().catch(err => { $('#wrapped2027ClaimStatus').textContent = err.message || 'Could not load claim availability.'; });
+});
+
+async function loadWrapped2027Claim() {
+    const status = $('#wrapped2027ClaimStatus'), button = $('#wrapped2027ClaimButton');
+    if (!status || !button) return;
+    button.disabled = true; button.textContent = 'Checking availability…';
+    const claim = await api('/api/wrapped/2027/claim', { orbyteNoCache: true });
+    status.textContent = claim.claimed ? `Claimed · spot ${claim.slot} of 100 · both cosmetics are equipped.` : `${claim.remaining} of 100 free sets remain.`;
+    button.textContent = claim.claimed ? 'Already claimed' : claim.remaining ? 'Claim the free 2027 set' : 'All 100 claimed';
+    button.disabled = Boolean(claim.claimed || !claim.remaining);
+}
+
+$('#wrapped2027ClaimButton')?.addEventListener('click', async event => {
+    const button = event.currentTarget, status = $('#wrapped2027ClaimStatus');
+    button.disabled = true; button.textContent = 'Claiming…';
+    try {
+        const claim = await api('/api/wrapped/2027/claim', { method: 'POST', body: {} });
+        status.textContent = `Claimed · spot ${claim.slot} of 100 · both cosmetics are equipped.`;
+        button.textContent = 'Already claimed';
+        toast('Your free 2027 cosmetics are claimed.');
+    } catch (error) {
+        status.textContent = error.message || 'Could not claim the 2027 set.';
+        await loadWrapped2027Claim().catch(() => {});
+    }
 });
 
 function hydrateSettings() {
@@ -28468,10 +28635,11 @@ function configureAdminStatus() {
     const users = queue === 'users';
     const usernameMigration = queue === 'username_migration';
     const plus = queue === 'plus';
+    const analytics = queue === 'analytics';
     const appeal = queue === 'appeals';
-    $('#adminStatus').classList.toggle('hidden', users || usernameMigration || plus);
+    $('#adminStatus').classList.toggle('hidden', users || usernameMigration || plus || analytics);
     $('#adminUserSearch').classList.toggle('hidden', !users);
-    if (!users && !usernameMigration && !plus)
+    if (!users && !usernameMigration && !plus && !analytics)
         $('#adminStatus').innerHTML = appeal ? '<option value="pending">Pending</option><option value="reviewing">Reviewing</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="all">All</option>' : '<option value="open">Open</option><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option><option value="all">All</option>';
 }
 
@@ -28482,8 +28650,11 @@ async function loadAdminQueue() {
     $('#adminUsers').classList.toggle('hidden', queue !== 'users');
     $('#adminUsernameMigration')?.classList.toggle('hidden', queue !== 'username_migration');
     $('#adminPlus')?.classList.toggle('hidden', queue !== 'plus');
+    $('#adminAnalytics')?.classList.toggle('hidden', queue !== 'analytics');
     if (queue === 'plus')
         return window.orbyteLoadAdminPlus?.();
+    if (queue === 'analytics')
+        return loadAdminAnalytics();
     if (queue === 'username_migration')
         return loadAdminUsernameMigration();
     if (queue === 'users')
@@ -28492,6 +28663,33 @@ async function loadAdminQueue() {
         return loadAdminAppeals();
     return loadAdminReports();
 }
+
+async function loadAdminAnalytics() {
+    const wrap = $('#adminAnalyticsContent');
+    if (!wrap) return;
+    const range = $('#adminAnalyticsRange')?.value || '1m';
+    wrap.innerHTML = '<div class="empty">Loading analytics…</div>';
+    try {
+        const data = await api(`/api/admin/analytics?range=${encodeURIComponent(range)}`);
+        const totals = data.totals || {}, summary = data.range_summary || {}, series = Array.isArray(data.series) ? data.series : [];
+        const number = value => new Intl.NumberFormat().format(Number(value || 0));
+        const card = (label, value, note) => `<article class="card" style="min-width:145px;flex:1"><div class="help">${label}</div><strong style="display:block;font-size:26px;margin-top:6px">${number(value)}</strong><small class="help">${note}</small></article>`;
+        const messages = series.map(point => Number(point.messages || 0));
+        const max = Math.max(1, ...messages);
+        const chartPoints = messages.map((value, index) => {
+            const x = messages.length < 2 ? 10 : 10 + index * 480 / (messages.length - 1);
+            const y = 124 - value / max * 108;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(' ');
+        const leaders = (data.most_active || []).map(user => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-color,rgba(127,127,127,.2))"><div class="avatar" style="flex:none">${user.avatar_url ? `<img src="${escapeHtml(user.avatar_url)}" alt="" onerror="this.remove()">` : escapeHtml(String(user.display_name || 'U').slice(0, 1).toUpperCase())}</div><strong style="flex:1">${escapeHtml(user.display_name || user.username || 'User')}</strong><span class="help">${number(user.message_count)} messages</span></div>`).join('') || '<div class="empty">No message activity in this range.</div>';
+        wrap.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap">${card('Daily active', totals.daily_active, 'Seen in the last 24 hours')}${card('Weekly active', totals.weekly_active, 'Seen in the last 7 days')}${card('Monthly active', totals.monthly_active, 'Seen in the last 30 days')}${card('Accounts', totals.accounts, `${number(summary.new_accounts)} new in range`)}</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${card('Servers', totals.servers, `${number(summary.new_servers)} new in range`)}${card('Plus members', totals.plus_users, 'Current subscriptions')}${card('Active in range', summary.active_users, data.range?.label || 'Selected range')}${card('Messages', summary.messages, 'Channel and direct messages')}</div><article class="card" style="margin-top:12px"><h3 style="margin-top:0">Message activity</h3><div class="help">${escapeHtml(data.range?.label || '')}</div><svg viewBox="0 0 500 140" role="img" aria-label="Messages by time period" style="display:block;width:100%;height:160px;margin-top:10px"><path d="M10 124H490M10 70H490M10 16H490" stroke="currentColor" opacity=".12" fill="none"/><polyline points="${chartPoints}" fill="none" stroke="var(--accent,#536dfe)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></article><article class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Most active accounts</h3>${leaders}</article><p class="help" style="margin:12px 2px">Historical active counts are based on accounts that sent a channel or DM message in each period. Recent daily, weekly, and monthly activity uses presence.</p>`;
+    } catch (error) {
+        wrap.innerHTML = `<div class="empty">Could not load analytics: ${escapeHtml(error?.message || 'Request failed')}</div>`;
+    }
+}
+
+$('#adminAnalyticsRange')?.addEventListener('change', () => { if ($('#adminQueue')?.value === 'analytics') loadAdminAnalytics(); });
+$('#adminAnalyticsRefresh')?.addEventListener('click', loadAdminAnalytics);
 
 async function loadAdminReports() {
     const wrap = $('#adminReports');
@@ -31794,7 +31992,8 @@ body.voice-message-recording #composer {
             const standard = [
                 { id: 'discord', name: 'Classic Dark', description: 'Original Orbyte dark', preview: 'linear-gradient(135deg,#1e1f22,#313338)' },
                 { id: 'oled', name: 'Midnight', description: 'True black', preview: 'linear-gradient(135deg,#000000,#15172d)' },
-                { id: 'light', name: 'Classic Light', description: 'Simple bright theme', preview: 'linear-gradient(135deg,#ffffff,#dfe4ff)' }
+                { id: 'light', name: 'Classic Light', description: 'Simple bright theme', preview: 'linear-gradient(135deg,#ffffff,#dfe4ff)' },
+                { id: 'year2027', name: '2027', description: 'New Year · midnight blue, aurora, and champagne', preview: 'linear-gradient(135deg,#11182c,#8e8aff 55%,#67d8df 80%,#f0ce8b)' }
             ];
             standard.forEach(item => grid.appendChild(themeButton(item, current === item.id, () => applyTheme(item.id))));
             presets.forEach(item => grid.appendChild(themeButton(item, current === 'custom' && saved?.name === item.name, () => saveAndApply(item))));
@@ -34092,27 +34291,35 @@ body::before {
     function renderForumCardsV13(channel, posts, wrap) {
         wrap.innerHTML = `
       <section class="forum-v13-shell">
-        <header class="forum-v13-top">
-          <div class="grow"><h2>${esc(channel.name || 'Forum')}</h2><p>Start a discussion or open an existing post.</p></div>
-          <button id="forumV13NewPost" class="btn" type="button">New post</button>
-        </header>
+        <header class="forum-feed-header"><div class="forum-feed-title"><span class="forum-feed-kicker"><i data-lucide="messages-square"></i> COMMUNITY FORUM</span><h2>${esc(channel.name || 'Forum')}</h2><p>Share something, ask a question, or join the conversation.</p></div></header>
+        <div class="forum-feed-search"><i data-lucide="search"></i><input id="forumV13Search" type="search" placeholder="Search or create a post…" aria-label="Search forum posts"><button id="forumV13NewPost" class="btn" type="button"><i data-lucide="message-square-plus"></i> New post</button></div>
+        <div class="forum-feed-controls"><span class="forum-feed-controls-label"><i data-lucide="list-filter"></i> Sort &amp; view</span><select id="forumV13Sort" aria-label="Sort posts"><option value="latest">Latest activity</option><option value="newest">Newest</option><option value="replies">Most replies</option></select><span class="forum-feed-divider"></span><span class="forum-feed-count" id="forumV13Count"></span></div>
         <div id="forumV13Grid" class="forum-v13-grid"></div>
       </section>`;
         q('#forumV13NewPost', wrap)?.addEventListener('click', () => createForumPostV13(channel));
         const grid = q('#forumV13Grid', wrap);
-        if (!posts.length) {
-            grid.innerHTML = `<div class="forum-v13-empty"><strong>No posts yet</strong>Start the first discussion in this forum.</div>`;
-        }
-        else {
-            for (const post of posts) {
+        const search=q('#forumV13Search',wrap),sort=q('#forumV13Sort',wrap),count=q('#forumV13Count',wrap);
+        const render=()=>{
+            const query=String(search?.value||'').trim().toLowerCase();let visible=posts.filter(post=>!query||`${post.title||''} ${post.content||''} ${post.display_name||post.username||''}`.toLowerCase().includes(query));
+            if(sort?.value==='newest')visible=visible.slice().sort((a,b)=>Number(b.created_at||0)-Number(a.created_at||0));
+            if(sort?.value==='replies')visible=visible.slice().sort((a,b)=>Number(b.reply_count||0)-Number(a.reply_count||0));
+            count.textContent=`${visible.length} ${visible.length===1?'post':'posts'}`;grid.innerHTML='';
+            if (!visible.length) {grid.innerHTML = `<div class="forum-v13-empty"><strong>${query?'No matching posts':'No posts yet'}</strong>${query?'Try another search.':'Start the first discussion in this forum.'}</div>`;return;}
+            for (const post of visible) {
                 const card = document.createElement('button');
                 card.type = 'button';
                 card.className = 'forum-v13-card';
-                card.innerHTML = `<h3>${esc(post.title || 'Untitled post')}</h3><p>${esc(post.content || '')}</p><div class="forum-v13-meta"><span>${esc(post.display_name || post.username || 'Member')}</span><span>•</span><span>${Number(post.reply_count || 0)} repl${Number(post.reply_count || 0) === 1 ? 'y' : 'ies'}</span><span>•</span><span>${esc(time(post.updated_at || post.created_at))}</span></div>`;
+                const imageMatch=String(post.content||'').match(/(?:!\[[^\]]*\]\()?((?:https?:\/\/[^\s)]+)|(?:\/media\/[^\s)]+))(?:\))?/i);let imageUrl='';try{if(imageMatch){const u=new URL(imageMatch[1],location.origin);if(u.protocol==='https:'||u.origin===location.origin)imageUrl=u.href;}}catch{}
+                const avatar=document.createElement('div');avatar.className='avatar forum-feed-avatar';try{if(typeof setAvatar==='function')setAvatar(avatar,post);}catch{}
+                const contentText=String(post.content||'').replace(/!?\[[^\]]*\]\((https?:\/\/[^)]+)\)/g,'Image').replace(/https?:\/\/\S+/g,'');
+                card.innerHTML = `<div class="forum-feed-card-top"><span class="forum-feed-tag">Discussion</span>${Number(post.locked)?'<span class="forum-feed-locked"><i data-lucide="lock-keyhole"></i> Locked</span>':''}<span class="forum-feed-card-spacer"></span><span class="forum-feed-time">${esc(time(post.updated_at || post.created_at))}</span></div><h3>${esc(post.title || 'Untitled post')}</h3><p>${esc(contentText)}</p><div class="forum-feed-card-bottom"><div class="forum-feed-author"></div><span class="forum-feed-replies"><i data-lucide="message-circle"></i><b>${Number(post.reply_count || 0)}</b><span>repl${Number(post.reply_count || 0)===1?'y':'ies'}</span></span><i class="forum-feed-chevron" data-lucide="chevron-right"></i></div>`;
+                const author=q('.forum-feed-author',card);author.append(avatar);const authorName=document.createElement('strong');authorName.textContent=post.display_name||post.username||'Member';author.append(authorName);if(imageUrl){const thumb=document.createElement('img');thumb.className='forum-feed-thumb';thumb.src=imageUrl;thumb.alt='Post image';thumb.loading='lazy';card.insertBefore(thumb,q('.forum-feed-card-bottom',card));}
                 card.addEventListener('click', () => openForumPostV13(channel, post));
                 grid.appendChild(card);
             }
-        }
+            try{if(typeof refreshLucide==='function')refreshLucide();}catch{}
+        };
+        search?.addEventListener('input',render);sort?.addEventListener('change',render);render();
         try {
             if (typeof refreshLucide === 'function')
                 refreshLucide();
@@ -35618,16 +35825,17 @@ body::before {
     renderMembers = function () { const list = document.querySelector('#memberList'); if (!list || !state.members?.length || state.members.length < 220)
         return originalRenderMembers(); const rowHeight = 44, viewport = Math.max(300, list.clientHeight || 600), start = Math.max(0, Math.floor(list.scrollTop / rowHeight) - 12), end = Math.min(state.members.length, start + Math.ceil(viewport / rowHeight) + 28), full = state.members, slice = full.slice(start, end); state.members = slice; const result = originalRenderMembers(); state.members = full; const top = document.createElement('div'), bottom = document.createElement('div'); top.className = bottom.className = 'orbyte-virtual-spacer'; top.style.height = `${start * rowHeight}px`; bottom.style.height = `${(full.length - end) * rowHeight}px`; list.prepend(top); list.append(bottom); return result; };
     document.querySelector('#memberList')?.addEventListener('scroll', () => { cancelAnimationFrame(perfMemberFrame); perfMemberFrame = requestAnimationFrame(() => renderMembers()); }, { passive: true });
-    async function sendOptimistic(payload) { const { temp, mode, targetId, key, content, files, replyTo } = payload; const path = mode === 'dm' ? `/api/dms/${encodeURIComponent(targetId)}/messages` : `/api/channels/${encodeURIComponent(targetId)}/messages`; let body; if (files.length) {
+    async function sendOptimistic(payload) { const { temp, mode, targetId, key, content, files, replyTo, silent } = payload; const path = mode === 'dm' ? `/api/dms/${encodeURIComponent(targetId)}/messages` : `/api/channels/${encodeURIComponent(targetId)}/messages`; let body; if (files.length) {
         body = new FormData();
         body.append('content', content);
+        if (silent) body.append('silent', 'true');
         if (replyTo)
             body.append('reply_to_id', replyTo.id);
         for (const file of files)
             body.append('files', file, file.name);
     }
     else
-        body = { content, reply_to_id: replyTo?.id || null }; try {
+        body = { content, reply_to_id: replyTo?.id || null, silent: !!silent }; try {
         const data = await api(path, { method: 'POST', body });
         const index = state.messages.findIndex(m => m.id === temp.id);
         if (index >= 0 && data?.message)
@@ -35649,9 +35857,9 @@ body::before {
     const composer = document.querySelector('#composer');
     if (composer)
         composer.onsubmit = async (event) => { event.preventDefault(); if (state.sendingMessage)
-            return; const input = document.querySelector('#messageInput'), content = input.value.trim(), files = [...state.pendingAttachments]; if (!content && !files.length)
-            return; const mode = state.mode, targetId = mode === 'dm' ? state.dmId : state.channelId, key = mode === 'dm' ? `dm:${targetId}` : `server:${state.serverId}:${targetId}`; if (!targetId)
-            return toast('Select a channel or DM first'); const temp = { id: `tmp_${crypto.randomUUID()}`, channel_id: mode === 'dm' ? undefined : targetId, conversation_id: mode === 'dm' ? targetId : undefined, content: content || (files.length === 1 ? `Uploading ${files[0].name}…` : `Uploading ${files.length} attachments…`), reply_to_id: state.replyTo?.id || null, created_at: Date.now(), edited_at: null, user_id: state.me.id, username: state.me.username, discriminator: state.me.discriminator, display_name: state.me.display_name, account_role: state.me.role, avatar_url: state.me.avatar_url || '', attachments: [], __optimistic: true }; const payload = { temp, mode, targetId, key, content, files, replyTo: state.replyTo }; temp.__payload = payload; state.messages.push(temp); input.value = ''; clearPendingAttachments(); clearReply(); resizeComposer(); renderMessages(true); state.sendingMessage = true; document.querySelector('#sendMessageButton').disabled = true; await sendOptimistic(payload); state.sendingMessage = false; document.querySelector('#sendMessageButton').disabled = false; input.focus(); };
+            return; const input = document.querySelector('#messageInput'), raw = input.value.trim(), silent = /^@silent(?:\s+|$)/i.test(raw), content = silent ? raw.replace(/^@silent(?:\s+|$)/i, '').trimStart() : raw, files = [...state.pendingAttachments]; if (!content && !files.length)
+            return toast(silent ? 'Add a message after @silent.' : 'Write a message or attach a file.'); const mode = state.mode, targetId = mode === 'dm' ? state.dmId : state.channelId, key = mode === 'dm' ? `dm:${targetId}` : `server:${state.serverId}:${targetId}`; if (!targetId)
+            return toast('Select a channel or DM first'); const temp = { id: `tmp_${crypto.randomUUID()}`, channel_id: mode === 'dm' ? undefined : targetId, conversation_id: mode === 'dm' ? targetId : undefined, content: content || (files.length === 1 ? `Uploading ${files[0].name}…` : `Uploading ${files.length} attachments…`), reply_to_id: state.replyTo?.id || null, created_at: Date.now(), edited_at: null, user_id: state.me.id, username: state.me.username, discriminator: state.me.discriminator, display_name: state.me.display_name, account_role: state.me.role, avatar_url: state.me.avatar_url || '', attachments: [], __optimistic: true }; const payload = { temp, mode, targetId, key, content, files, replyTo: state.replyTo, silent }; temp.__payload = payload; state.messages.push(temp); input.value = ''; clearPendingAttachments(); clearReply(); resizeComposer(); renderMessages(true); state.sendingMessage = true; document.querySelector('#sendMessageButton').disabled = true; await sendOptimistic(payload); state.sendingMessage = false; document.querySelector('#sendMessageButton').disabled = false; input.focus(); };
     const originalFetchSync = fetchSyncSnapshot;
     fetchSyncSnapshot = async function (includeSocial = false, views = collectSyncViews()) { const now = Date.now(), includeCore = !perfCoreAt || now - perfCoreAt > 60000, reads = typeof window.orbyteConsumeReads === 'function' ? window.orbyteConsumeReads() : {}; try {
         const data = await api('/api/sync/cursor', { method: 'POST', body: { cursor: perfSyncCursor, include_core: includeCore, include_social: includeSocial, include_notifications: includeSocial, include_calls: true, views, reads } });
@@ -69173,6 +69381,7 @@ body.r193-account-limited .layout-resize-handle {
 
           <div class="r1961-announcement-actions">
             <button id="adminAnnouncementSend" class="btn danger" type="button">Send announcement</button>
+            <button id="adminWrapped2027Send" class="btn secondary" type="button">Send 2027 Wrapped email</button>
             <span id="adminAnnouncementProgress"></span>
           </div>
         </section>`;
@@ -69180,8 +69389,39 @@ body.r193-account-limited .layout-resize-handle {
             q('#adminAnnouncementCount', panel)?.addEventListener('click', refreshCount);
             q('#adminAnnouncementAudience', panel)?.addEventListener('change', refreshCount);
             q('#adminAnnouncementSend', panel)?.addEventListener('click', send);
+            q('#adminWrapped2027Send', panel)?.addEventListener('click', sendWrapped2027);
         }
         return true;
+    }
+    async function sendWrapped2027() {
+        if (sending || !isOwner())
+            return;
+        const panel = q('#adminAnnouncements');
+        const button = q('#adminWrapped2027Send', panel);
+        const progress = q('#adminAnnouncementProgress', panel);
+        const okay = await uiConfirm('Email all eligible accounts with verified email addresses about the 2027 theme and the first-100 Wrapped cosmetics?', { title: 'Send 2027 Wrapped email?', confirmText: 'Send email', danger: true });
+        if (!okay)
+            return;
+        sending = true;
+        if (button)
+            button.disabled = true;
+        try {
+            const data = await api('/api/admin/announcements/2027/send', { method: 'POST' });
+            const count = Number(data.campaign?.target_count || 0);
+            if (progress)
+                progress.textContent = data.already_sent ? 'The 2027 email campaign has already completed.' : `2027 email queued for ${count.toLocaleString()} verified account${count === 1 ? '' : 's'}. Delivery continues in the background.`;
+            toast(data.already_sent ? '2027 email campaign already sent' : '2027 email campaign started');
+        }
+        catch (error) {
+            if (progress)
+                progress.textContent = error.message || 'The 2027 email campaign could not be started.';
+            toast(error.message || 'The 2027 email campaign could not be started');
+            if (button)
+                button.disabled = false;
+        }
+        finally {
+            sending = false;
+        }
     }
     async function refreshCount() {
         const panel = q('#adminAnnouncements');
@@ -82346,5 +82586,139 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   if (bar) new MutationObserver(mountOrbyteYearArchiveLink).observe(bar, { childList: true });
 })();
 </script>
+<script>
+(() => {
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js?build=20261223-email-4', { scope: '/' }).catch(() => {});
+  let mailbox = null, mailboxTab = 'inbox', mailboxBusy = false, mailboxError = '', mailboxPage = 'list', mailboxMessage = null, mailboxStatuses = {};
+  const request = (path, options) => window.api(path, options);
+  const editorCss = document.createElement('style'); editorCss.textContent = `.mail-studio{max-width:980px;margin:18px auto}.mail-fields{display:grid;grid-template-columns:1fr;gap:12px}.mail-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--border,#343744);border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--panel,#20232b) 84%,transparent)}.mail-toolbar button,.mail-toolbar select,.mail-toolbar input{min-height:36px;border:1px solid var(--border,#343744);border-radius:10px;background:var(--surface,#292d37);color:inherit;padding:6px 10px}.mail-toolbar button{cursor:pointer;font-weight:650}.mail-toolbar button:hover{background:var(--hover,#3a4050)}.mail-editor{min-height:320px;padding:26px 30px;background:#fff;color:#202124;border:1px solid #d5d9e0;border-radius:0 0 16px 16px;box-shadow:0 12px 35px #0002;outline:none;line-height:1.6;overflow-wrap:anywhere}.mail-editor:empty:before{content:'Write your message…';color:#818897;pointer-events:none}.mail-editor:focus{box-shadow:0 0 0 3px #5965f255,0 12px 35px #0002}.mail-editor img{max-width:100%;height:auto;border-radius:12px}.mail-preview{padding:24px;background:#fff;color:#202124;border-radius:0 0 16px 16px;min-height:220px;line-height:1.6;overflow-wrap:anywhere}.mail-preview img{max-width:100%;height:auto;border-radius:12px}.mail-preview a{color:#3155c8!important;text-decoration:underline!important;overflow-wrap:anywhere}.mail-preview a[style*=\"background-color\"]{display:inline-block;padding:10px 18px;border-radius:9px;color:#fff!important;text-decoration:none!important}.mail-editor-shell{margin:14px 0 18px}.mail-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.mail-hint{font-size:13px;opacity:.72}@media(max-width:640px){.mail-editor{padding:18px;min-height:260px}.mail-toolbar{gap:4px;padding:7px}.mail-toolbar button,.mail-toolbar select{padding:5px 8px;min-height:34px}}`; document.head.append(editorCss);
+  function addMailboxNav() {
+    const list = document.querySelector('#channelList');
+    if (!list || list.querySelector('[data-orbyte-mailbox-nav]')) return;
+    const button = document.createElement('button'); button.className = 'channel'; button.dataset.orbyteMailboxNav = '1';
+    button.innerHTML = '<i data-lucide="mail" class="lucide-ui-icon" aria-hidden="true"></i><span>Email</span>';
+    button.onclick = openMailbox; list.append(button); window.lucide?.createIcons?.();
+    const separator = list.querySelector('.dm-sidebar-separator');
+    if (separator) list.insertBefore(button, separator);
+  }
+  addMailboxNav();
+  const sidebarObserver = new MutationObserver(() => addMailboxNav());
+  sidebarObserver.observe(document.body, { childList: true, subtree: true });
+  function activateShell() {
+    state.mode = 'home'; state.homeView = 'mailbox'; state.dmId = null; clearPendingAttachments?.(); clearInterval(state.poller);
+    $('#serverName').textContent = 'Friends & DMs'; $('#channelName').textContent = 'Email'; $('#channelKindIcon').innerHTML = '<i data-lucide="mail" class="lucide-ui-icon"></i>';
+    $('#memberList').innerHTML = ''; setComposerAccess({show:false,placeholder:'Email'}); updateHeaderCallButtons?.();
+    window.renderDmSidebar?.(); renderShell?.(); publishCurrentView?.();
+    document.querySelectorAll('#channelList [data-orbyte-mailbox-nav]').forEach(x=>x.classList.add('active'));
+  }
+  async function loadMailbox() {
+    mailboxBusy = true; mailboxError = ''; paint();
+    try { mailbox = await request('/api/mailbox'); if(mailbox?.alias){try{const result=await request('/api/mailbox/status');mailboxStatuses=result?.statuses||{};}catch{mailboxStatuses={};}} }
+    catch(error) { mailboxError = error?.message || 'Could not load email.'; }
+    finally { mailboxBusy = false; paint(); }
+  }
+  function openMailbox() { mailboxPage = 'list'; activateShell(); loadMailbox(); }
+  window.openOrbyteMailbox = openMailbox;
+  function paint() {
+    const wrap = document.querySelector('#messages'); if (!wrap || state.homeView !== 'mailbox') return;
+    if (mailboxPage === 'detail' && mailboxMessage) {
+      wrap.innerHTML = `<section class="section-block"><button class="btn secondary small" data-mail-back>← Inbox</button><h2>${escape(mailboxMessage.subject)}</h2><p class="help">From ${escape(mailboxMessage.sender_address)} · To ${escape(mailboxMessage.recipient_address)}</p><article class="card mail-preview">${mailboxMessage.html_body||escape(mailboxMessage.body).replace(/\n/g,'<br>')}</article></section>`; return;
+    }
+    if (mailboxPage === 'compose') {
+      wrap.innerHTML = `<section class="section-block mail-studio"><button class="btn secondary small" data-mail-back>← Email</button><h2>Compose email</h2><p class="help">From ${escape(mailbox?.alias || 'your Orbyte address')}</p><form data-mail-compose><div class="mail-fields"><label>To<input class="field" name="to" type="email" placeholder="name@example.com" required></label><label>Subject<input class="field" name="subject" maxlength="180" placeholder="What’s this about?" required></label></div><div class="mail-editor-shell"><div class="mail-toolbar" role="toolbar" aria-label="Email formatting"><button type="button" data-mail-cmd="undo" title="Undo">↶</button><button type="button" data-mail-cmd="redo" title="Redo">↷</button><select data-mail-block aria-label="Text style"><option value="p">Paragraph</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="blockquote">Quote</option></select><button type="button" data-mail-cmd="bold"><b>B</b></button><button type="button" data-mail-cmd="italic"><i>I</i></button><button type="button" data-mail-cmd="underline"><u>U</u></button><button type="button" data-mail-cmd="insertUnorderedList">• List</button><button type="button" data-mail-cmd="insertOrderedList">1. List</button><button type="button" data-mail-cmd="justifyLeft" title="Align left">≡</button><button type="button" data-mail-cmd="justifyCenter" title="Center">☷</button><label class="mail-toolbar" style="padding:0;border:0">Color <input type="color" data-mail-color value="#2638a8" aria-label="Text color"></label><button type="button" data-mail-link>🔗 Link</button><button type="button" data-mail-image>▧ Image</button><button type="button" data-mail-preview>Preview</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-mail-file hidden></div><div class="mail-editor" data-mail-editor contenteditable="true" role="textbox" aria-label="Email message" aria-multiline="true"></div><div class="mail-preview" data-mail-preview-pane hidden></div></div><div class="mail-actions"><span class="mail-hint">Images up to 10 MB · PNG, JPEG, WebP or GIF</span><button class="btn" ${mailboxBusy?'disabled':''}>${mailboxBusy?'Sending…':'Send email'}</button></div><p class="help">Official emails are only kyrri@orbyte.fun and noreply@orbyte.fun. All other Orbyte addresses are user-created.</p>${mailboxError?`<p class="error">${escape(mailboxError)}</p>`:''}</form></section>`; return;
+    }
+    const items = mailbox?.[mailboxTab] || [];
+    wrap.innerHTML = `<section class="section-block"><h2>Email</h2>${mailbox?.alias?`<p class="help">Your address: <strong>${escape(mailbox.alias)}</strong></p>`:`<p class="help">Create a unique @orbyte.fun address. Only kyrri@orbyte.fun and noreply@orbyte.fun are official Orbyte email addresses.</p><form data-mail-alias><label>Choose your address</label><div class="row"><input class="field" name="address" minlength="2" maxlength="64" required placeholder="yourname"><strong>@orbyte.fun</strong></div><button class="btn" ${mailboxBusy?'disabled':''}>${mailboxBusy?'Creating…':'Create email'}</button>${mailboxError?`<p class="error">${escape(mailboxError)}</p>`:''}</form>`}${mailbox?.alias?`<div class="friend-tabs"><button data-mail-tab="inbox" class="${mailboxTab==='inbox'?'active':''}">Inbox</button><button data-mail-tab="sent" class="${mailboxTab==='sent'?'active':''}">Sent</button><button class="btn" data-mail-compose-open>Compose</button>${mailboxTab==='sent'?'<button class="btn secondary small" data-mail-status-refresh title="Refresh provider delivery status">↻ Status</button>':''}</div>`:''}${mailboxBusy?'<div class="empty">Loading email…</div>':items.map(item=>{const status=mailboxTab==='sent'&&item.recipient_user_id==null?mailboxStatuses[item.id]?.state:'';const label=status?({accepted:'Accepted by provider',sent:'Sent',delivered:'Delivered',delivery_delayed:'Delivery delayed',bounced:'Bounced',suppressed:'Suppressed',complained:'Marked as spam',opened:'Opened',clicked:'Link opened'})[status]||status.replace(/_/g,' '):'';return `<button class="channel" style="width:100%;text-align:left" data-mail-open="${escape(item.id)}"><strong>${escape(mailboxTab==='sent'?item.recipient_address:item.sender_address)}</strong><span> · ${escape(item.subject)}</span>${label?`<span class="mail-delivery-state mail-state-${escape(status)}"> · ${escape(label)}</span>`:''}<div class="help">${escape(item.preview||'')}</div></button>`}).join('')|| (mailbox?.alias?'<div class="empty">No email here yet.</div>':'')}${mailbox?.inbound_configured===false?'<p class="help">External incoming mail setup is pending. Orbyte-to-Orbyte email is available now.</p>':''}</section>`;
+  }
+  let mailSavedRange = null;
+  document.addEventListener('click', async event => {
+    const toolbarTarget=event.target.closest?.('[data-mail-cmd],[data-mail-link],[data-mail-image],[data-mail-preview]');
+    if(toolbarTarget){
+      const editor=document.querySelector('[data-mail-editor]'); if(!editor)return;
+      editor.focus(); if(mailSavedRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(mailSavedRange);}
+      if(toolbarTarget.dataset.mailCmd)document.execCommand(toolbarTarget.dataset.mailCmd,false,null);
+      else if(toolbarTarget.hasAttribute('data-mail-link')){const href=prompt('Paste a link (https:// or mailto:)');if(href&&/^(https:\/\/|mailto:)/i.test(href))document.execCommand('createLink',false,href);}
+      else if(toolbarTarget.hasAttribute('data-mail-image')){const sel=getSelection();if(sel?.rangeCount)mailSavedRange=sel.getRangeAt(0).cloneRange();document.querySelector('[data-mail-file]')?.click();}
+      else {const pane=document.querySelector('[data-mail-preview-pane]');const on=pane.hidden;pane.hidden=!on;pane.innerHTML=editor.innerHTML;editor.hidden=on;toolbarTarget.textContent=on?'Edit':'Preview';}
+      return;
+    }
+    const target = event.target.closest?.('[data-mail-tab],[data-mail-compose-open],[data-mail-open],[data-mail-back],[data-mail-status-refresh]'); if (!target) return;
+    if (target.dataset.mailTab) { mailboxTab=target.dataset.mailTab; paint(); }
+    else if (target.hasAttribute('data-mail-compose-open')) { mailboxPage='compose'; paint(); }
+    else if (target.hasAttribute('data-mail-back')) { mailboxPage='list'; paint(); }
+    else if (target.hasAttribute('data-mail-status-refresh')) { try{const result=await request('/api/mailbox/status');mailboxStatuses=result?.statuses||{};paint();}catch(error){toast?.(error.message||'Could not refresh delivery statuses.');} }
+    else if (target.dataset.mailOpen) { try { const result=await request(`/api/mailbox/messages/${encodeURIComponent(target.dataset.mailOpen)}`); mailboxMessage=result.message; mailboxPage='detail'; paint(); } catch(error) { toast?.(error.message); } }
+  });
+  document.addEventListener('change', async event=>{
+    if(event.target.matches('[data-mail-block]')){document.querySelector('[data-mail-editor]')?.focus();document.execCommand('formatBlock',false,event.target.value);return;}
+    if(event.target.matches('[data-mail-color]')){document.querySelector('[data-mail-editor]')?.focus();document.execCommand('foreColor',false,event.target.value);return;}
+    if(!event.target.matches('[data-mail-file]')||!event.target.files?.[0])return;
+    const file=event.target.files[0];if(file.size>10*1024*1024){toast?.('Images must be smaller than 10 MB.');event.target.value='';return;}
+    try{const uploaded=await request('/api/mailbox/media',{method:'POST',headers:{'Content-Type':file.type},body:file});const editor=document.querySelector('[data-mail-editor]');editor?.focus();const image=document.createElement('img');image.src=new URL(uploaded.url,window.ORBYTE_API_BASE||window.API_BASE||'https://api.orbyte.fun').href;image.alt=file.name;image.style.cssText='max-width:100%;height:auto;border-radius:12px';const sel=getSelection();if(mailSavedRange&&sel){sel.removeAllRanges();sel.addRange(mailSavedRange);}if(sel?.rangeCount){const range=sel.getRangeAt(0);range.deleteContents();range.insertNode(image);range.setStartAfter(image);range.collapse(true);sel.removeAllRanges();sel.addRange(range);}else editor?.append(image);}
+    catch(error){toast?.(error?.message||'Image upload failed.');}finally{event.target.value='';}
+  });
+  document.addEventListener('keyup',event=>{if(event.target.matches?.('[data-mail-editor]')){const sel=getSelection();if(sel?.rangeCount)mailSavedRange=sel.getRangeAt(0).cloneRange();}});
+  document.addEventListener('mouseup',event=>{if(event.target.closest?.('[data-mail-editor]')){const sel=getSelection();if(sel?.rangeCount)mailSavedRange=sel.getRangeAt(0).cloneRange();}});
+  document.addEventListener('submit', async event => {
+    const form=event.target; if (!(form.matches('[data-mail-alias]')||form.matches('[data-mail-compose]'))) return; event.preventDefault();
+    const values=Object.fromEntries(new FormData(form)); const editor=form.querySelector('[data-mail-editor]'); if(editor){values.html=editor.innerHTML;values.body=editor.innerText.trim();if(!values.body&&!editor.querySelector('img')){toast?.('Write a message or add an image first.');return;}} mailboxBusy=true; mailboxError=''; paint();
+    try { if(form.matches('[data-mail-alias]')) { const result=await request('/api/mailbox/alias',{method:'POST',body:{address:String(values.address||'').trim()}}); mailbox={...(mailbox||{}),alias:result.alias}; mailboxPage='list'; }
+      else { await request('/api/mailbox/messages',{method:'POST',body:{to:values.to,subject:values.subject,body:values.body,html:values.html}}); mailboxTab='sent'; mailboxPage='list'; }
+      mailbox=await request('/api/mailbox');
+    } catch(error) { mailboxError=error?.message||'Email request failed.'; }
+    finally { mailboxBusy=false; paint(); }
+  });
+  document.addEventListener('click', event => { const settings=event.target.closest?.('[data-settings-page="accountPage"]'); if(!settings)return; setTimeout(()=>{
+    const page=document.querySelector('#accountPage'); if(!page||page.querySelector('[data-open-mailbox]'))return;
+    const button=document.createElement('button');button.type='button';button.className='btn secondary';button.dataset.openMailbox='1';button.textContent='Create email';button.addEventListener('click',()=>{document.querySelector('[data-close="settingsOverlay"]')?.click();openMailbox();});page.append(button);
+  },80); });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addMailboxNav,{once:true});else addMailboxNav();
+})();
+</script>
+<style>
+/* Forum feed: focused, full-width cards inspired by familiar community forums. */
+.forum-v13-shell{padding:24px 28px 42px!important;background:var(--bg-3)!important}
+.forum-feed-header{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 0 22px}
+.forum-feed-title{min-width:0}
+.forum-feed-kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.13em}
+.forum-feed-kicker svg{width:15px;height:15px;color:var(--brand)}
+.forum-feed-title h2{margin:8px 0 3px!important;font-size:27px!important;letter-spacing:-.035em}
+.forum-feed-title p{margin:0!important;color:var(--muted);font-size:14px}
+.forum-feed-search{display:flex;align-items:center;gap:12px;padding:8px 9px 8px 16px;min-height:62px;border:1px solid var(--line);border-radius:18px;background:var(--bg-2);box-shadow:0 10px 24px #0000000c}
+.forum-feed-search>svg{width:23px;height:23px;flex:none;color:var(--muted)}
+.forum-feed-search input{flex:1;min-width:0;height:42px;border:0!important;outline:0!important;background:transparent!important;color:var(--text)!important;font-size:17px;font-weight:650}
+.forum-feed-search input::placeholder{color:var(--muted);opacity:.85}
+.forum-feed-search .btn{display:flex;align-items:center;gap:8px;min-height:43px;padding:0 18px;border-radius:13px;font-weight:750}
+.forum-feed-search .btn svg{width:17px;height:17px}
+.forum-feed-controls{display:flex;align-items:center;gap:12px;margin:17px 0 14px;color:var(--muted)}
+.forum-feed-controls-label{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg-2);font-weight:650;font-size:13px}
+.forum-feed-controls-label svg{width:16px;height:16px}
+.forum-feed-controls select{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg-2);color:var(--text);font-size:13px}
+.forum-feed-divider{height:24px;width:1px;background:var(--line);margin:0 5px}
+.forum-feed-count{font-size:12px;color:var(--faint)}
+.forum-v13-grid{display:flex!important;flex-direction:column;gap:12px!important}
+.forum-v13-card{position:relative;display:block;width:100%;padding:17px 19px!important;border:1px solid color-mix(in srgb,var(--line) 78%,transparent)!important;border-radius:19px!important;background:color-mix(in srgb,var(--bg-2) 93%,transparent)!important;color:var(--text)!important;text-align:left;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease!important}
+.forum-v13-card:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--brand) 48%,var(--line))!important;background:var(--bg-4)!important;box-shadow:0 10px 24px #00000012}
+.forum-feed-card-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.forum-feed-tag{padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--brand) 14%,var(--bg-4));color:var(--text);font-size:11px;font-weight:700}
+.forum-feed-locked{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:11px}
+.forum-feed-locked svg{width:13px;height:13px}
+.forum-feed-card-spacer{flex:1}
+.forum-feed-time{color:var(--faint);font-size:11px}
+.forum-v13-card h3{margin:0 0 7px!important;font-size:18px!important;line-height:1.28;letter-spacing:-.02em}
+.forum-v13-card p{max-width:980px;margin:0!important;color:var(--muted)!important;font-size:14px!important;line-height:1.48!important;-webkit-line-clamp:2!important}
+.forum-feed-thumb{display:block;width:min(100%,520px);max-height:230px;object-fit:cover;margin-top:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg-3)}
+.forum-feed-card-bottom{display:flex;align-items:center;gap:14px;margin-top:15px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 68%,transparent)}
+.forum-feed-author{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted);font-size:12px}
+.forum-feed-avatar{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;border-radius:50%!important}
+.forum-feed-author strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:650}
+.forum-feed-replies{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.forum-feed-replies svg{width:15px;height:15px}
+.forum-feed-replies b{font-size:12px;color:var(--text)}
+.forum-feed-card-bottom .forum-feed-chevron{width:16px;height:16px;margin-left:auto;color:var(--faint)}
+@media(max-width:820px){.forum-v13-shell{padding:18px 14px calc(88px + env(safe-area-inset-bottom))!important}.forum-feed-title h2{font-size:23px!important}.forum-feed-title p{font-size:13px}.forum-feed-search{min-height:54px;padding:6px 7px 6px 12px;gap:7px}.forum-feed-search input{font-size:15px}.forum-feed-search .btn{padding:0 11px;font-size:12px}.forum-feed-search .btn svg{display:none}.forum-v13-card{padding:14px!important;border-radius:16px!important}.forum-v13-card h3{font-size:16px!important}.forum-v13-card p{font-size:13px!important}.forum-feed-thumb{max-height:190px}}
+</style>
+
 </body>
 </html>
