@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r184-friends-shell-refresh-20270101';
+window.ORBYTE_BUILD = 'orbyte-r185-ios-chat-refresh-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -21396,8 +21396,20 @@ async function loadMessages(scroll = false, expectedKey = state.viewKey) {
         const data = await api(`${path}?limit=25`);
         if (state.viewKey !== key)
             return;
-        const changed = JSON.stringify((data.messages || []).map(m => m.id)) !== JSON.stringify(state.messages.map(m => m.id));
-        state.messages = data.messages || [];
+        const incoming = Array.isArray(data.messages) ? data.messages : [];
+        const merged = new Map((state.messages || []).map(message => [String(message.id), message]));
+        for (const message of incoming) {
+            if (!message?.id)
+                continue;
+            merged.set(String(message.id), { ...(merged.get(String(message.id)) || {}), ...message });
+        }
+        const nextMessages = [...merged.values()].sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0) || String(a.id).localeCompare(String(b.id)));
+        const previousMessages = state.messages || [];
+        const changed = nextMessages.length !== previousMessages.length || nextMessages.some((message, index) => {
+            const previous = previousMessages[index];
+            return !previous || String(message.id) !== String(previous.id) || message.content !== previous.content || message.edited_at !== previous.edited_at || Boolean(message.__optimistic) !== Boolean(previous.__optimistic);
+        });
+        state.messages = nextMessages;
         if (changed)
             renderMessages(scroll);
         else if (scroll) {
@@ -21882,7 +21894,8 @@ function renderMessages(scroll = false) {
     const welcomeText = document.createElement('p');
     welcomeText.textContent = state.mode === 'dm' ? 'This is the beginning of your direct-message history.' : 'This is the start of the channel.';
     welcome.append(welcomeIcon, welcomeTitle, welcomeText);
-    fragment.appendChild(welcome);
+    if (!state.messages.length)
+        fragment.appendChild(welcome);
     let previous = null;
     let previousDay = '';
     state.messages.forEach(message => {
@@ -21933,9 +21946,7 @@ async function toggleReaction(message, emoji) {
                 emoji
             }
         });
-        const data = await api(dm ? `/api/dms/${encodeURIComponent(state.dmId)}/messages` : `/api/channels/${encodeURIComponent(state.channelId)}/messages`);
-        state.messages = data.messages || [];
-        renderMessages(false);
+        await loadMessages(false, state.viewKey);
     }
     catch (err) {
         toast(err.message);
@@ -35846,9 +35857,14 @@ body::before {
     else
         body = { content, reply_to_id: replyTo?.id || null, silent: !!silent }; try {
         const data = await api(path, { method: 'POST', body });
-        const index = state.messages.findIndex(m => m.id === temp.id);
-        if (index >= 0 && data?.message)
-            state.messages.splice(index, 1, data.message);
+        if (state.viewKey !== key)
+            return true;
+        if (data?.message) {
+            const map = new Map(state.messages.filter(message => String(message.id) !== String(temp.id)).map(message => [String(message.id), message]));
+            const existing = map.get(String(data.message.id)) || {};
+            map.set(String(data.message.id), { ...existing, ...data.message });
+            state.messages = [...map.values()].sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0) || String(a.id).localeCompare(String(b.id)));
+        }
         renderMessages(true);
         publishCurrentView();
         announceSync(mode === 'dm' ? 'dm-message' : 'channel-message');
@@ -82774,6 +82790,56 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 }
 @media(prefers-reduced-motion:reduce) {
   #app .home-card,#app .channel,#app .btn {transition:none!important}
+}
+@media (min-width:1000px) {
+  #app .guild-rail {padding:16px 10px;background:color-mix(in srgb,var(--bg-0) 92%,var(--brand) 8%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .channel-panel {grid-template-rows:68px minmax(0,1fr) 70px;background:color-mix(in srgb,var(--bg-1) 90%,var(--brand) 10%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .server-head {min-height:68px;padding:0 18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;letter-spacing:-.02em;background:color-mix(in srgb,var(--bg-1) 86%,var(--brand) 14%)}
+  #app .chat-panel {grid-template-rows:64px minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% -18%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--bg-3) 93%,var(--brand) 7%),var(--bg-3))}
+  #app .member-panel {padding:18px 12px;background:color-mix(in srgb,var(--bg-1) 90%,var(--brand) 10%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .member-group {padding:12px 10px 7px;font-size:10px;letter-spacing:.1em}
+  #app .member {min-height:47px;padding:7px 10px;border-radius:13px}
+  #app .member .avatar {border-radius:14px!important}
+  #app .chat-head {min-height:64px!important;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);backdrop-filter:blur(24px) saturate(135%)}
+  #app .chat-head strong {font-size:16px;letter-spacing:-.015em}
+  #app .head-btn {width:40px;height:40px;display:grid;place-items:center;border:1px solid transparent}
+  #app .head-btn:hover {border-color:var(--line);background:var(--bg-4)}
+  #app .messages {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:24px clamp(22px,5vw,82px) 20px;scrollbar-color:color-mix(in srgb,var(--brand) 22%,var(--bg-0)) transparent}
+  #app .welcome {width:min(100%,760px);margin:22px auto 28px;padding:26px 28px;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);border-radius:24px;background:color-mix(in srgb,var(--bg-2) 76%,transparent);box-shadow:0 22px 65px #0002;backdrop-filter:blur(22px) saturate(125%)}
+  #app .welcome-icon {width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--brand) 15%,var(--bg-1));color:var(--brand);font-size:28px}
+  #app .welcome h2 {margin-top:16px;font-size:25px;letter-spacing:-.035em}
+  #app .message {display:grid;grid-template-columns:36px minmax(0,1fr);align-items:end;gap:9px;width:fit-content;max-width:min(86%,850px);padding:0;margin:7px 0;border-radius:0;background:transparent}
+  #app .message[data-chat-own] {grid-template-columns:minmax(0,1fr) 36px;margin-left:auto}
+  #app .message>.avatar,#app .message>.message-hover-time {grid-column:1;grid-row:1;width:34px;height:34px;margin-bottom:2px;border-radius:13px!important}
+  #app .message>.message-body {grid-column:2;grid-row:1;min-width:100px;max-width:100%;padding:10px 14px;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:19px 19px 19px 6px;background:color-mix(in srgb,var(--bg-2) 84%,transparent);box-shadow:0 6px 18px #0001;backdrop-filter:blur(18px) saturate(120%)}
+  #app .message[data-chat-own]>.avatar,#app .message[data-chat-own]>.message-hover-time {grid-column:2}
+  #app .message[data-chat-own]>.message-body {grid-column:1;border-color:color-mix(in srgb,var(--brand) 45%,transparent);border-radius:19px 19px 6px 19px;background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 90%,white 10%),var(--brand));color:#fff}
+  #app .message-meta {align-items:center;gap:7px;margin-bottom:3px}
+  #app .message-author {font-size:12px;font-weight:720;letter-spacing:-.005em}
+  #app .message-time {font-size:10px;color:var(--faint)}
+  #app .message[data-chat-own] .message-meta {justify-content:flex-end}
+  #app .message[data-chat-own] .message-author,#app .message[data-chat-own] .message-time {color:#ffffffc7}
+  #app .message-content {margin-top:0;line-height:1.45}
+  #app .message[data-chat-own] .message-content {color:#fff}
+  #app .message.grouped {grid-template-columns:36px minmax(0,1fr);margin-top:1px}
+  #app .message.grouped[data-chat-own] {grid-template-columns:minmax(0,1fr) 36px}
+  #app .message.grouped>.message-hover-time {visibility:hidden}
+  #app .message.grouped>.message-body {border-radius:15px}
+  #app .message[data-chat-own].grouped>.message-body {grid-column:1}
+  #app .message-day-separator {align-self:center;gap:12px;margin:18px auto 12px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-2) 80%,transparent);font-size:11px;backdrop-filter:blur(14px)}
+  #app .message-day-separator::before,#app .message-day-separator::after {display:none}
+  #app .message-actions {right:8px;top:-16px;border-radius:12px;box-shadow:0 10px 25px #0004;backdrop-filter:blur(18px)}
+  #app .message[data-chat-own] .message-actions {right:44px}
+  #app .composer-wrap {padding:14px clamp(18px,4vw,70px) 18px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg-1) 86%,transparent) 25%);backdrop-filter:blur(20px)}
+  #app .composer {min-height:58px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--line) 88%,transparent);border-radius:22px;background:color-mix(in srgb,var(--bg-2) 76%,transparent);box-shadow:0 12px 30px #0002;backdrop-filter:blur(24px) saturate(135%)}
+  #app .composer textarea {font-size:15px}
+  #app .composer-send {width:42px;height:42px;border-radius:16px}
+  #app .composer-actions-left button {width:38px;height:38px;border-radius:13px}
+}
+@media(max-width:999px) {
+  #app .message {border-radius:0}
+  #app .message>.message-body {border-radius:17px 17px 17px 6px;background:color-mix(in srgb,var(--bg-2) 84%,transparent)}
+  #app .message[data-chat-own]>.message-body {border-radius:17px 17px 6px 17px;background:var(--brand)}
 }
 </style>
 
