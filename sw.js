@@ -1,4 +1,4 @@
-const CACHE='orbyte-mobile-r418-stable-base-merged';
+const CACHE='orbyte-mobile-email-20261223-3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{

@@ -49,6 +49,10 @@ export default function ConversationRoute() {
   const { width } = useWindowDimensions();
   const tablet = width >= 720;
   const [messages, setMessages] = useState<Message[]>([]); const [draft, setDraft] = useState('');
+  const [composerSelection, setComposerSelection] = useState({ start: 0, end: 0 });
+  const [mentionRemoteUsers, setMentionRemoteUsers] = useState<User[]>([]);
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const composerRef = useRef<any>(null);
   const [tabletChannels, setTabletChannels] = useState<Channel[]>([]);
   const [tabletCategories, setTabletCategories] = useState<{ id: string; server_id: string; name: string; position?: number }[]>([]);
   const [loading, setLoading] = useState(true); const [olderLoading, setOlderLoading] = useState(false); const [hasMore, setHasMore] = useState(true);
@@ -96,6 +100,45 @@ export default function ConversationRoute() {
     for (const user of [...(bootstrap?.friends || []), ...messages.flatMap(message => message.user ? [message.user] : []), ...(me ? [me] : [])]) result.set(user.id, user);
     return [...result.values()];
   }, [bootstrap?.friends, me, messages]);
+  const activeReference = useMemo(() => {
+    const before = draft.slice(0, composerSelection.start);
+    const match = before.match(/(^|\s)(<)?([@#&])([^\n@#&>]*)$/);
+    return match ? { trigger: match[3] as '@' | '#' | '&', query: match[4], start: before.length - match[4].length - 1 - (match[2] ? 1 : 0) } : null;
+  }, [composerSelection.start, draft]);
+  useEffect(() => {
+    setMentionRemoteUsers([]);
+    if (activeReference?.trigger !== '@' || activeReference.query.trim().length < 2 || kind !== 'channel' || !serverId || !token) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void api.get<{ results?: User[] }>(`/api/search/members?q=${encodeURIComponent(activeReference.query)}&server_id=${encodeURIComponent(String(serverId))}`, token)
+        .then(result => { if (active) setMentionRemoteUsers(result.results || []); }).catch(() => undefined);
+    }, 180);
+    return () => { active = false; clearTimeout(timer); };
+  }, [activeReference?.query, activeReference?.trigger, kind, serverId, token]);
+  const referenceSuggestions = useMemo(() => {
+    if (!activeReference) return [];
+    const q = activeReference.query.toLocaleLowerCase();
+    if (activeReference.trigger === '@') {
+      const users = [...mentionRemoteUsers, ...knownUsers, ...(activeDM?.participants || []).map(user => ({ id: user.user_id, username: user.username, display_name: user.display_name, avatar_url: user.avatar_url }))];
+      const seen = new Set<string>();
+      return users.filter(user => {
+        const id = String(user.id || ('user_id' in user ? user.user_id : '') || '');
+        if (!id || seen.has(id) || !`${user.display_name || ''} ${user.username || ''}`.toLocaleLowerCase().includes(q)) return false;
+        seen.add(id); return true;
+      }).slice(0, 7).map(user => ({ trigger: '@' as const, id: String(user.id || ('user_id' in user ? user.user_id : '')), label: user.display_name || user.username, detail: user.username ? `@${user.username}` : 'Member' }));
+    }
+    if (activeReference.trigger === '#') return serverChannels.filter(channel => channel.name.toLocaleLowerCase().includes(q)).slice(0, 7).map(channel => ({ trigger: '#' as const, id: channel.id, label: channel.name, detail: 'Channel' }));
+    return messages.filter(message => String(message.content || '').toLocaleLowerCase().includes(q)).slice(-7).reverse().map(message => ({ trigger: '&' as const, id: message.id, label: String(message.content || 'Attachment').replace(/\s+/g, ' ').slice(0, 72), detail: `${message.user?.display_name || message.display_name || message.username || 'Member'} · message` }));
+  }, [activeDM?.participants, activeReference, knownUsers, mentionRemoteUsers, messages, serverChannels]);
+  function insertReference(item: { trigger: '@' | '#' | '&'; id: string }) {
+    if (!activeReference) return;
+    const marker = item.trigger === '@' ? '<@' : item.trigger === '#' ? '<#' : '<&';
+    const replacement = `${marker}${item.id}> `;
+    const next = draft.slice(0, activeReference.start) + replacement + draft.slice(composerSelection.start);
+    const cursor = activeReference.start + replacement.length;
+    setDraft(next); setComposerSelection({ start: cursor, end: cursor }); setMentionIndex(0);
+    requestAnimationFrame(() => composerRef.current?.focus());
+  }
   const messagePath = kind === 'dm' ? `/api/dms/${encodeURIComponent(id)}/messages` : `/api/channels/${encodeURIComponent(id)}/messages`;
   const reversed = useMemo(() => messages.slice().reverse(), [messages]);
   const backgroundPath = `${messagePath.slice(0, -'/messages'.length)}/background`;
@@ -431,7 +474,7 @@ export default function ConversationRoute() {
         <View style={styles.messageBody}>
           {!grouped ? <View style={styles.authorLine}><Pressable onPress={() => (item.user?.id || item.user_id) && openUserProfile(item.user?.id || item.user_id!)}><Text style={styles.author}>{messageName(item)}</Text></Pressable><Text style={styles.time}>{formatTime(item.created_at)}</Text></View> : null}
           {item.reply_to_id ? <Text numberOfLines={1} style={styles.replyRef}>↩ {item.reply ? `${item.reply.display_name || 'Member'}: ${item.reply.content}` : 'Replied to a message'}</Text> : null}
-          {item.content ? <MentionText content={item.content} users={knownUsers} channels={serverChannels} onUserPress={(label, userID) => void openMentionedUser(label, userID)} onChannelPress={openChannelMention}/> : null}
+          {item.content ? <MentionText content={item.content} users={knownUsers} channels={serverChannels} messages={messages} onUserPress={(label, userID) => void openMentionedUser(label, userID)} onChannelPress={openChannelMention}/> : null}
           {item.poll ? <PollCard poll={item.poll} disabled={pollBusy} onVote={optionID => void votePoll(item.poll!, optionID)}/> : null}
           {item.attachments?.map((file, fileIndex) => file.content_type?.startsWith('image/') ? <OrbyteImage key={file.id || fileIndex} uri={file.url} style={styles.attachmentImage} resizeMode="cover"/> : file.content_type?.startsWith('audio/') ? <VoiceAttachment key={file.id || fileIndex} url={file.url} name={file.name || 'Voice message'}/> : <Pressable key={file.id || fileIndex} style={styles.fileCard} onPress={() => void Share.share({ url: file.url, message: file.name || file.url })}><Text style={styles.fileName}>▧  {file.name || 'Open attachment'}</Text>{file.size ? <Text style={styles.fileMeta}>{formatBytes(file.size)}</Text> : null}</Pressable>)}
           {item.reactions?.length ? <View style={styles.reactions}>{item.reactions.map(reaction => <Pressable key={reaction.emoji} onPress={() => void react(item, reaction.emoji)} style={[styles.reaction, reaction.me && styles.reactionMine]}><Text style={styles.reactionText}>{reaction.emoji} {reaction.count}</Text></Pressable>)}</View> : null}
@@ -487,7 +530,8 @@ export default function ConversationRoute() {
     {replyTo || editing ? <View style={styles.composerMode}><Text numberOfLines={1} style={styles.composerModeText}>{editing ? 'Editing your message' : `Replying to ${replyTo?.user?.display_name || 'member'}`}</Text><Pressable onPress={() => { setReplyTo(null); setEditing(null); setDraft(''); }}><Text style={styles.cancelMode}>Cancel</Text></Pressable></View> : null}
     {recorderState.isRecording ? <View style={pollStyles.recordingBanner}><Text style={pollStyles.recordingText}>● Recording voice message · {Math.floor(recorderState.durationMillis / 1000)}s</Text><Pressable accessibilityRole="button" accessibilityLabel="Stop recording and attach voice message" onPress={() => void toggleVoiceRecording()}><Text style={pollStyles.recordingStop}>Stop</Text></Pressable></View> : null}
     {attachments.length ? <View style={styles.attachmentTray}>{attachments.map((file, index) => <View key={`${file.uri}-${index}`} style={styles.attachmentPreview}>{file.type.startsWith('image/') ? <Image source={{ uri: file.uri }} style={styles.previewImage}/> : <View style={styles.previewVideo}><Text style={styles.previewVideoIcon}>{file.type.startsWith('video/') ? '▶' : file.type.startsWith('audio/') ? '♫' : '▧'}</Text></View>}<Pressable accessibilityRole="button" accessibilityLabel="Remove attachment" onPress={() => setAttachments(previous => previous.filter((_, itemIndex) => itemIndex !== index))} style={styles.removeAttachment}><Text style={styles.removeAttachmentText}>×</Text></Pressable><Text numberOfLines={1} style={styles.previewName}>{file.name}</Text></View>)}</View> : null}
-    <View style={styles.composer}>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel="Add attachment or poll" onPress={() => setShowAttachmentMenu(true)} style={styles.attach}><Text style={styles.attachText}>＋</Text></Pressable> : null}<TextInput style={styles.input} multiline placeholder={kind === 'dm' ? 'Message' : `Message #${title}`} placeholderTextColor="#83838d" value={draft} onChangeText={value => { setDraft(value); void typing(); }} onSubmitEditing={event => { if (!event.nativeEvent.text.includes('\n')) void send(); }} blurOnSubmit={false}/>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel={recorderState.isRecording ? 'Stop voice recording' : 'Record voice message'} disabled={recordingBusy || sending} onPress={() => void toggleVoiceRecording()} style={[pollStyles.voiceButton, recorderState.isRecording && pollStyles.voiceButtonActive]}><Text style={pollStyles.voiceSymbol}>{recorderState.isRecording ? '■' : '♫'}</Text></Pressable> : null}<Pressable disabled={(!draft.trim() && !attachments.length) || sending || recorderState.isRecording} onPress={() => void send()} style={[styles.send, ((!draft.trim() && !attachments.length) || sending || recorderState.isRecording) && styles.sendDisabled]}><Text style={styles.sendText}>{sending ? '…' : '➤'}</Text></Pressable></View>
+    {activeReference && referenceSuggestions.length ? <View accessibilityLabel="Mention suggestions" style={{ maxHeight: 230, marginHorizontal: 10, marginBottom: 5, padding: 5, borderRadius: 14, backgroundColor: mobileTheme.raised, borderWidth: StyleSheet.hairlineWidth, borderColor: mobileTheme.border }}>{referenceSuggestions.map((item, index) => <Pressable key={`${item.trigger}:${item.id}`} accessibilityRole="button" onPress={() => insertReference(item)} style={{ minHeight: 42, borderRadius: 9, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: index === mentionIndex ? '#6877ff24' : 'transparent' }}><Text style={{ width: 25, color: mobileTheme.accent, fontWeight: '800', textAlign: 'center' }}>{item.trigger}</Text><View style={{ flex: 1 }}><Text numberOfLines={1} style={{ color: mobileTheme.text, fontSize: 13, fontWeight: '700' }}>{item.label}</Text><Text numberOfLines={1} style={{ color: mobileTheme.muted, fontSize: 10 }}>{item.detail}</Text></View></Pressable>)}</View> : null}
+    <View style={styles.composer}>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel="Add attachment or poll" onPress={() => setShowAttachmentMenu(true)} style={styles.attach}><Text style={styles.attachText}>＋</Text></Pressable> : null}<TextInput ref={composerRef} style={styles.input} multiline placeholder={kind === 'dm' ? 'Message · start with @silent to skip notifications' : `Message #${title} · @silent skips notifications`} placeholderTextColor="#83838d" value={draft} onChangeText={value => { setDraft(value); void typing(); }} onSelectionChange={event => setComposerSelection(event.nativeEvent.selection)} onKeyPress={event => { const key = event.nativeEvent.key; if (activeReference && referenceSuggestions.length && (key === 'ArrowDown' || key === 'ArrowUp')) setMentionIndex(index => (index + (key === 'ArrowDown' ? 1 : -1) + referenceSuggestions.length) % referenceSuggestions.length); else if (activeReference && referenceSuggestions.length && key === 'Enter') { insertReference(referenceSuggestions[mentionIndex]); } }} onSubmitEditing={event => { if (!event.nativeEvent.text.includes('\n')) void send(); }} blurOnSubmit={false}/>{!editing ? <Pressable accessibilityRole="button" accessibilityLabel={recorderState.isRecording ? 'Stop voice recording' : 'Record voice message'} disabled={recordingBusy || sending} onPress={() => void toggleVoiceRecording()} style={[pollStyles.voiceButton, recorderState.isRecording && pollStyles.voiceButtonActive]}><Text style={pollStyles.voiceSymbol}>{recorderState.isRecording ? '■' : '♫'}</Text></Pressable> : null}<Pressable disabled={(!draft.trim() && !attachments.length) || sending || recorderState.isRecording} onPress={() => void send()} style={[styles.send, ((!draft.trim() && !attachments.length) || sending || recorderState.isRecording) && styles.sendDisabled]}><Text style={styles.sendText}>{sending ? '…' : '➤'}</Text></Pressable></View>
     </KeyboardAvoidingView>
     <Modal visible={Boolean(actionMessage)} transparent animationType="fade" onRequestClose={() => setActionMessage(null)}>
       <View style={pollStyles.modalScrim}>
@@ -613,8 +657,8 @@ function formatTime(value?: number) { if (!value) return ''; return new Date(sta
 function formatBytes(value: number) { return value < 1024 * 1024 ? `${Math.round(value / 1024)} KB` : `${(value / (1024 * 1024)).toFixed(1)} MB`; }
 async function apiRequestReaction(path: string, method: 'POST' | 'DELETE', emoji: string, token: string) { return api[method.toLowerCase() as 'post' | 'delete'](path, ...(method === 'POST' ? [{ emoji }, token] : [token, { emoji }]) as any); }
 
-type Mention = { start: number; end: number; label: string; kind: 'user' | 'channel' | 'special'; id?: string };
-function MentionText({ content, users, channels, onUserPress, onChannelPress }: { content: string; users: User[]; channels: Channel[]; onUserPress: (label: string, id?: string) => void; onChannelPress: (channel: Channel) => void }) {
+type Mention = { start: number; end: number; label: string; display?: string; kind: 'user' | 'channel' | 'special'; id?: string };
+function MentionText({ content, users, channels, messages, onUserPress, onChannelPress }: { content: string; users: User[]; channels: Channel[]; messages: Message[]; onUserPress: (label: string, id?: string) => void; onChannelPress: (channel: Channel) => void }) {
   const mentions: Mention[] = [];
   const addMatches = (label: string, kind: Mention['kind'], id?: string) => {
     if (!label.trim()) return;
@@ -634,6 +678,14 @@ function MentionText({ content, users, channels, onUserPress, onChannelPress }: 
     if (discriminator) addMatches(`${user.username}#${discriminator}`, 'user', user.id);
   }
   for (const channel of channels) addMatches(channel.name.replace(/^#/, ''), 'channel', channel.id);
+  for (const match of content.matchAll(/<([@#&])([^>\s]{1,128})>/g)) {
+    const token = match[0]; const id = match[2]; const kind = match[1] === '@' ? 'user' : match[1] === '#' ? 'channel' : 'special';
+    const user = kind === 'user' ? users.find(item => item.id === id) : undefined;
+    const channel = kind === 'channel' ? channels.find(item => item.id === id) : undefined;
+    const message = match[1] === '&' ? messages.find(item => item.id === id) : undefined;
+    const label = user?.display_name || user?.username || channel?.name || message?.content?.replace(/\s+/g, ' ').slice(0, 62) || (kind === 'special' ? `Message ${id.slice(0, 8)}` : id);
+    mentions.push({ start: match.index || 0, end: (match.index || 0) + token.length, label, display: `${match[1]}${label}`, kind, id });
+  }
   const unresolved = /(^|[\s([{])(@[\p{L}\p{N}_.-]+(?:#\d{4})?)(?=$|[\s.,!?;:)}\]])/gu;
   for (const match of content.matchAll(unresolved)) {
     const label = match[2] || '';
@@ -657,7 +709,7 @@ function MentionText({ content, users, channels, onUserPress, onChannelPress }: 
     const onPress = mention.kind === 'channel'
       ? () => { const channel = channels.find(item => item.id === mention.id); if (channel) onChannelPress(channel); }
       : mention.kind === 'user' ? () => onUserPress(mention.label, mention.id) : undefined;
-    return <Text key={index} accessibilityRole={onPress ? 'link' : undefined} onPress={onPress} style={styles.inlineMention}>{part.text}</Text>;
+    return <Text key={index} accessibilityRole={onPress ? 'link' : undefined} onPress={onPress} style={styles.inlineMention}>{mention.display || part.text}</Text>;
   })}</Text>;
 }
 

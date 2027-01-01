@@ -31,6 +31,7 @@ export default {
             "form-action 'self' https://*.whop.com https://whop.com",
             "upgrade-insecure-requests"
         ].join('; ');
+        const DISCORD_ACTIVITY_ANCESTORS = "https://discord.com https://discordapp.com https://ptb.discord.com https://ptb.discordapp.com https://canary.discord.com https://canary.discordapp.com https://staging.discord.co https://pax.discord.com";
 
         const applySecurityHeaders = (headers, contentType = '') => {
             headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
@@ -271,6 +272,11 @@ export default {
                 return new Response(method === 'HEAD' ? null : source.body, { status: 200, headers: applySecurityHeaders(new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }), 'application/json') });
             }
         }
+        if (isBetaHost && (method === 'GET' || method === 'HEAD') && path === '/beta-altstore/source.json') {
+            const source = env.UPDATES ? await env.UPDATES.get('beta/altstore/source.json') : null;
+            if (source) return new Response(method === 'HEAD' ? null : source.body, { status: 200, headers: applySecurityHeaders(new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }), 'application/json') });
+            return wrapped(await fetchAssetFinal(path), { 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' });
+        }
         if (isPushHost && (method === 'GET' || method === 'HEAD')) {
             const pushAssets = {
                 '/': '/push-helper/index.html',
@@ -358,7 +364,16 @@ export default {
             // response at the edge while still allowing the normal app shell to cache.
             if (/^\/invites(?:\/|$)/i.test(path))
                 shellHeaders['Cache-Control'] = 'no-store';
-            return wrapped(response, shellHeaders);
+            const shell = wrapped(response, shellHeaders);
+            if (path === '/activity' || path === '/activity/') {
+                const activityHeaders = new Headers(shell.headers);
+                activityHeaders.delete('X-Frame-Options');
+                activityHeaders.set('Cross-Origin-Resource-Policy', 'cross-origin');
+                activityHeaders.set('Content-Security-Policy', CSP.replace("frame-ancestors 'none'", `frame-ancestors ${DISCORD_ACTIVITY_ANCESTORS}`));
+                activityHeaders.set('X-Orbyte-Discord-Activity', '1');
+                return new Response(shell.body, { status: shell.status, statusText: shell.statusText, headers: activityHeaders });
+            }
+            return shell;
         };
 
         // Keep a directly reachable beta route for exercising the classic
@@ -403,6 +418,18 @@ export default {
             target.search = url.search;
             return Response.redirect(target.toString(), 302);
         }
+        // Keep both the short invite alias and legacy /invites links working.
+        // Use the classic shell here because it owns the invite preview/join flow;
+        // the mobile shell is selected for phone and tablet user agents.
+        if (['GET', 'HEAD'].includes(method) && /^\/(?:i|invites)\/[A-Za-z0-9_-]{1,128}\/?$/i.test(path)) {
+            const inviteShell = await fetchAssetFinal(useMobile ? '/mobile' : '/index.html');
+            if (!inviteShell.ok) return friendlyErrorPage('Invite unavailable', 'Orbyte could not load this invite. Please try again.', inviteShell.status || 500);
+            return secureResponse(inviteShell, {
+                'Cache-Control': 'no-store',
+                'X-Orbyte-Invite-Alias': path,
+                'X-Orbyte-Client': useMobile ? 'mobile-web-legacy' : 'desktop'
+            });
+        }
         if (isBetaHost && (path === '/index.html' || path === '/servers' || path === '/servers/' || path === '/friends' || path === '/friends/' || path === '/feed' || path === '/feed/' || path === '/plus' || path === '/plus/' || path === '/map' || path === '/map/' || path === '/dms' || path === '/dms/' || path === '/profile' || path === '/profile/' || path === '/settings' || path.startsWith('/settings/'))) {
             return serveAppShell({ forceDesktop: true });
         }
@@ -438,7 +465,9 @@ export default {
                 : /\/latest[^/]+\.ya?ml$/i.test(path)
                     ? 'no-cache'
                     : 'public, max-age=31536000, immutable';
-            const key = path.slice(1);
+            const key = isBetaHost && /^\/downloads\/ios\/Orbyte-beta-[A-Za-z0-9._-]+\.ipa$/i.test(path)
+                ? `beta/${path.slice(1)}`
+                : path.slice(1);
             const multipartManifest = await env.UPDATES.get(`${key}.manifest.json`);
             if (multipartManifest) {
                 let manifest;
@@ -572,7 +601,8 @@ export default {
         if (/^\/invites(?:\/[A-Za-z0-9_-]{1,128})?\/?$/i.test(path)) {
             return serveAppShell({ forceDesktop: true });
         }
-        const APP_ROUTE = path === '/friends' || path === '/friends/' ||
+        const APP_ROUTE = path === '/activity' || path === '/activity/' ||
+            path === '/friends' || path === '/friends/' ||
             path === '/feed' || path === '/feed/' ||
             path === '/plus' || path === '/plus/' ||
             path === '/message-requests' || path === '/message-requests/' ||
@@ -589,7 +619,7 @@ export default {
             // Keep deep links into settings, social, commerce, and accounts on
             // the complete desktop client.
             url.searchParams.set('classic', '1');
-            return serveAppShell({ forceDesktop: path.startsWith('/oauth2/') });
+            return serveAppShell({ forceDesktop: path.startsWith('/oauth2/') || path === '/activity' || path === '/activity/' });
         }
         if (path === '/servers' || path === '/servers/') {
             let response = await fetchAssetFinal('/servers');

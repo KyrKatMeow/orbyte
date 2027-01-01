@@ -1,5 +1,6 @@
-const CACHE = 'orbyte-pwa-shell-v41';
-const SHELL = ['/pwa/', '/pwa/index.html', '/pwa/styles.css', '/pwa/app.js', '/pwa/api.js', '/pwa/calls.js', '/pwa/messages.js', '/pwa/security.js', '/pwa/notifications.js', '/pwa/onboarding.js', '/pwa/channels.js', '/pwa/media.js', '/pwa/qrcode.min.js', '/pwa/leaflet.js', '/pwa/leaflet.css', '/pwa/manifest.webmanifest', '/pwa/icon-192.png', '/pwa/icon-512.png', '/assets/icon.png'];
+const CACHE = 'orbyte-pwa-shell-v43';
+const SHELL = ['/pwa/', '/pwa/index.html', '/pwa/styles.css', '/pwa/app.js', '/pwa/api.js', '/pwa/calls.js', '/pwa/messages.js', '/pwa/security.js', '/pwa/notifications.js', '/pwa/onboarding.js', '/pwa/channels.js', '/pwa/media.js', '/pwa/manifest.webmanifest', '/pwa/icon-192.png', '/pwa/icon-512.png', '/assets/icon.png'];
+const ON_DEMAND = ['/pwa/qrcode.min.js', '/pwa/leaflet.js', '/pwa/leaflet.css'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('orbyte-pwa-shell-') && key !== CACHE) await caches.delete(key);
@@ -7,7 +8,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 })()));
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== self.location.origin || !SHELL.includes(url.pathname)) return;
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || (!SHELL.includes(url.pathname) && !ON_DEMAND.includes(url.pathname))) return;
   event.respondWith((async () => {
     try {
       const response = await fetch(event.request);
