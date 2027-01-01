@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r186-chat-scroll-refresh-20270101';
+window.ORBYTE_BUILD = 'orbyte-r187-sidebar-redesign-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -37287,7 +37287,7 @@ body::before {
         const windowStart = Math.max(0, fullMessages.length - messageWindow);
         const visibleMessages = fullMessages.slice(windowStart);
         const hiddenCount = windowStart;
-        const desired = [welcome];
+        const desired = fullMessages.length ? [] : [welcome];
         if (hiddenCount > 0) {
             let older = wrap.querySelector(':scope > .orbyte-load-older');
             if (!older) {
@@ -82843,6 +82843,65 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   #app .message>.message-body {border-radius:17px 17px 17px 6px;background:color-mix(in srgb,var(--bg-2) 84%,transparent)}
   #app .message[data-chat-own]>.message-body {border-radius:17px 17px 6px 17px;background:var(--brand)}
 }
+</style>
+
+<script id="orbyte-ios-layout-controls">
+(() => {
+  const app = document.querySelector('#app');
+  const head = document.querySelector('.chat-head');
+  const members = document.querySelector('.member-panel');
+  if (!app || !head || !members || head.querySelector('#orbyteMembersToggle')) return;
+  const button = document.createElement('button');
+  button.id = 'orbyteMembersToggle';
+  button.type = 'button';
+  button.className = 'head-btn';
+  button.setAttribute('aria-label', 'Show members');
+  button.setAttribute('aria-controls', 'memberList');
+  button.setAttribute('aria-expanded', 'false');
+  button.title = 'Members';
+  button.innerHTML = '<i data-lucide="users-round" class="lucide-ui-icon" aria-hidden="true"></i>';
+  const spacer = head.querySelector('.spacer');
+  head.insertBefore(button, spacer || null);
+  const setOpen = open => {
+    app.classList.toggle('orbyte-members-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Hide members' : 'Show members');
+  };
+  button.addEventListener('click', event => { event.stopPropagation(); setOpen(!app.classList.contains('orbyte-members-open')); });
+  document.addEventListener('pointerdown', event => {
+    if (app.classList.contains('orbyte-members-open') && !event.target.closest('.member-panel') && !event.target.closest('#orbyteMembersToggle')) setOpen(false);
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
+  const observer = new MutationObserver(() => { if (app.dataset.viewMode === 'home') setOpen(false); });
+  observer.observe(app, { attributes: true, attributeFilter: ['data-view-mode'] });
+  window.lucide?.createIcons?.();
+})();
+</script>
+<style id="orbyte-ios-chat-layout-2027">
+@media (min-width: 1000px) {
+  #app.app-shell[data-view-mode="server"] {
+    position: relative !important;
+    grid-template-columns: 72px minmax(270px, 320px) minmax(0, 1fr) !important;
+    gap: 0 !important;
+    padding: 10px !important;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 68% 0%, color-mix(in srgb,var(--brand) 13%,transparent), transparent 52%), var(--bg-0) !important;
+  }
+  #app.app-shell[data-view-mode="server"] > .guild-rail { grid-column: 1; grid-row: 1; margin: 0 8px 0 0; border: 1px solid var(--line); border-radius: 24px; background: color-mix(in srgb,var(--bg-1) 76%,transparent); backdrop-filter: blur(26px) saturate(145%); }
+  #app.app-shell[data-view-mode="server"] > .channel-panel { grid-column: 2; grid-row: 1; min-width: 0; margin: 0 8px 0 0; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: color-mix(in srgb,var(--bg-1) 72%,transparent); backdrop-filter: blur(28px) saturate(145%); }
+  #app.app-shell[data-view-mode="server"] > .chat-panel { grid-column: 3; grid-row: 1; min-width: 0; border: 1px solid color-mix(in srgb,var(--line) 86%,transparent); border-radius: 26px; overflow: hidden; background: color-mix(in srgb,var(--bg-2) 70%,transparent); box-shadow: 0 24px 80px #0002; backdrop-filter: blur(28px) saturate(145%); }
+  #app.app-shell[data-view-mode="server"] > .layout-resize-handle { display: none !important; }
+  #app.app-shell[data-view-mode="server"] > .member-panel { position: absolute !important; z-index: 40; inset: 20px 20px 20px auto; display: none; width: min(310px, calc(100vw - 120px)); border: 1px solid color-mix(in srgb,var(--line) 90%,transparent); border-radius: 24px; overflow: auto; background: color-mix(in srgb,var(--bg-1) 82%,transparent); box-shadow: 0 24px 80px #0007; backdrop-filter: blur(36px) saturate(155%); animation: orbyteMemberDrawerIn 180ms cubic-bezier(.2,.8,.2,1) both; }
+  #app.app-shell[data-view-mode="server"].orbyte-members-open > .member-panel { display: block; }
+  #app.app-shell[data-view-mode="server"] > .member-resize-handle { display: none !important; }
+  #app.app-shell[data-view-mode="server"] .server-head { min-height: 72px; padding-inline: 18px; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 720; letter-spacing: -.025em; }
+  #app.app-shell[data-view-mode="server"] .chat-head { min-height: 70px !important; padding: 0 22px; background: color-mix(in srgb,var(--bg-1) 70%,transparent); border-bottom: 1px solid color-mix(in srgb,var(--line) 76%,transparent); }
+  #app.app-shell[data-view-mode="server"] .messages { padding: 26px clamp(24px, 5vw, 88px) 20px; }
+  #app.app-shell[data-view-mode="server"] .composer-wrap { padding: 14px clamp(20px, 4vw, 70px) 18px; background: linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg-1) 74%,transparent) 25%); }
+  #app.app-shell[data-view-mode="server"] .composer { border-radius: 24px; background: color-mix(in srgb,var(--bg-1) 75%,transparent); backdrop-filter: blur(24px) saturate(150%); }
+}
+@keyframes orbyteMemberDrawerIn { from { opacity:0; transform:translateX(10px) scale(.98); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { #app .member-panel { animation:none !important; } }
 </style>
 
 </body>
