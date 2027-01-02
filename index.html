@@ -4538,84 +4538,6 @@ html[data-theme="light"] .spoiler {
   color: #fff;
 }
 
-.discovery-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 13px;
-}
-
-.discovery-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 210px;
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--bg-1);
-}
-
-.discovery-card-head {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-}
-
-.discovery-card-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: var(--brand);
-  font-weight: 900;
-  flex: 0 0 auto;
-}
-
-.discovery-card-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.discovery-card h3 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.discovery-card p {
-  color: var(--muted);
-  line-height: 1.45;
-  flex: 1;
-}
-
-.tag-list {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.tag-chip {
-  padding: 4px 7px;
-  border-radius: 999px;
-  background: var(--bg-4);
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.discovery-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  color: var(--faint);
-  font-size: 12px;
-}
-
-.discovery-meta .btn {
-  margin-left: auto;
-}
 
 .emoji-picker-modal {
   width: min(520px, 94vw);
@@ -4843,9 +4765,6 @@ html[data-theme="light"] .spoiler {
 
 @media (max-width: 760px) {
   .developer-layout {
-    grid-template-columns: 1fr;
-  }
-  .discovery-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -16545,22 +16464,16 @@ void 0;
         </article>
     </div>
 
-    <div id="discoveryOverlay" class="overlay hidden">
-        <section class="modal wide">
-            <div class="modal-head">
-                <h2>Discover servers</h2>
-                <span class="spacer"></span>
-                <input id="discoverySearch" class="field" style="width:min(300px,45vw)" placeholder="Search communities">
-                <button class="close" data-close="discoveryOverlay"><i data-lucide="x" class="lucide-ui-icon"></i></button>
-            </div>
-            <div class="modal-body">
-                <div class="case-card" style="margin-bottom:14px">
-                    <strong>Public communities</strong>
-                    <p>Only servers with at least five human members can appear here, which helps reduce empty and spam listings.</p>
-                </div>
-                <div id="discoveryResults" class="discovery-grid"></div>
-            </div>
-        </section>
+    <div id="discoveryOverlay" class="overlay hidden" role="region" aria-label="Discover">
+        <aside class="dc-side">
+            <header><h2>Discover</h2><button class="dc-close" type="button" data-close="discoveryOverlay" title="Close" aria-label="Close"><i data-lucide="x" class="lucide-ui-icon"></i></button></header>
+            <label class="dc-search"><i data-lucide="search" class="lucide-ui-icon"></i><input id="discoverySearch" type="search" placeholder="Search" aria-label="Search servers" autocomplete="off" enterkeyhint="search"></label>
+            <nav class="dc-topics" aria-label="Topics" hidden><h3>Topics</h3><div id="discoveryTopics"></div></nav>
+        </aside>
+        <main class="dc-main">
+            <header><h2 id="discoveryHeading">All servers</h2><select id="discoveryOrder" class="field" aria-label="Sort servers"><option value="members">Most members</option><option value="name">Name</option></select><button class="dc-close" type="button" data-close="discoveryOverlay" title="Close" aria-label="Close"><i data-lucide="x" class="lucide-ui-icon"></i></button></header>
+            <div id="discoveryResults" aria-live="polite"></div>
+        </main>
     </div>
 
     <div id="emojiPickerOverlay" class="overlay hidden">
@@ -21905,97 +21818,6 @@ $('#gifSearch').addEventListener('keydown', event => {
 
 $('#gifLoadMore').onclick = () => fetchGifs({ append: true });
 
-let discoveryTimer = null;
-
-async function loadDiscovery(query = '') {
-    const wrap = $('#discoveryResults');
-    wrap.innerHTML = '<div class="empty" style="grid-column:1/-1">Loading communities…</div>';
-    try {
-        const data = await api(`/api/discovery?query=${encodeURIComponent(query)}`);
-        wrap.innerHTML = '';
-        for (const server of data.servers || []) {
-            const card = document.createElement('article');
-            card.className = 'discovery-card';
-            const head = document.createElement('div');
-            head.className = 'discovery-card-head';
-            const icon = document.createElement('div');
-            icon.className = 'discovery-card-icon';
-            if (server.icon_url) {
-                const img = document.createElement('img');
-                img.src = mediaUrl(server.icon_url);
-                img.alt = '';
-                icon.appendChild(img);
-            }
-            else
-                icon.textContent = String(server.name || '?').split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
-            const title = document.createElement('div');
-            title.innerHTML = `<h3>${escapeHtml(server.name)}</h3><div class="help">${Number(server.member_count)} members</div>`;
-            head.append(icon, title);
-            const description = document.createElement('p');
-            description.textContent = server.description || 'A public Orbyte community.';
-            const tags = document.createElement('div');
-            tags.className = 'tag-list';
-            (server.tags || []).forEach(tag => {
-                const chip = document.createElement('span');
-                chip.className = 'tag-chip';
-                chip.textContent = tag;
-                tags.appendChild(chip);
-            });
-            const meta = document.createElement('div');
-            meta.className = 'discovery-meta';
-            meta.appendChild(document.createTextNode(server.joined ? 'Already joined' : 'Public server'));
-            const join = document.createElement('button');
-            join.className = 'btn small' + (server.joined ? ' secondary' : '');
-            join.textContent = server.joined ? 'Open' : 'Join';
-            join.onclick = async () => {
-                if (server.joined) {
-                    $('#discoveryOverlay').classList.add('hidden');
-                    await selectServer(server.id);
-                    return;
-                }
-                if (window.__orbyteAdaptiveChrome && !(await uiConfirm(`Join ${server.name}?`, { title: 'Join server', confirmText: 'Join server' }))) return;
-                try {
-                    const captcha_token = await requestCaptcha('join_server', `Join ${server.name}`);
-                    await api(`/api/discovery/${encodeURIComponent(server.id)}/join`, {
-                        method: 'POST',
-                        body: {
-                            captcha_token
-                        }
-                    });
-                    await refreshSocial();
-                    server.joined = true;
-                    join.textContent = 'Open';
-                    join.className = 'btn small secondary';
-                    toast(`Joined ${server.name}`);
-                    announceSync('discovery-join');
-                }
-                catch (err) {
-                    toast(err.message);
-                }
-            };
-            meta.appendChild(join);
-            card.append(head, description, tags, meta);
-            wrap.appendChild(card);
-        }
-        if (!wrap.childElementCount)
-            wrap.innerHTML = '<div class="empty" style="grid-column:1/-1">No eligible public servers matched your search.</div>';
-    }
-    catch (err) {
-        wrap.innerHTML = `<div class="empty" style="grid-column:1/-1">${escapeHtml(err.message)}</div>`;
-    }
-}
-
-$('#discoveryBtn').onclick = () => {
-    $('#discoveryOverlay').classList.remove('hidden');
-    $('#discoverySearch').value = '';
-    loadDiscovery();
-};
-
-$('#discoverySearch').addEventListener('input', () => {
-    clearTimeout(discoveryTimer);
-    discoveryTimer = setTimeout(() => loadDiscovery($('#discoverySearch').value.trim()), 250);
-});
-
 $('#attachmentButton').onclick = () => {
     if (!state.sendingMessage)
         $('#attachmentInput').click();
@@ -26125,11 +25947,11 @@ function renderMemberSettings() {
         setAvatar(av, m);
         const main = document.createElement('div');
         main.className = 'main';
-        main.innerHTML = `<div class="title">${m.display_name}</div><div class="sub">${m.username}#${m.discriminator} · ${m.member_role} · ${m.id}</div>`;
+        main.innerHTML = `<div class="title">${escapeHtml(m.display_name)}</div><div class="sub">${escapeHtml(m.username)}#${escapeHtml(m.discriminator)} · ${escapeHtml(m.member_role)} · ${escapeHtml(m.id)}</div>`;
         const sel = document.createElement('select');
         sel.className = 'field';
         sel.style.width = '170px';
-        sel.innerHTML = '<option value="">Assign role…</option>' + state.settingsRoles.filter(r => !r.is_default).map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        sel.innerHTML = '<option value="">Assign role…</option>' + state.settingsRoles.filter(r => !r.is_default).map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join('');
         sel.onchange = async () => {
             if (!sel.value)
                 return;
@@ -26151,7 +25973,7 @@ function renderMemberSettings() {
 
 function renderPermissionSelectors() {
     const ch = $('#permissionChannel');
-    ch.innerHTML = state.channels.filter(c => c.server_id === state.serverId).map(c => `<option value="${c.id}" ${c.id === state.channelId ? 'selected' : ''}>${c.type === 'voice' ? 'Voice —' : 'Text —'} ${c.name}</option>`).join('');
+    ch.innerHTML = state.channels.filter(c => c.server_id === state.serverId).map(c => `<option value="${escapeHtml(c.id)}" ${c.id === state.channelId ? 'selected' : ''}>${c.type === 'voice' ? 'Voice —' : 'Text —'} ${escapeHtml(c.name)}</option>`).join('');
     fillPermissionTargets();
     renderOverwritePermissionGrid();
     renderOverwriteList();
@@ -26159,7 +25981,7 @@ function renderPermissionSelectors() {
 
 function fillPermissionTargets() {
     const type = $('#permissionTargetType').value;
-    $('#permissionTarget').innerHTML = (type === 'role' ? state.settingsRoles.map(r => `<option value="${r.id}">${r.name}</option>`) : state.settingsMembers.map(m => `<option value="${m.id}">${m.display_name} (${m.username}#${m.discriminator})</option>`)).join('');
+    $('#permissionTarget').innerHTML = (type === 'role' ? state.settingsRoles.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`) : state.settingsMembers.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.display_name)} (${escapeHtml(m.username)}#${escapeHtml(m.discriminator)})</option>`)).join('');
 }
 
 $('#permissionTargetType').onchange = fillPermissionTargets;
@@ -26222,7 +26044,7 @@ function renderOverwriteList() {
         const name = o.target_type === 'role' ? (state.settingsRoles.find(r => r.id === o.target_id)?.name || o.target_id) : (state.settingsMembers.find(m => m.id === o.target_id)?.display_name || o.target_id);
         const row = document.createElement('div');
         row.className = 'settings-item';
-        row.innerHTML = `<div class="main"><div class="title">${name}</div><div class="sub">${o.target_type} · allow ${o.allow_permissions} · deny ${o.deny_permissions}</div></div>`;
+        row.innerHTML = `<div class="main"><div class="title">${escapeHtml(name)}</div><div class="sub">${escapeHtml(o.target_type)} · allow ${o.allow_permissions} · deny ${o.deny_permissions}</div></div>`;
         w.appendChild(row);
     });
 }
@@ -26261,8 +26083,12 @@ $('#settingsBtn').onclick = () => {
 
 $$('.close').forEach(b => b.onclick = () => $('#' + b.dataset.close).classList.add('hidden'));
 
+// A click outside closes a window, but only when the press started outside too. Selecting text
+// and letting go past the edge also ends in a click on the backdrop.
+let pressedOn = null;
+document.addEventListener('pointerdown', e => { pressedOn = e.target; }, true);
 $$('.overlay:not(#incomingCallOverlay)').forEach(o => o.addEventListener('click', e => {
-    if (e.target === o)
+    if (e.target === o && pressedOn === o)
         o.classList.add('hidden');
 }));
 
@@ -27531,7 +27357,7 @@ function renderViolationsInto(wrap, items) {
         heading.className = 'grow';
         heading.innerHTML = `<div class="eyebrow">${escapeHtml(String(item.severity || 'low').toUpperCase())} · ${escapeHtml(String(item.action || 'warning').replaceAll('_', ' ').toUpperCase())}</div><h3>${escapeHtml(item.violation_type || 'Violation')}</h3><div class="violation-date">${formatTime(item.created_at)}</div>`;
         const status = document.createElement('span');
-        status.className = `pill ${item.status} ${item.severity || ''}`;
+        status.className = `pill ${escapeHtml(item.status)} ${item.severity || ''}`;
         status.textContent = item.status;
         top.append(icon, heading, status);
         const reason = document.createElement('p');
@@ -27588,7 +27414,7 @@ function renderAppealsInto(wrap, items) {
         card.className = 'appeal-card';
         const top = document.createElement('div');
         top.className = 'case-top';
-        top.innerHTML = `<span class="pill ${item.status}">${escapeHtml(item.status)}</span><span class="case-id">${escapeHtml(item.id)}</span>`;
+        top.innerHTML = `<span class="pill ${escapeHtml(item.status)}">${escapeHtml(item.status)}</span><span class="case-id">${escapeHtml(item.id)}</span>`;
         const title = document.createElement('strong');
         title.textContent = item.violation_type || 'Violation appeal';
         const reason = document.createElement('p');
@@ -27644,7 +27470,7 @@ function renderCases(wrap, items, type) {
         const top = document.createElement('div');
         top.className = 'case-top';
         const status = document.createElement('span');
-        status.className = `pill ${item.status} ${item.severity || ''}`;
+        status.className = `pill ${escapeHtml(item.status)} ${item.severity || ''}`;
         status.textContent = item.status;
         const id = document.createElement('span');
         id.className = 'case-id';
@@ -28087,7 +27913,7 @@ function buildAdminAppeal(a) {
     const info = document.createElement('div');
     const top = document.createElement('div');
     top.className = 'case-top';
-    top.innerHTML = `<span class="pill ${a.status}">${escapeHtml(a.status)}</span><span class="case-id">${escapeHtml(a.id)}</span>`;
+    top.innerHTML = `<span class="pill ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span><span class="case-id">${escapeHtml(a.id)}</span>`;
     const title = document.createElement('strong');
     title.style.display = 'block';
     title.style.marginTop = '8px';
@@ -28159,7 +27985,7 @@ function buildAdminReport(r) {
     const info = document.createElement('div');
     const top = document.createElement('div');
     top.className = 'case-top';
-    top.innerHTML = `<span class="pill ${r.status}">${r.status}</span><span class="case-id">${r.id}</span>`;
+    top.innerHTML = `<span class="pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span><span class="case-id">${escapeHtml(r.id)}</span>`;
     const title = document.createElement('strong');
     title.style.display = 'block';
     title.style.marginTop = '8px';
@@ -37681,7 +37507,7 @@ a.webhook-embed-title:hover {
   contain: layout paint style;
 }
 
-.member,.channel,.dm-channel,.settings-item,.support-request-card,.forum-card,.discovery-card {
+.member,.channel,.dm-channel,.settings-item,.support-request-card,.forum-card {
   contain: layout paint style;
 }
 
@@ -46512,7 +46338,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
         if (!loading)
             return;
         loading.classList.remove('hidden');
-        loading.innerHTML = `${message}<br><button type="button" id="copyDeviceLoginToken" class="auth-text-link">Copy secure login token</button>`;
+        loading.innerHTML = `${escapeHtml(message)}<br><button type="button" id="copyDeviceLoginToken" class="auth-text-link">Copy secure login token</button>`;
         q('#copyDeviceLoginToken')?.addEventListener('click', async () => {
             try {
                 await navigator.clipboard?.writeText(pair.token);
@@ -50843,7 +50669,7 @@ body.orbyte-fast-typing .settings-page {
         let n;
         const batch = () => {
             let steps = 0;
-            while ((n = walker.nextNode()) && steps < 300) {
+            while (steps < 300 && (n = walker.nextNode())) {
                 if (n.nodeType === 3)
                     translateTextNode(n);
                 else
@@ -53838,7 +53664,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
         if (select && !select.options.length) {
             const servers = (window.state?.servers || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
             select.innerHTML = servers.length
-                ? servers.map(server => `<option value="${server.id}">${(server.name || 'Server').replace(/"/g, '&quot;')}</option>`).join('')
+                ? servers.map(server => `<option value="${server.id}">${escapeHtml(server.name || 'Server')}</option>`).join('')
                 : '<option value="">No servers available</option>';
             const fallbackId = window.state?.serverId || servers[0]?.id || '';
             if (fallbackId)
@@ -60977,7 +60803,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         } });
     }
     catch (e) {
-        card.innerHTML = `<div class="empty">${e.message || 'Could not load two-factor authentication'}</div>`;
+        card.innerHTML = `<div class="empty">${escapeHtml(e.message || 'Could not load two-factor authentication')}</div>`;
     } }
     function ensure2FACard() { const page = q('#accountPage'); if (!page || q('#r180TwoFactorCard', page))
         return; const card = document.createElement('section'); card.id = 'r180TwoFactorCard'; card.className = 'security-card r180-2fa-card'; card.innerHTML = '<div class="empty">Loading two-factor authentication…</div>'; page.appendChild(card); load2FA(); }
@@ -61047,7 +60873,9 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         safetyPage: 'safety',
         supportPage: 'support',
         developerPage: 'developer',
-        accountBotsPage: 'apps-bots'
+        accountBotsPage: 'apps-bots',
+        voicePage: 'voice',
+        wrappedPage: 'wrapped'
     };
     const SLUG_TO_SETTINGS = Object.fromEntries(Object.entries(SETTINGS_TO_SLUG).map(([id, slug]) => [slug, id]));
     let applyingRoute = false;
@@ -61445,6 +61273,18 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         history.replaceState({ orbyteRoute: true }, '', base);
         applyLocation().catch(() => { });
     }
+    // Lists and chats are drawn again whenever something changes on the server. While settings are open
+    // that must not count as going somewhere, or settings close by themselves. Only a tap on a link to a chat does.
+    let lastTap = 0;
+    document.addEventListener('click', event => { if (event.isTrusted) lastTap = Date.now(); }, true);
+    const REDRAWS = new Set(['renderHome', 'renderMessageRequests']);
+    function staysBehindSettings(name, path, cur) {
+        const overlay = q('#settingsOverlay');
+        if (!overlay || overlay.classList.contains('hidden') || name === 'openSettingsPage' || name === 'showProfile')
+            return false;
+        const base = cur.overlay ? history.state?.basePath : cur.path;
+        return REDRAWS.has(name) || path === base || Date.now() - lastTap > 1500;
+    }
     function wrapFunction(name, routeBuilder) {
         const current = window[name];
         if (typeof current !== 'function' || current.__orbyteR183Router)
@@ -61458,6 +61298,12 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
             if (route && routingReady && !applyingRoute) {
                 const next = routeSpec(route);
                 const cur = routeSpec();
+                if (staysBehindSettings(name, next.path, cur)) {
+                    // Remember it, so closing settings leads to the right place.
+                    if (cur.overlay)
+                        history.replaceState({ ...(history.state || {}), basePath: next.path }, '');
+                    return current.apply(this, args);
+                }
                 const base = cur.overlay ? (history.state?.basePath || basePathFromState()) : basePathFromState();
                 prepareTransition(next, cur);
                 commitPath(next.path, {
@@ -79405,11 +79251,13 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 <link rel="stylesheet" href="/calls.css?v=1">
 <link rel="stylesheet" href="/profile-card.css?v=1">
 <link rel="stylesheet" href="/look.css?v=1">
+<link rel="stylesheet" href="/discover.css?v=1">
 <link rel="stylesheet" href="/cosmetics.css?v=1">
 <script src="/desktop-ui.js?v=6" defer></script>
 <script src="/calls.js?v=1" defer></script>
 <script src="/profile-card.js?v=1" defer></script>
 <script src="/look.js?v=1" defer></script>
+<script src="/discover.js?v=1" defer></script>
 <script src="/cosmetics.js?v=1" defer></script>
 </body>
 </html>
