@@ -21005,7 +21005,10 @@ window.addEventListener('resize', () => {
     closeChannelContextMenu();
 });
 
-window.addEventListener('scroll', () => {
+window.addEventListener('scroll', event => {
+    // Scrolling inside a menu must not close it.
+    if (event.target?.closest?.('.channel-context-menu,.server-context-menu,.message-more-menu,.user-context-menu'))
+        return;
     closeServerContextMenu();
     closeChannelContextMenu();
 }, true);
@@ -48898,7 +48901,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
     panels.forEach(p => p.classList.remove('r79-active-panel'));
     showPanel('qr');
     tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.loginMethod)));
-    window.addEventListener('scroll', closeMenu, { passive: true, capture: true });
+    window.addEventListener('scroll', event => { if (!event.target?.closest?.('.channel-context-menu,.server-context-menu,.message-more-menu,.user-context-menu')) closeMenu(event); }, { passive: true, capture: true });
 })();
 </script>
 
@@ -70682,7 +70685,8 @@ body.r193-account-limited .layout-resize-handle {
                     return;
                 }
             }
-            const meBar = e.target.closest('.me-bar');
+            // Buttons in the card (statuses, settings) do their own thing.
+            const meBar = !e.target.closest('.me-bar button') && e.target.closest('.me-bar');
             if (meBar && window.state?.me?.id) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -82963,8 +82967,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
-<link rel="stylesheet" href="/desktop-ui.css?v=5">
+<link rel="stylesheet" href="/desktop-ui.css?v=6">
 <script src="/desktop-accent.js?v=1" defer></script>
-<script src="/desktop-ui.js?v=5" defer></script>
+<script src="/desktop-ui.js?v=6" defer></script>
 </body>
 </html>
