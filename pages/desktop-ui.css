@@ -712,3 +712,20 @@ html[data-orbyte-client="desktop"]:not(#_#_) .orbyte-desktop-feed-page .orbyte-d
 html[data-orbyte-client="desktop"]:not(#_#_) .orbyte-desktop-feed-page :is(.orbyte-feed-empty,.orbyte-feed-loading,.orbyte-feed-stories:not(:has(button,img))) { border:0 !important; border-radius:14px !important; background:color-mix(in srgb,var(--bg-2) 82%,transparent) !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) .orbyte-desktop-feed-page :is(.orbyte-story-empty,.orbyte-feed-empty,[class*="empty"]) { border:0 !important; border-radius:14px !important; background:color-mix(in srgb,var(--bg-2) 82%,transparent) !important; }
 html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] #app[data-view-mode="home"] #messages :is(.home-card,.empty,.friends-empty,.orbyte-desktop-composer,[class*="empty"],.r188-plus-hero,.r188-feature-card,.r198-plus-compare,.r188-manage) { background:#ffffffb8 !important; }
+
+/* A full chat must scroll, never squeeze its messages: squeezed rows landed on top of each other, worst with pictures */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell #messages > * { flex-shrink:0 !important; }
+/* Blurring behind every single message only smeared its neighbours */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message > .message-body { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* Right-click menus: a sensible width, and they scroll when they are taller than the window */
+html[data-orbyte-client="desktop"]:not(#_#_) body :is(.channel-context-menu,.server-context-menu,.message-more-menu,.user-context-menu) { box-sizing:border-box !important; width:max-content !important; min-width:200px !important; max-width:min(280px,calc(100vw - 16px)) !important; max-height:calc(100vh - 16px) !important; overflow-x:hidden !important; overflow-y:auto !important; overscroll-behavior:contain; scrollbar-width:thin; }
+html[data-orbyte-client="desktop"]:not(#_#_) body :is(.channel-context-menu,.server-context-menu,.message-more-menu,.user-context-menu) button { display:flex !important; align-items:center; gap:10px; width:100% !important; min-height:34px; white-space:nowrap; text-align:left; }
+html[data-orbyte-client="desktop"]:not(#_#_) body :is(.channel-context-menu,.server-context-menu,.message-more-menu,.user-context-menu) button > svg { width:16px !important; height:16px !important; margin:0 !important; flex:none; }
+html[data-orbyte-client="desktop"]:not(#_#_) body .ou-menu-text { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+
+/* Member list: name and badges stay on one line */
+html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member { display:flex !important; align-items:center; gap:10px; }
+html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > * { flex:0 0 auto; }
+html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-name { flex:0 1 auto; min-width:0; }
+html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-name ~ * { margin:0 0 0 -4px !important; }

@@ -442,3 +442,7 @@ html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar
 
 /* No date lines between messages; every message already shows its date */
 html[data-orbyte-client="mobile"]:not(#_#_) #messages > .message-day-separator { display:none !important; }
+
+/* A full chat must scroll, never squeeze its messages on top of each other */
+html[data-orbyte-client="mobile"]:not(#_#_) #messages > * { flex-shrink:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #messages .message > .message-body { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }

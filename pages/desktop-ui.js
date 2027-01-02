@@ -181,7 +181,7 @@
   const LABELS = [
     [/^save/i,'check'], [/^(create|add|new)\b/i,'plus'], [/^cancel$/i,'x'], [/^(delete|remove)/i,'trash-2'], [/^(log ?out)/i,'log-out'], [/^log ?in/i,'log-in'],
     [/^(accept)/i,'check'], [/^(ignore|decline)/i,'x'], [/^preview/i,'eye'], [/^open shop/i,'shopping-bag'], [/^(copy)/i,'copy'], [/^(invite|add friend)/i,'user-plus'],
-    [/^message$/i,'message-circle'], [/^following$/i,'rss'], [/^add media/i,'image'], [/^post$/i,'send'],
+    [/^message$/i,'message-circle'], [/^chat background/i,'image'], [/^following$/i,'rss'], [/^add media/i,'image'], [/^post$/i,'send'],
     [/^(refresh|check)/i,'refresh-cw'], [/^(edit|rename)/i,'pencil'], [/^(upload|choose)/i,'upload'], [/^(apply)/i,'wand-sparkles'], [/^(upgrade|subscribe|explore plus)/i,'star'],
     [/^redeem/i,'gift'], [/^back/i,'arrow-left'], [/^send/i,'send'], [/^leave/i,'door-open'], [/^report/i,'flag'], [/^mute|^unmute/i,'bell-off'], [/^block/i,'ban'],
     [/^all$/i,'users'], [/^incoming/i,'user-round-plus'], [/^pending/i,'clock'], [/^messages$/i,'message-circle'], [/^members$/i,'users'], [/^mark/i,'check-check'], [/^settings|server settings/i,'settings']
@@ -541,6 +541,41 @@
     new MutationObserver(() => { $('strong', mine).textContent = tag(); $('#friendTag').focus(); }).observe($('#addFriendOverlay'), { attributes:true, attributeFilter:['class'] });
     $('button', mine).onclick = () => navigator.clipboard?.writeText(tag()).then(() => window.toast?.('Tag copied'), () => window.toast?.('Could not copy the tag'));
   }
+
+  /* ---------- Right-click menus ---------- */
+  const MENUS = '.channel-context-menu, .server-context-menu, .message-more-menu, .user-context-menu';
+  const tidyMenu = menu => {
+    // Every row gets an icon, and long names end in dots.
+    buttonIcons();
+    let moving = false;
+    for (const node of menu.children) {
+      if (node.matches('.menu-label')) moving = /move to category/i.test(node.textContent);
+      else if (node.matches('.menu-separator')) moving = false;
+      if (node.tagName !== 'BUTTON') continue;
+      if (/^webhooks$/i.test(node.textContent.trim())) {
+        // Added late, so it lands among the categories; it belongs with the channel's own options.
+        if (!$('svg, i', node)) { node.innerHTML = icon('webhook'); node.append('Webhooks'); node.dataset.ouDone = 'Webhooks'; }
+        const line = $('.menu-separator', menu); if (moving && line) { line.before(node); return tidyMenu(menu); }
+        continue;
+      }
+      if (moving && !$('svg, i', node)) {
+        const name = node.textContent.trim(), chosen = name.startsWith('Selected — ');
+        node.innerHTML = icon(chosen ? 'check' : 'folder'); node.append(name.replace('Selected — ', '')); node.dataset.ouDone = node.textContent;
+      }
+      for (const part of [...node.childNodes]) if (part.nodeType === 3 && part.data.trim()) { const text = el('span', 'ou-menu-text'); text.textContent = part.data.trim(); part.replaceWith(text); }
+    }
+    // Other parts of the app add rows after the menu was placed, so keep all of it in the window.
+    const r = menu.getBoundingClientRect(), top = parseFloat(menu.style.top);
+    if (menu.offsetHeight && r.top + menu.offsetHeight > innerHeight - 8 && !Number.isNaN(top)) menu.style.top = Math.max(8, top - (r.top + menu.offsetHeight - innerHeight + 8)) + 'px';
+    draw();
+  };
+  new MutationObserver(records => {
+    for (const r of records) for (const menu of r.addedNodes) {
+      if (menu.nodeType !== 1 || !menu.matches(MENUS)) continue;
+      const rows = new MutationObserver(() => tidyMenu(menu)); rows.observe(menu, { childList: true });
+      requestAnimationFrame(() => menu.isConnected && tidyMenu(menu));
+    }
+  }).observe(document.body, { childList: true });
 
   /* ---------- Chat: pictures that load above the view must not push it down ---------- */
   const feed = $('#messages');
