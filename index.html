@@ -16914,7 +16914,7 @@ async function uiPrompt(message, value = '', options = {}) {
         danger: options.danger,
         fields: [{
                 name: 'value',
-                label: options.label || 'Value',
+                label: options.label || options.title || 'Name',
                 type: options.type || 'text',
                 value,
                 placeholder: options.placeholder || '',
@@ -20239,9 +20239,10 @@ async function selectServer(serverId) {
     $('#memberList').replaceChildren();
     document.body.classList.remove('mobile-chat-open');
     state.viewKey = `server:none:${serverId}`;
-    setLucideIcon($('#channelKindIcon'), 'volume-2');
+    setLucideIcon($('#channelKindIcon'), 'hash');
     $('#channelName').textContent = 'Select a channel';
-    $('#messages').innerHTML = '<div class="empty">Choose a channel to load its messages.</div>';
+    $('#messages').innerHTML = '<div class="ou-empty"><i data-lucide="message-circle" class="ou-i lucide-ui-icon" aria-hidden="true"></i><span>Nothing here. Select a channel</span></div>';
+    refreshLucide?.();
     setComposerAccess({ show: false, placeholder: 'Select a channel' });
     publishCurrentView();
 }
@@ -24946,6 +24947,7 @@ function renderServerSettings() {
         btn.textContent = 'Delete server';
         btn.onclick = async () => {
             const typed = await uiPrompt(`Type ${server.name} to confirm permanent deletion.`, '', {
+                label: 'Server name',
                 title: 'Delete server',
                 label: 'Server name',
                 confirmText: 'Delete',
@@ -77187,18 +77189,22 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   let mailbox = null, mailboxTab = 'inbox', mailboxBusy = false, mailboxError = '', mailboxPage = 'list', mailboxMessage = null, mailboxStatuses = {};
   const request = (path, options) => window.api(path, options);
   const editorCss = document.createElement('style'); editorCss.textContent = `.mail-studio{max-width:980px;margin:18px auto}.mail-fields{display:grid;grid-template-columns:1fr;gap:12px}.mail-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--border,#343744);border-radius:16px 16px 0 0;background:color-mix(in srgb,var(--panel,#20232b) 84%,transparent)}.mail-toolbar button,.mail-toolbar select,.mail-toolbar input{min-height:36px;border:1px solid var(--border,#343744);border-radius:10px;background:var(--surface,#292d37);color:inherit;padding:6px 10px}.mail-toolbar button{cursor:pointer;font-weight:650}.mail-toolbar button:hover{background:var(--hover,#3a4050)}.mail-editor{min-height:320px;padding:26px 30px;background:#fff;color:#202124;border:1px solid #d5d9e0;border-radius:0 0 16px 16px;box-shadow:0 12px 35px #0002;outline:none;line-height:1.6;overflow-wrap:anywhere}.mail-editor:empty:before{content:'Write your message…';color:#818897;pointer-events:none}.mail-editor:focus{box-shadow:0 0 0 3px #5965f255,0 12px 35px #0002}.mail-editor img{max-width:100%;height:auto;border-radius:12px}.mail-preview{padding:24px;background:#fff;color:#202124;border-radius:0 0 16px 16px;min-height:220px;line-height:1.6;overflow-wrap:anywhere}.mail-preview img{max-width:100%;height:auto;border-radius:12px}.mail-preview a{color:#3155c8!important;text-decoration:underline!important;overflow-wrap:anywhere}.mail-preview a[style*=\"background-color\"]{display:inline-block;padding:10px 18px;border-radius:9px;color:#fff!important;text-decoration:none!important}.mail-editor-shell{margin:14px 0 18px}.mail-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.mail-hint{font-size:13px;opacity:.72}@media(max-width:640px){.mail-editor{padding:18px;min-height:260px}.mail-toolbar{gap:4px;padding:7px}.mail-toolbar button,.mail-toolbar select{padding:5px 8px;min-height:34px}}`; document.head.append(editorCss);
+  // Email belongs to Home. Servers and their channels use the same list, so it is taken out there.
   function addMailboxNav() {
-    const list = document.querySelector('#channelList');
-    if (!list || list.querySelector('[data-orbyte-mailbox-nav]')) return;
-    const button = document.createElement('button'); button.className = 'channel'; button.dataset.orbyteMailboxNav = '1';
+    const list = document.querySelector('#channelList'); if (!list) return;
+    const old = list.querySelector('[data-orbyte-mailbox-nav]');
+    if (state.mode === 'server') { old?.remove(); return; }
+    if (old) return;
+    const button = document.createElement('button'); button.className = 'channel' + (state.mode === 'home' && state.homeView === 'mailbox' ? ' active' : ''); button.dataset.orbyteMailboxNav = '1';
     button.innerHTML = '<i data-lucide="mail" class="lucide-ui-icon" aria-hidden="true"></i><span>Email</span>';
-    button.onclick = openMailbox; list.append(button); window.lucide?.createIcons?.();
+    button.onclick = openMailbox;
     const separator = list.querySelector('.dm-sidebar-separator');
-    if (separator) list.insertBefore(button, separator);
+    if (separator) list.insertBefore(button, separator); else list.append(button);
+    window.lucide?.createIcons?.();
   }
   addMailboxNav();
-  const sidebarObserver = new MutationObserver(() => addMailboxNav());
-  sidebarObserver.observe(document.body, { childList: true, subtree: true });
+  const mailList = document.querySelector('#channelList');
+  if (mailList) new MutationObserver(addMailboxNav).observe(mailList, { childList: true });
   function activateShell() {
     state.mode = 'home'; state.homeView = 'mailbox'; state.dmId = null; clearPendingAttachments?.(); clearInterval(state.poller);
     $('#serverName').textContent = 'Friends and messages'; $('#channelName').textContent = 'Email'; $('#channelKindIcon').innerHTML = '<i data-lucide="mail" class="lucide-ui-icon"></i>';
@@ -77499,6 +77505,7 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"So
 <link rel="stylesheet" href="/discover.css?v=1">
 <link rel="stylesheet" href="/polish.css?v=1">
 <link rel="stylesheet" href="/plus.css?v=1">
+<link rel="stylesheet" href="/feedback.css?v=1">
 <link rel="stylesheet" href="/cosmetics.css?v=1">
 <script src="/desktop-ui.js?v=6" defer></script>
 <script src="/calls.js?v=1" defer></script>
@@ -77507,6 +77514,7 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"So
 <script src="/discover.js?v=1" defer></script>
 <script src="/polish.js?v=1" defer></script>
 <script src="/plus.js?v=1" defer></script>
+<script src="/feedback.js?v=1" defer></script>
 <script src="/cosmetics.js?v=1" defer></script>
 </body>
 </html>

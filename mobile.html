@@ -27094,7 +27094,7 @@ async function uiPrompt(message, value = '', options = {}) {
         danger: options.danger,
         fields: [{
                 name: 'value',
-                label: options.label || 'Value',
+                label: options.label || options.title || 'Name',
                 type: options.type || 'text',
                 value,
                 placeholder: options.placeholder || '',
@@ -30172,9 +30172,10 @@ async function selectServer(serverId) {
     $('#memberList').replaceChildren();
     document.body.classList.remove('mobile-chat-open');
     state.viewKey = `server:none:${serverId}`;
-    setLucideIcon($('#channelKindIcon'), 'volume-2');
+    setLucideIcon($('#channelKindIcon'), 'hash');
     $('#channelName').textContent = 'Select a channel';
-    $('#messages').innerHTML = '<div class="empty">Choose a channel to load its messages.</div>';
+    $('#messages').innerHTML = '<div class="ou-empty"><i data-lucide="message-circle" class="ou-i lucide-ui-icon" aria-hidden="true"></i><span>Nothing here. Select a channel</span></div>';
+    refreshLucide?.();
     setComposerAccess({ show: false, placeholder: 'Select a channel' });
     publishCurrentView();
 }
@@ -34630,6 +34631,7 @@ function renderServerSettings() {
         btn.textContent = 'Delete server';
         btn.onclick = async () => {
             const typed = await uiPrompt(`Type ${server.name} to confirm permanent deletion.`, '', {
+                label: 'Server name',
                 title: 'Delete server',
                 label: 'Server name',
                 confirmText: 'Delete',
@@ -65559,6 +65561,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
 <link rel="stylesheet" href="/discover.css?v=1">
 <link rel="stylesheet" href="/polish.css?v=1">
 <link rel="stylesheet" href="/plus.css?v=1">
+<link rel="stylesheet" href="/feedback.css?v=1">
 <link rel="stylesheet" href="/cosmetics.css?v=1">
 <link rel="stylesheet" href="/push.css?v=1">
 <script src="/mobile-ui.js?v=4" defer></script>
@@ -65568,6 +65571,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
 <script src="/discover.js?v=1" defer></script>
 <script src="/polish.js?v=1" defer></script>
 <script src="/plus.js?v=1" defer></script>
+<script src="/feedback.js?v=1" defer></script>
 <script src="/cosmetics.js?v=1" defer></script>
 <script src="/push.js?v=1" defer></script>
 </body>

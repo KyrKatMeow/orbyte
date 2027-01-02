@@ -207,63 +207,6 @@ window.OrbyteLook?.open(true);
     $('button', mine).onclick = () => navigator.clipboard?.writeText(tag()).then(() => window.toast?.('Tag copied'), () => window.toast?.('Could not copy the tag'));
   }
 
-  /* ---------- Morphing feedback: icon to spinner to check or cross ---------- */
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const wait = ms => new Promise(done => setTimeout(done, ms));
-  const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" pathLength="100"/><path class="ok" d="M7.5 12.5l3 3 6-6.5" pathLength="100"/><path class="no" d="M8.5 8.5l7 7M15.5 8.5l-7 7" pathLength="100"/></svg>';
-  let armed = null;
-  const arm = (holder, sheet) => { armed = { holder, sheet, at: Date.now() }; };
-  document.addEventListener('submit', e => {
-    const sheet = e.target.closest('.ou-sheet') || $('.ou-sheet', e.target);
-    const badge = sheet && $('.ou-badge', sheet);
-    if (badge) arm(badge, sheet);
-  }, true);
-  document.addEventListener('click', e => {
-    const b = e.target.closest?.('.ou-actions button');
-    const holder = b && $('svg, i[data-lucide]', b);
-    // Opening a chat should stay instant, so Message is left alone.
-    if (holder && b.textContent.trim() !== 'Message' && !b.classList.contains('ou-instant')) { const slot = el('span', 'ou-slot'); holder.replaceWith(slot); slot.append(holder); arm(slot, null); }
-  }, true);
-  const request = api;
-  api = async function (path, options) {
-    const method = String(options?.method || 'GET').toUpperCase();
-    const now = armed;
-    if (method === 'GET' || !now || Date.now() - now.at > 1500 || path === '/api/sync' || path === '/api/presence/status') return request.apply(this, arguments);
-    armed = null;
-    const { holder, sheet } = now, before = [...holder.childNodes], started = Date.now();
-    const mark = el('span', 'ou-morph loading', MARK); mark.setAttribute('role', 'status'); mark.setAttribute('aria-label', 'Working');
-    holder.replaceChildren(mark);
-    // Played from script: the client's performance and motion rules switch CSS animations off.
-    const art = $('svg', mark), ring = $('circle', mark);
-    const turn = art.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 750, iterations: Infinity });
-    mark.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
-    const restore = () => { if (mark.isConnected) holder.replaceChildren(...before); };
-    const finish = async ok => {
-      // A very fast answer would otherwise make the spinner flash.
-      await wait(Math.max(0, 750 - (Date.now() - started)));
-      mark.className = 'ou-morph ' + (ok ? 'ok' : 'no'); mark.setAttribute('aria-label', ok ? 'Done' : 'Failed');
-      // Let the circle close while it comes to rest, then draw the mark inside it.
-      turn.cancel();
-      art.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 420, easing: 'ease-out' });
-      ring.animate([{ strokeDasharray: '28 72' }, { strokeDasharray: '100 0' }], { duration: 420, easing: 'ease-out' });
-      const line = $(ok ? 'path.ok' : 'path.no', mark);
-      line.animate([{ strokeDashoffset: 100, opacity: 0 }, { strokeDashoffset: 99, opacity: 1, offset: .01 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 380, delay: 300, easing: 'ease-in-out', fill: 'backwards' });
-      mark.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 300, delay: 560, easing: 'ease-out' });
-      await wait(ok ? 1150 : 950);
-    };
-    try {
-      const result = await request.apply(this, arguments);
-      await finish(true);
-      if (sheet && !still.matches) await sheet.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.86)' }], { duration: 200, easing: 'ease-in' }).finished.catch(() => {});
-      setTimeout(restore, 60);
-      return result;
-    } catch (error) {
-      await finish(false);
-      setTimeout(restore, 1400);
-      throw error;
-    }
-  };
-
   /* ---------- Loading placeholders while a chat is fetched for the first time ---------- */
   const bars = count => `<div class="ou-skel ou-skel-chat" aria-busy="true" aria-label="Loading">${'<div><i></i><span><b></b><b></b></span></div>'.repeat(count)}</div>`;
   try {
