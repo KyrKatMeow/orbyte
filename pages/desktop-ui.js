@@ -181,6 +181,7 @@
   const LABELS = [
     [/^save/i,'check'], [/^(create|add|new)\b/i,'plus'], [/^cancel$/i,'x'], [/^(delete|remove)/i,'trash-2'], [/^(log ?out)/i,'log-out'], [/^log ?in/i,'log-in'],
     [/^(accept)/i,'check'], [/^(ignore|decline)/i,'x'], [/^preview/i,'eye'], [/^open shop/i,'shopping-bag'], [/^(copy)/i,'copy'], [/^(invite|add friend)/i,'user-plus'],
+    [/^message$/i,'message-circle'], [/^following$/i,'rss'], [/^add media/i,'image'], [/^post$/i,'send'],
     [/^(refresh|check)/i,'refresh-cw'], [/^(edit|rename)/i,'pencil'], [/^(upload|choose)/i,'upload'], [/^(apply)/i,'wand-sparkles'], [/^(upgrade|subscribe|explore plus)/i,'star'],
     [/^redeem/i,'gift'], [/^back/i,'arrow-left'], [/^send/i,'send'], [/^leave/i,'door-open'], [/^report/i,'flag'], [/^mute|^unmute/i,'bell-off'], [/^block/i,'ban'],
     [/^all$/i,'users'], [/^incoming/i,'user-round-plus'], [/^pending/i,'clock'], [/^messages$/i,'message-circle'], [/^members$/i,'users'], [/^mark/i,'check-check'], [/^settings|server settings/i,'settings']
