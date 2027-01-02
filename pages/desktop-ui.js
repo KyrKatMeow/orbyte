@@ -35,6 +35,7 @@
   const appState = () => { try { return state; } catch { return null; } };
 
   /* ---------- Backdrop ---------- */
+  // The theme covers about 78% of it (see #ouBackdrop > b), so it tints the app without replacing the theme.
   const KEY = 'orbyte_backdrop';
   const SOLIDS = { graphite:['Graphite','#17181c'], navy:['Navy','#111a2e'], forest:['Forest','#102019'], wine:['Wine','#26111a'], clay:['Clay','#2a1a12'], paper:['Paper','#e9e4da'] };
   // Smoky gradients with film grain, drawn once and kept as pictures in /assets/backdrops.
@@ -50,14 +51,14 @@
     if (chat) v = { type:'chat' };
     const on = !!v && v.type !== 'theme';
     document.body.classList.toggle('ou-backdrop', on);
-    const [img, dim] = [layer.firstChild, layer.lastChild];
+    const img = layer.firstChild;
     layer.style.display = on ? '' : 'none';
-    img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = ''; dim.style.opacity = 0;
+    img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = '';
     if (!on) return;
     if (v.type === 'chat') { img.style.backgroundImage = getComputedStyle(chatPanel).getPropertyValue('--chat-wallpaper'); return; }
     if (v.type === 'solid') img.style.backgroundColor = (SOLIDS[v.id] || SOLIDS.graphite)[1];
     if (v.type === 'gradient') img.style.backgroundImage = gradient(v.id);
-    if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px)`; dim.style.opacity = (v.dim ?? 25) / 100; }
+    if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px) brightness(${1 - (v.dim || 0) / 100})`; }
   };
   const save = v => {
     try { localStorage.setItem(KEY, JSON.stringify(v)); }
@@ -82,9 +83,9 @@
         const row = el('div', 'ou-drop', `<button type="button" class="btn ou-with-icon">${icon('upload')}Choose image</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><span class="help">Stays on this device.</span>`);
         const input = $('input', row);
         $('button', row).onclick = () => input.click();
-        input.onchange = async () => { const f = input.files[0]; if (!f) return; try { save({ type:'image', data:await shrink(f), blur:0, dim:25 }); } catch { window.toast?.('Could not read that image.'); } };
+        input.onchange = async () => { const f = input.files[0]; if (!f) return; try { save({ type:'image', data:await shrink(f), blur:0, dim:0 }); } catch { window.toast?.('Could not read that image.'); } };
         box.append(row);
-        if (v.type === 'image') for (const [k, label, max] of [['blur','Blur',24],['dim','Dim',75]]) {
+        if (v.type === 'image') for (const [k, label, max] of [['blur','Blur',24],['dim','Darken',75]]) {
           const r = el('label', 'ou-range', `<span>${label}</span><input type="range" min="0" max="${max}" value="${v[k] ?? 0}">`);
           $('input', r).oninput = e => { v[k] = Number(e.target.value); paint(v); };
           $('input', r).onchange = () => save(v);
@@ -101,7 +102,7 @@
         }
         box.append(grid);
       }
-      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme colour`); none.type = 'button'; none.style.justifySelf = 'start';
+      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme color`); none.type = 'button'; none.style.justifySelf = 'start';
       none.onclick = () => save({ type:'theme' });
       box.append(none); draw();
     };
@@ -110,32 +111,24 @@
   }
   paint();
   if (chatPanel) new MutationObserver(() => paint()).observe(chatPanel, { attributes:true, attributeFilter:['data-chat-background'] });
-  const appearance = $('#themeGrid');
-  if (appearance) {
-    const card = el('div', 'wallpaper-card', '<h3 style="margin-top:0">Background</h3>'); card.id = 'ouBackgroundCard';
-    card.append(picker()); appearance.after(card);
-  }
+  window.OrbyteBackground = { picker };
   // Asked once per browser session until the person makes a choice.
   function prompt() {
     const app = $('#app');
     if (read() || store('orbyte_bg_prompted', undefined, sessionStorage) || store('orbyte_wallpaper_v1')?.includes('"source":"') || app.classList.contains('hidden')) return;
     if ($$('.overlay').some(o => !o.classList.contains('hidden'))) return;
     store('orbyte_bg_prompted', '1', sessionStorage);
-    const o = el('div', 'overlay ou-prompt', '<section class="modal" role="dialog" aria-modal="true" aria-label="Choose your background"><h2>Make it yours</h2><p>Pick a background. You can change it later in Settings, Appearance.</p></section>');
-    const m = o.firstChild; m.append(picker());
-    const foot = el('footer', '', `<button type="button" class="btn secondary">Not now</button><button type="button" class="btn ou-with-icon">${icon('check')}Done</button>`);
-    $$('button', foot).forEach(b => b.onclick = () => o.remove());
-    m.append(foot); document.body.append(o); draw();
+window.OrbyteLook?.open(true);
   }
 
   /* ---------- Icons ---------- */
   const NAV = {
-    accountPage:['user-round','#0068d6'], devicesPage:['lock-keyhole','#5b5b63'], notificationsSettingsPage:['bell','#c93a3f'], giftInventoryPage:['gift','#c2185b'], performancePage:['gauge','#1f7a3a'], languagePage:['languages','#0a7c86'], activityPage:['gamepad-2','#0068d6'], accountBotsPage:['bot','#7a3fd1'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'],
+    accountPage:['user-round','#0068d6'], devicesPage:['lock-keyhole','#5b5b63'], notificationsSettingsPage:['bell','#c93a3f'], giftInventoryPage:['gift','#c2185b'], performancePage:['gauge','#1f7a3a'], voicePage:['mic','#1f7a3a'], languagePage:['languages','#0a7c86'], activityPage:['gamepad-2','#0068d6'], accountBotsPage:['bot','#7a3fd1'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'],
     plusPage:['star','#7a3fd1'], subscriptionsPage:['credit-card','#1f7a3a'], diamondsPage:['gem','#0a7c86'], safetyPage:['shield-check','#c93a3f'],
     privacyPage:['lock','#5b5b63'], supportPage:['life-buoy','#0068d6'], developerPage:['code-xml','#3a3a40'],
     serverOverviewPage:['layout-dashboard','#0068d6'], serverChannelsPage:['hash','#5b5b63'], serverInvitesPage:['user-plus','#1f7a3a'], serverRolesPage:['tags','#7a3fd1'],
     serverMembersPage:['users','#0a7c86'], serverRequirementsPage:['shield-check','#c93a3f'], serverOnboardingPage:['door-open','#b85000'], serverResourcesPage:['book-open','#0068d6'],
-    serverAuditPage:['scroll-text','#5b5b63'], orbyteServerBansPage:['ban','#c93a3f'], serverDiscoveryPage:['compass','#1f7a3a'], serverEmojisPage:['smile','#a06a00'], serverBotsPage:['bot','#7a3fd1'], serverPermissionsPage:['key-round','#c2185b'],
+    serverAuditPage:['scroll-text','#5b5b63'], orbyteServerBansPage:['ban','#c93a3f'], serverDiscoveryPage:['compass','#1f7a3a'], serverVerificationPage:['badge-check','#0068d6'], serverPageBuilderPage:['globe','#0a7c86'], serverEmojisPage:['smile','#a06a00'], serverBotsPage:['bot','#7a3fd1'], serverPermissionsPage:['key-round','#c2185b'],
     tos:['file-text','#5b5b63'], guidelines:['scale','#5b5b63'], logoutBtn:['log-out','#c93a3f']
   };
   function navIcons() {
@@ -295,7 +288,7 @@
   };
   const help = () => sheet('Keyboard shortcuts', '<h2>Keyboard shortcuts</h2>' + [
     [[mod, 'K'], 'Jump to a server, channel or chat'], [[mod, 'B'], 'Show or hide the channel list'], [[alt, '\u2191 \u2193'], 'Previous or next channel'],
-    [[mod, 'Shift', 'E'], 'Emoji'], [[mod, 'Shift', 'U'], 'Upload a file'], [[mod, ','], 'Settings'], [[mod, '/'], 'This list'], [['Esc'], 'Close']]
+    [[mod, 'Shift', 'E'], 'Emoji'], [[mod, 'Shift', 'U'], 'Upload a file'], [[mod, 'Shift', 'M'], 'Mute in a call'], [[mod, 'Shift', 'D'], 'Deafen in a call'], [[mod, ','], 'Settings'], [[mod, '/'], 'This list'], [['Esc'], 'Close']]
     .map(([k, t]) => `<div class="ou-key-row"><span>${t}</span><span>${k.map(x => `<kbd>${x}</kbd>`).join('')}</span></div>`).join(''));
   const jump = () => {
     const s = appState();
@@ -436,7 +429,7 @@
     if (meCard && !$('.ou-status-pick', meCard)) meCard.append(statusPicker());
     serverBtn?.classList.toggle('hidden', !(s.mode === 'server' && s.serverId));
     const head = $('#serverName');
-    if (head && s.mode !== 'server' && /^(Friends & DMs|Direct Messages)$/.test(head.textContent)) head.textContent = 'Hi, ' + (s.me.display_name || s.me.username);
+    if (head && s.mode !== 'server' && /^(Friends and messages|Direct messages)$/.test(head.textContent)) head.textContent = 'Home';
     for (const [nav, who] of [['#settingsOverlay .settings-nav', () => [s.me.display_name || s.me.username, '@' + (s.me.username || ''), source?.innerHTML]],
                               ['#serverSettingsNav', () => { const g = s.servers?.find(x => x.id === s.serverId) || {}; return [g.name || 'Server', 'Server settings', (g.name || 'S').slice(0, 1)]; }]]) {
       const n = $(nav); if (!n || $('.r195-settings-profile', n)) { if (n) { $('.ou-who', n)?.remove(); $('.ou-search', n)?.remove(); } continue; }
@@ -458,7 +451,7 @@
     const s = appState(); if (!s) return;
     s.mode = 'home'; s.dmId = null; s.homeView = 'blank';
     $('#channelName').textContent = 'Home'; $('#channelKindIcon').innerHTML = icon('house');
-    $('#messages').innerHTML = `<div class="ou-empty">${icon('message-circle')}<span>Nothing here, select a chat!</span></div>`;
+    $('#messages').innerHTML = `<div class="ou-empty">${icon('message-circle')}<span>Choose a chat on the left</span></div>`;
     try { setComposerAccess({ show:false }); renderDmSidebar(); } catch {}
     draw();
   }

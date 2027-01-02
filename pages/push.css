@@ -1,0 +1,8 @@
+.push-shade { position:fixed; inset:0; z-index:8600; display:flex; align-items:flex-end; justify-content:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom)); background:rgb(0 0 0 / .5); animation:push-in .2s; }
+.push-sheet { width:100%; max-width:420px; box-sizing:border-box; padding:26px 22px 20px; border-radius:28px; background:var(--bg-2); color:var(--text); }
+.push-sheet h3 { margin:0 0 6px; font-size:21px; line-height:27px; } .push-sheet p { margin:0; font-size:15px; line-height:21px; color:var(--muted); }
+.push-sheet ol { list-style:none; display:grid; gap:14px; margin:22px 0 4px; padding:0; } .push-sheet li { display:flex; align-items:center; gap:14px; font-size:15px; line-height:20px; } .push-sheet li svg, .push-sheet li img { width:26px; height:26px; flex:none; border-radius:7px; color:var(--og-link,#5aa9ff); }
+html:not(#_#_#_) .push-sheet > div { display:grid; gap:8px; margin-top:22px; } html:not(#_#_#_) .push-sheet .btn { width:100%; min-height:48px; font-size:16px; }
+html:not(#_#_#_) .push-card > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; } html:not(#_#_#_) #notificationsSettingsPage [hidden] { display:none !important; }
+@keyframes push-in { from { opacity:0; } }
+html:not(#_#_#_) .push-card > h3 { margin:0 0 6px !important; font-size:17px !important; line-height:24px !important; text-align:left !important; } html:not(#_#_#_) .push-card > p { font-size:14px; line-height:20px; }

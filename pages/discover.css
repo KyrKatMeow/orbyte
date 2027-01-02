@@ -1,0 +1,65 @@
+/* Discover */
+html:not(#_#_#_) #discoveryOverlay { position:fixed; inset:0; z-index:70; display:grid; grid-template-columns:248px minmax(0,1fr); grid-template-rows:minmax(0,1fr); place-items:stretch; margin:0; padding:0; background:var(--bg-1) !important; color:var(--text); -webkit-backdrop-filter:none !important; backdrop-filter:none !important; animation:dc-in .18s ease-out; }
+html:not(#_#_#_) #discoveryOverlay.hidden { display:none; }
+@keyframes dc-in { from { opacity:0; } }
+html:not(#_#_#_) #discoveryOverlay :is(h2,h3,p) { margin:0; }
+html:not(#_#_#_) #discoveryOverlay button { font-family:inherit; cursor:pointer; }
+html:not(#_#_#_) #discoveryOverlay [hidden] { display:none; }
+
+/* Left: title, search, topics */
+html:not(#_#_#_) .dc-side { display:flex; flex-direction:column; min-height:0; padding:16px 12px; background:var(--bg-2); border-right:1px solid var(--line); overflow-y:auto; }
+html:not(#_#_#_) .dc-side header { display:flex; align-items:center; gap:8px; min-height:32px; padding:0 8px; }
+html:not(#_#_#_) .dc-side h2 { flex:1; font-size:18px; line-height:24px; font-weight:650; }
+html:not(#_#_#_) .dc-search { display:flex; align-items:center; gap:8px; margin:12px 0 0; padding:0 12px; height:40px; border-radius:12px; background:var(--bg-3); color:var(--muted); }
+html:not(#_#_#_) .dc-search:focus-within { box-shadow:0 0 0 2px var(--brand); }
+html:not(#_#_#_) .dc-search svg { width:16px; height:16px; flex:none; }
+html:not(#_#_#_) .dc-search { text-transform:none; letter-spacing:0; }
+html:not(#_#_#_) .dc-search input { flex:1; min-width:0; width:auto !important; height:100%; min-height:0; margin:0; padding:0; border:0; outline:0; background:none; box-shadow:none; color:var(--text); font-family:inherit; font-weight:400; font-size:14px; line-height:20px; }
+html:not(#_#_#_) #discoveryOverlay .dc-topics > h3 { margin:24px 8px 8px; font-size:12px; line-height:16px; font-weight:600; color:var(--muted); }
+html:not(#_#_#_) #discoveryTopics { display:grid; gap:2px; }
+html:not(#_#_#_) #discoveryTopics button { display:flex; align-items:center; gap:8px; width:100%; height:36px; min-height:0; padding:0 8px; border:0; border-radius:10px; background:none; color:var(--text); font-size:14px; line-height:20px; text-align:left; transition:background-color .15s; }
+html:not(#_#_#_) #discoveryTopics button:hover { background:var(--og-hover); }
+html:not(#_#_#_) #discoveryTopics button[aria-pressed="true"] { background:var(--brand); color:#fff; }
+html:not(#_#_#_) #discoveryTopics span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html:not(#_#_#_) #discoveryTopics span:first-letter { text-transform: none; }
+html:not(#_#_#_) #discoveryTopics small { font-size:12px; color:inherit; opacity:.7; font-variant-numeric:tabular-nums; }
+
+/* Right: results */
+html:not(#_#_#_) .dc-main { min-width:0; min-height:0; overflow-y:auto; padding:0 32px 40px; container-type:inline-size; }
+html:not(#_#_#_) .dc-main > header { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:12px; height:64px; margin:0 -32px; padding:0 32px; background:var(--bg-1); }
+html:not(#_#_#_) #discoveryHeading { flex:1; font-size:20px; line-height:28px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } html:not(#_#_#_) #discoveryHeading:first-letter { text-transform: none; }
+html:not(#_#_#_) #discoveryOrder { width:auto; height:36px; min-height:0; margin:0; padding:0 32px 0 12px; border-radius:10px; font-size:14px; }
+html:not(#_#_#_) #discoveryOverlay .dc-close { display:grid; place-items:center; width:36px; height:36px; min-height:0; padding:0; border:0; border-radius:10px; background:var(--bg-3); color:var(--text); } html:not(#_#_#_) #discoveryOverlay .dc-close:hover { background:var(--bg-4); } html:not(#_#_#_) .dc-close svg { width:18px; height:18px; }
+html:not(#_#_#_) #discoveryResults { display:grid; grid-template-columns:repeat(auto-fill,minmax(256px,1fr)); gap:16px; max-width:1440px; }
+html:not(#_#_#_) .dc-card { display:flex; flex-direction:column; min-width:0; margin:0; padding:0; border:0; border-radius:16px; background:var(--bg-2); overflow:hidden; box-shadow:0 0 0 1px var(--line); }
+html:not(#_#_#_) .dc-cover { position:relative; display:grid; place-items:center; height:112px; background:var(--shade,var(--bg-3)); overflow:hidden; color:#ffffff38; font-size:104px; line-height:1; font-weight:600; letter-spacing:-.04em; }
+html:not(#_#_#_) .dc-cover img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; } html:not(#_#_#_) .dc-crop img { opacity:.7; }
+html:not(#_#_#_) .dc-body { position:relative; flex:1; display:flex; flex-direction:column; gap:8px; padding:32px 16px 16px; }
+html:not(#_#_#_) .dc-icon { position:absolute; left:16px; top:-24px; display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:var(--shade); color:#fff; font-size:17px; font-weight:650; box-shadow:0 0 0 4px var(--bg-2); overflow:hidden; } html:not(#_#_#_) .dc-icon img { width:100%; height:100%; object-fit:cover; display:block; }
+html:not(#_#_#_) #discoveryOverlay .dc-body h3 { font-size:16px; line-height:22px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); }
+html:not(#_#_#_) .dc-about { font-size:14px; line-height:20px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+html:not(#_#_#_) .dc-tags { display:flex; flex-wrap:wrap; gap:4px; } html:not(#_#_#_) .dc-tags button { min-height:0; height:24px; padding:0 8px; border:0; border-radius:6px; background:var(--bg-3); color:var(--muted); font-size:12px; line-height:16px; } html:not(#_#_#_) .dc-tags button:hover { background:var(--bg-4); color:var(--text); }
+html:not(#_#_#_) .dc-foot { display:flex; align-items:center; gap:12px; margin-top:auto; padding-top:8px; } html:not(#_#_#_) .dc-meta { flex:1; min-width:0; display:flex; flex-wrap:wrap; gap:0 12px; font-size:13px; line-height:18px; color:var(--muted); font-variant-numeric:tabular-nums; }
+html:not(#_#_#_) .dc-online::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#2fa45f; }
+html:not(#_#_#_) .dc-go.btn { flex:none; min-width:72px; height:36px; min-height:0; padding:0 16px; border-radius:10px; font-size:14px; }
+html:not(#_#_#_) .dc-go.btn:active { transform:scale(.97); }
+/* The biggest server: cover beside the text */
+@container (min-width:620px) { html:not(#_#_#_) .dc-lead { grid-column:1 / -1; flex-direction:row-reverse; min-height:236px; } html:not(#_#_#_) .dc-lead .dc-cover { flex:1 1 54%; height:auto; font-size:200px; } html:not(#_#_#_) .dc-lead .dc-body { flex:1 1 46%; padding:24px; } html:not(#_#_#_) .dc-lead .dc-icon { position:static; width:56px; height:56px; margin-bottom:8px; box-shadow:none; } html:not(#_#_#_) #discoveryOverlay .dc-lead h3 { font-size:24px; line-height:30px; } html:not(#_#_#_) .dc-lead .dc-about { font-size:15px; line-height:22px; } }
+html:not(#_#_#_) .dc-note { grid-column:1 / -1; display:grid; justify-items:start; gap:8px; padding:24px 0; max-width:420px; } html:not(#_#_#_) #discoveryOverlay .dc-note h3 { font-size:18px; line-height:24px; } html:not(#_#_#_) .dc-note p { font-size:14px; line-height:20px; color:var(--muted); } html:not(#_#_#_) .dc-note .btn { margin-top:8px; }
+html:not(#_#_#_) .dc-ghost { min-height:276px; } html:not(#_#_#_) .dc-ghost .dc-cover { background:var(--bg-3); } html:not(#_#_#_) .dc-ghost { animation:dc-wait 1.2s ease-in-out infinite alternate; } @keyframes dc-wait { to { opacity:.55; } }
+
+/* Phones */
+html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryOverlay { z-index:7000; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); } html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryOverlay.hidden { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-side { flex:none; padding:8px 16px 0; background:none; border:0; overflow:visible; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-side header { min-height:44px; padding:0; } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-side h2 { font-size:22px; line-height:28px; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryOverlay .dc-close { width:40px; height:40px; border-radius:50%; } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-main .dc-close, html[data-orbyte-client="desktop"]:not(#_#_#_) .dc-side .dc-close { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-search { height:44px; margin-top:8px; } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-search input { font-size:16px; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-topics > h3 { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryTopics { display:flex; gap:8px; margin:12px -16px 0; padding:0 16px; overflow-x:auto; scrollbar-width:none; } html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryTopics::-webkit-scrollbar { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryTopics button { flex:none; width:auto; height:40px; padding:0 14px; background:var(--bg-3); } html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryTopics button[aria-pressed="true"] { background:var(--brand); }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-main { flex:1; padding:0 16px calc(24px + env(safe-area-inset-bottom)); } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-main > header { height:56px; margin:0 -16px; padding:0 16px; } html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryHeading { font-size:17px; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryOrder { height:40px; font-size:15px; } html[data-orbyte-client="mobile"]:not(#_#_#_) #discoveryResults { grid-template-columns:minmax(0,1fr); } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-cover { height:100px; } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-go.btn { height:44px; padding:0 20px; } html[data-orbyte-client="mobile"]:not(#_#_#_) .dc-tags button { height:32px; padding:0 10px; }
+@media (max-width:900px) { html[data-orbyte-client="desktop"]:not(#_#_#_) #discoveryOverlay { grid-template-columns:200px minmax(0,1fr); } html[data-orbyte-client="desktop"]:not(#_#_#_) .dc-main { padding:0 20px 32px; } html[data-orbyte-client="desktop"]:not(#_#_#_) .dc-main > header { margin:0 -20px; padding:0 20px; } }
+@media (prefers-reduced-motion:reduce) { html:not(#_#_#_) :is(#discoveryOverlay,.dc-ghost) { animation:none; } }
+body.dc-open .guild-rail .guild.active:not(#discoveryBtn)::before { opacity:0 !important; }
+body.dc-open #toast { z-index:7200 !important; }
