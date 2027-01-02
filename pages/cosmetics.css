@@ -1,0 +1,17 @@
+/* Collection art. An avatar sits in the middle two thirds of its decoration. */
+html:not(#_#_#_) .ob-avatar-decoration.art { inset:-25% !important; width:150% !important; height:150% !important; }
+.pc-frame { position:absolute; inset:0; z-index:45; pointer-events:none; }
+.pc-frame::before { content:""; position:absolute; inset:-1px; border:2px solid var(--line); border-radius:21px; }
+html:not(#_#_#_) .pc-frame > img { position:absolute; left:-9%; width:118%; max-width:none; height:auto; display:block; }
+html:not(#_#_#_) .pc-frame > .top { top:0; transform:translateY(-30.77%); } html:not(#_#_#_) .pc-frame > .bottom { bottom:0; transform:translateY(30.77%); }
+/* Shop and owned items */
+html:not(#_#_#_) .ob-art { display:grid; place-items:center; }
+html:not(#_#_#_) .ob-art .ob-product-avatar-core { position:relative; display:block; background:var(--bg-4); box-shadow:none; } html:not(#_#_#_) .ob-art .ob-product-avatar-core img { position:absolute; left:-25%; top:-25%; width:150% !important; height:150% !important; max-width:none !important; border-radius:0; }
+.ob-art-card { position:relative; display:block; width:64px; height:84px; border-radius:6px; background:var(--bg-4); } .ob-art-card > i { display:block; height:24px; border-radius:6px 6px 0 0; background:color-mix(in srgb,var(--text) 22%,transparent); } .ob-art-card > b { position:absolute; left:6px; top:15px; width:20px; height:20px; border-radius:50%; background:var(--muted); } .ob-art-card > em { position:absolute; left:6px; top:42px; width:34px; height:5px; border-radius:3px; background:var(--muted); opacity:.6; }
+.ob-art-card .pc-frame::before { border-width:1px; border-radius:7px; }
+.ob-art-plate { position:relative; display:flex; align-items:center; width:min(190px,92%); height:36px; border-radius:8px; overflow:hidden; } html:not(#_#_#_) .ob-art-plate img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:right; } .ob-art-plate b { position:relative; padding-left:12px; font-size:13px; color:#fff; text-shadow:0 1px 3px #000a; }
+.ob-owned-preview .ob-art-card { transform:scale(.55); } .ob-owned-preview .ob-art-plate { height:20px; } .ob-owned-preview .ob-art-plate b { font-size:7px; padding-left:5px; }
+html:not(#_#_#_) .ob-nameplate-layer { object-position:right; } html:not(#_#_#_) .ob-nameplate-host > .ob-nameplate-layer.art { object-fit:cover !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .ob-cosmetic-grid { grid-template-columns:1fr 1fr; gap:10px; } html[data-orbyte-client="mobile"]:not(#_#_#_) .ob-cosmetic-card { padding:10px; } html[data-orbyte-client="mobile"]:not(#_#_#_) .ob-cosmetic-card p { display:none; }
+html:not(#_#_#_) .avatar.ob-decorated { overflow:visible !important; }
+html:not(#_#_#_) .ob-nameplate-host.ob-art-host :is(.member-name,.dm-label,.dm-name,.channel-name):not([style*=color]) { color:#fff !important; } html:not(#_#_#_) .ob-nameplate-host.ob-art-host :is(small,.member-status,.member-activity) { color:#e4e7f0 !important; }

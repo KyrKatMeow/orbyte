@@ -46,10 +46,6 @@ html:root[data-theme="light"][data-accent="green"]    { --og-link:#1f7a3a; }
 html:root[data-theme="light"][data-accent="graphite"] { --og-link:#5b5b63; }
 
 /* ---------- Accent picker (Appearance settings) ---------- */
-.og-accents { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0; }
-.og-accents > span { font-size:13px; color:var(--muted); margin-right:4px; }
-html:root .og-accents button { width:24px; height:24px; min-height:0; padding:0; border:0; border-radius:50%; background:var(--dot); cursor:pointer; }
-html:root .og-accents button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--bg-1), 0 0 0 4px var(--dot); }
 
 /* ---------- Materials (all widths) ---------- */
 html:root[data-orbyte-client] :is(.modal,.profile-card,.ui-dialog-modal,.context-menu,.server-context-menu,.channel-context-menu,.message-more-menu,.channel-more-menu,.popover,.dropdown-menu) {
@@ -142,7 +138,6 @@ html:root[data-orbyte-client] body.ou-backdrop { --og-window:color-mix(in srgb,v
 html:root[data-orbyte-client] body.ou-backdrop :is(#app.app-shell:not([data-chat-background]):not([data-chat-background-image]), .auth-screen) { background:transparent !important; }
 body.ou-backdrop #app::before, body.ou-backdrop #app::after { content:none !important; }
 /* The old wallpaper and custom-gradient cards are replaced by the Background picker. */
-html[data-orbyte-client="desktop"] #appearancePage > :is(.wallpaper-card:not(#ouBackgroundCard), #customThemeCard) { display:none !important; }
 
 /* ---------- Flat surfaces (no decorative gradients) ---------- */
 html:root[data-orbyte-client] :is(.btn,.modal-head,.diamonds-hero,.web-plus-hero,.web-plus-plan,.web-plus-redeem,.settings-nav,.server-head) { background-image:none !important; }
@@ -168,11 +163,6 @@ html:root .ou-swatches button { display:grid; gap:6px; padding:5px; border:0; bo
 html:root .ou-swatches button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--brand); }
 .ou-drop { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
 .ou-range { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
-.ou-prompt { z-index:3000 !important; background:rgb(0 0 0 / .45) !important; }
-.ou-prompt .modal { width:min(580px,100%); padding:22px; }
-.ou-prompt h2 { margin:0 0 4px; }
-.ou-prompt p { margin:0 0 16px; color:var(--muted); }
-.ou-prompt footer { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
 
 /* ---------- Motion ---------- */
 @keyframes ou-fade { from { opacity:0 } }
@@ -457,7 +447,6 @@ html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actio
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actions .orbyte-r40-btn.primary { background:var(--brand) !important; color:#fff !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-section,.orbyte-r40-card,.orbyte-r40-post,.orbyte-r40-empty) { border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .ou-status-box { padding:12px; border-radius:14px; background:var(--og-hover); }
-html[data-orbyte-client="desktop"]:not(#_#_) body :is(.overlay .modal .close,.og-accents button,.ou-card .mobile-you-settings,#profileCard .orbyte-r40-close) { min-width:0 !important; flex:0 0 auto; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-content { margin-top:10px !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-tabs,[data-profile-panel]) { border:0 !important; background:none !important; box-shadow:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tabs { display:flex; gap:3px; padding:3px !important; margin:0 0 10px !important; border-radius:11px !important; background:var(--og-hover) !important; }
@@ -691,12 +680,3 @@ html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-nam
 html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-name ~ * { margin:0 0 0 -4px !important; }
 
 /* ---------- Calls: whole pictures, and a shared screen gets the room ---------- */
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.call-grid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) !important; grid-auto-rows:auto !important; align-content:center !important; gap:12px !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile { position:relative; width:100% !important; height:auto !important; min-height:0 !important; aspect-ratio:16 / 9 !important; border-radius:16px !important; overflow:hidden; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile > video { position:absolute; inset:0; width:100% !important; height:100% !important; object-fit:cover !important; background:#000; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-self-camera > video { transform:scaleX(-1); }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.has-video > .call-avatar { display:none !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen { display:flex !important; flex-wrap:wrap; justify-content:center !important; align-content:center !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile { flex:0 0 200px; width:auto !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile.is-screen { order:-1; flex-basis:100%; height:calc(100% - 126px) !important; min-height:180px !important; aspect-ratio:auto !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-screen > video { object-fit:contain !important; }

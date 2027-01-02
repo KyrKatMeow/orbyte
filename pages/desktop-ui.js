@@ -101,7 +101,7 @@
         }
         box.append(grid);
       }
-      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme colour`); none.type = 'button'; none.style.justifySelf = 'start';
+      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme color`); none.type = 'button'; none.style.justifySelf = 'start';
       none.onclick = () => save({ type:'theme' });
       box.append(none); draw();
     };
@@ -110,27 +110,19 @@
   }
   paint();
   if (chatPanel) new MutationObserver(() => paint()).observe(chatPanel, { attributes:true, attributeFilter:['data-chat-background'] });
-  const appearance = $('#themeGrid');
-  if (appearance) {
-    const card = el('div', 'wallpaper-card', '<h3 style="margin-top:0">Background</h3>'); card.id = 'ouBackgroundCard';
-    card.append(picker()); appearance.after(card);
-  }
+  window.OrbyteBackground = { picker };
   // Asked once per browser session until the person makes a choice.
   function prompt() {
     const app = $('#app');
     if (read() || store('orbyte_bg_prompted', undefined, sessionStorage) || store('orbyte_wallpaper_v1')?.includes('"source":"') || app.classList.contains('hidden')) return;
     if ($$('.overlay').some(o => !o.classList.contains('hidden'))) return;
     store('orbyte_bg_prompted', '1', sessionStorage);
-    const o = el('div', 'overlay ou-prompt', '<section class="modal" role="dialog" aria-modal="true" aria-label="Choose your background"><h2>Make it yours</h2><p>Pick a background. You can change it later in Settings, Appearance.</p></section>');
-    const m = o.firstChild; m.append(picker());
-    const foot = el('footer', '', `<button type="button" class="btn secondary">Not now</button><button type="button" class="btn ou-with-icon">${icon('check')}Done</button>`);
-    $$('button', foot).forEach(b => b.onclick = () => o.remove());
-    m.append(foot); document.body.append(o); draw();
+window.OrbyteLook?.open(true);
   }
 
   /* ---------- Icons ---------- */
   const NAV = {
-    accountPage:['user-round','#0068d6'], devicesPage:['lock-keyhole','#5b5b63'], notificationsSettingsPage:['bell','#c93a3f'], giftInventoryPage:['gift','#c2185b'], performancePage:['gauge','#1f7a3a'], languagePage:['languages','#0a7c86'], activityPage:['gamepad-2','#0068d6'], accountBotsPage:['bot','#7a3fd1'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'],
+    accountPage:['user-round','#0068d6'], devicesPage:['lock-keyhole','#5b5b63'], notificationsSettingsPage:['bell','#c93a3f'], giftInventoryPage:['gift','#c2185b'], performancePage:['gauge','#1f7a3a'], voicePage:['mic','#1f7a3a'], languagePage:['languages','#0a7c86'], activityPage:['gamepad-2','#0068d6'], accountBotsPage:['bot','#7a3fd1'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'],
     plusPage:['star','#7a3fd1'], subscriptionsPage:['credit-card','#1f7a3a'], diamondsPage:['gem','#0a7c86'], safetyPage:['shield-check','#c93a3f'],
     privacyPage:['lock','#5b5b63'], supportPage:['life-buoy','#0068d6'], developerPage:['code-xml','#3a3a40'],
     serverOverviewPage:['layout-dashboard','#0068d6'], serverChannelsPage:['hash','#5b5b63'], serverInvitesPage:['user-plus','#1f7a3a'], serverRolesPage:['tags','#7a3fd1'],
@@ -295,7 +287,7 @@
   };
   const help = () => sheet('Keyboard shortcuts', '<h2>Keyboard shortcuts</h2>' + [
     [[mod, 'K'], 'Jump to a server, channel or chat'], [[mod, 'B'], 'Show or hide the channel list'], [[alt, '\u2191 \u2193'], 'Previous or next channel'],
-    [[mod, 'Shift', 'E'], 'Emoji'], [[mod, 'Shift', 'U'], 'Upload a file'], [[mod, ','], 'Settings'], [[mod, '/'], 'This list'], [['Esc'], 'Close']]
+    [[mod, 'Shift', 'E'], 'Emoji'], [[mod, 'Shift', 'U'], 'Upload a file'], [[mod, 'Shift', 'M'], 'Mute in a call'], [[mod, 'Shift', 'D'], 'Deafen in a call'], [[mod, ','], 'Settings'], [[mod, '/'], 'This list'], [['Esc'], 'Close']]
     .map(([k, t]) => `<div class="ou-key-row"><span>${t}</span><span>${k.map(x => `<kbd>${x}</kbd>`).join('')}</span></div>`).join(''));
   const jump = () => {
     const s = appState();

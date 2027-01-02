@@ -3108,251 +3108,6 @@ input:disabled, button:disabled {
   line-height: 1;
 }
 
-.call-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 4500;
-  background: rgba(8, 9, 12, .94);
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  color: #fff;
-}
-
-.call-top {
-  min-height: 68px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
-  background: rgba(17, 18, 20, .82);
-  backdrop-filter: blur(18px);
-}
-
-.call-top h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.call-top p {
-  margin: 3px 0 0;
-  color: #b5bac1;
-  font-size: 13px;
-}
-
-.call-room-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 15px;
-  background: var(--brand);
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  font-weight: 900;
-}
-
-.call-grid {
-  min-height: 0;
-  overflow: auto;
-  padding: 24px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  grid-auto-rows: minmax(210px, 1fr);
-  gap: 14px;
-  align-content: center;
-}
-
-.call-tile {
-  position: relative;
-  min-height: 210px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #17181b;
-  border: 1px solid rgba(255, 255, 255, .08);
-  display: grid;
-  place-items: center;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .28);
-}
-
-.call-tile video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #0d0e10;
-}
-
-.call-avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: var(--brand);
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  font-weight: 900;
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .36);
-}
-
-.call-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.call-tile-meta {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 11px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  pointer-events: none;
-}
-
-.call-participant-name {
-  max-width: 70%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 5px 9px;
-  border-radius: 7px;
-  background: rgba(0, 0, 0, .64);
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.call-state-pill {
-  padding: 5px 7px;
-  border-radius: 7px;
-  background: rgba(0, 0, 0, .64);
-  font-size: 12px;
-}
-
-.call-waiting {
-  grid-column: 1/-1;
-  text-align: center;
-  color: #b5bac1;
-  padding: 30px;
-}
-
-.call-controls {
-  min-height: 88px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 11px;
-  padding: 14px 20px;
-  background: rgba(17, 18, 20, .9);
-  border-top: 1px solid rgba(255, 255, 255, .08);
-  backdrop-filter: blur(18px);
-}
-
-.call-control {
-  min-width: 50px;
-  height: 50px;
-  border: 0;
-  border-radius: 50%;
-  background: #34363c;
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  font-weight: 800;
-  padding: 0 14px;
-}
-
-.call-control:hover {
-  background: #454850;
-}
-
-.call-control.active {
-  background: #fff;
-  color: #111214;
-}
-
-.call-control.danger {
-  background: var(--red);
-  min-width: 64px;
-  border-radius: 26px;
-}
-
-.call-control.danger:hover {
-  background: #b92d31;
-}
-
-.call-control[disabled] {
-  opacity: .45;
-  cursor: not-allowed;
-}
-
-.incoming-call-card {
-  width: min(420px, calc(100vw - 32px));
-  text-align: center;
-  padding: 28px;
-}
-
-.incoming-call-avatar {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  background: var(--brand);
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  font-weight: 900;
-  overflow: hidden;
-}
-
-.incoming-call-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.incoming-call-card h2 {
-  margin: 0 0 4px;
-}
-
-.incoming-call-card p {
-  color: var(--muted);
-  margin: 0 0 22px;
-}
-
-.incoming-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-}
-
-.incoming-actions .btn {
-  min-width: 120px;
-}
-
-@media (max-width: 720px) {
-  .call-grid {
-    padding: 10px;
-    grid-template-columns: 1fr;
-    grid-auto-rows: minmax(190px, 1fr);
-  }
-  .call-controls {
-    gap: 7px;
-    padding-inline: 8px;
-  }
-  .call-control {
-    min-width: 44px;
-    height: 44px;
-    padding: 0 10px;
-  }
-  .call-top {
-    padding-inline: 12px;
-  }
-}
-
 #guildList, .dm-rail-list {
   width: 100%;
   display: flex;
@@ -3940,27 +3695,6 @@ input:disabled, button:disabled {
 .notification-settings-card p {
   margin: 0 0 12px;
   color: var(--muted);
-}
-
-.call-audio-sinks {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: .001;
-  pointer-events: none;
-}
-
-.call-control.audio-unlock {
-  border-radius: 25px;
-  min-width: auto;
-  padding: 0 18px;
-  background: var(--yellow);
-  color: #111214;
-}
-
-.call-control.audio-unlock:hover {
-  filter: brightness(1.08);
 }
 
 html[data-theme="light"] .profile-role-chip {
@@ -6237,41 +5971,6 @@ body.resizing-layout * {
   cursor: col-resize !important;
 }
 
-.call-overlay:not(.hidden) {
-  inset: 50% auto auto 50%;
-  width: min(980px,calc(100vw - 48px));
-  height: min(700px,calc(100vh - 72px));
-  transform: translate(-50%,-50%);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 24px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);
-  animation: call-window-in .32s var(--ease-spring) both;
-}
-
-.call-overlay::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.42);
-  backdrop-filter: blur(5px);
-  z-index: -1;
-  pointer-events: none;
-}
-
-.call-grid {
-  padding: 16px;
-  grid-auto-rows: minmax(160px,1fr);
-}
-
-.call-tile {
-  min-height: 160px;
-}
-
-.call-controls {
-  min-height: 72px;
-  padding: 10px 16px;
-}
-
 @keyframes call-window-in {
   from {
     opacity: 0;
@@ -6425,16 +6124,6 @@ html[data-theme="light"] .server-context-menu {
 
 @media (max-width:900px) {
   .layout-resize-handle {
-    display: none;
-  }
-  .call-overlay:not(.hidden) {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: none;
-    border-radius: 0;
-  }
-  .call-overlay::before {
     display: none;
   }
 }
@@ -7170,7 +6859,7 @@ html[data-theme="light"] .composer-actions-left > button:hover {
   }
 }
 
-.avatar, .profile-avatar, .call-avatar, .incoming-call-avatar, .rail-avatar, .safety-standing-avatar {
+.avatar, .profile-avatar, .rail-avatar, .safety-standing-avatar {
   position: relative;
 }
 
@@ -9188,7 +8877,6 @@ html[data-theme="light"] .diamond-shop-preview, html[data-theme="light"] .diamon
     .policy-callout-icon,
     .safety-standing-symbol,
     .standing-icon,
-    .call-room-icon,
     .pending-attachment-icon,
     .profile-date-icon {
   display: inline-flex;
@@ -12525,16 +12213,6 @@ html *,html *::before,html *::after {
   backdrop-filter: blur(14px) saturate(130%);
 }
 
-html[data-orbyte-client="mobile"] #mobileYouPage.orbyte-mobile-profile-theme .mobile-you-card {
-  background: linear-gradient(180deg, color-mix(in srgb,var(--mobile-profile-c1,#5865f2) 9%, var(--bg-2)), color-mix(in srgb,var(--mobile-profile-c2,#3b3f8f) 12%, var(--bg-1))) !important;
-  border-color: color-mix(in srgb,var(--mobile-profile-c2,#3b3f8f) 32%, var(--line)) !important;
-}
-
-html[data-orbyte-client="mobile"] #mobileYouPage.orbyte-mobile-profile-theme .mobile-you-about,
-html[data-orbyte-client="mobile"] #mobileYouPage.orbyte-mobile-profile-theme .mobile-you-handle {
-  color: #edf2ff;
-}
-
 @media (max-width: 920px) {
   .orbyte-profile-editor-shell .profile-editor-layout {
     grid-template-columns: 1fr;
@@ -15477,6 +15155,7 @@ void 0;
                 <nav class="settings-nav">
                     <button class="active" data-settings-page="profilePage">My profile</button>
                     <button data-settings-page="appearancePage">Appearance</button>
+<button data-settings-page="voicePage">Voice &amp; Video</button>
                     <button data-settings-page="wrappedPage">Wrapped</button>
                     <button data-settings-page="performancePage">Performance</button>
                     <button data-settings-page="notificationsSettingsPage">Notifications</button>
@@ -15627,6 +15306,7 @@ void 0;
                         </div>
                     </section>
 
+                    <section class="settings-page hidden voice-page" id="voicePage"></section>
                     <section class="settings-page hidden" id="performancePage">
   <h3>Performance</h3>
   <p class="help">Choose how much visual polish Orbyte uses on this device. Orbyte never changes this setting automatically.</p>
@@ -16835,49 +16515,31 @@ void 0;
     </div>
 
     <section id="callOverlay" class="call-overlay hidden" aria-label="Active call">
-        <aside class="call-sidebar" aria-label="Call channels">
-            <div class="call-sidebar-head">
-                <div class="call-sidebar-server-icon"><i data-lucide="radio" class="lucide-ui-icon"></i></div>
-                <div class="call-sidebar-server-copy">
-                    <strong id="callServerTitle">Voice channels</strong>
-                    <span id="callServerSubtitle">Choose a channel</span>
-                </div>
-            </div>
-            <div id="callChannelList" class="call-channel-list"></div>
-            <div class="call-sidebar-foot">
-                <span class="call-live-dot"></span>
-                <span>Voice connected</span>
-            </div>
-        </aside>
-        <div class="call-stage">
-            <header class="call-top">
-                <div id="callRoomIcon" class="call-room-icon"><i data-lucide="phone" class="lucide-ui-icon"></i></div>
-                <div class="call-heading-copy">
-                    <h2 id="callTitle">Orbyte call</h2>
-                    <p id="callStatus">Connecting…</p>
-                </div>
-                <button id="callMinimizeBtn" class="call-top-action" type="button" title="Return to chat" aria-label="Return to chat"><i data-lucide="chevron-down" class="lucide-ui-icon"></i></button>
-            </header>
-            <div id="callParticipants" class="call-grid"></div>
-            <div id="callAudioSinks" class="call-audio-sinks" aria-hidden="true"></div>
-            <footer class="call-controls" aria-label="Call controls">
-                <button id="callAudioUnlockBtn" class="call-control audio-unlock hidden" type="button" title="Enable audio" aria-label="Enable audio"><i data-lucide="volume-2" class="lucide-ui-icon"></i></button>
-                <button id="callMuteBtn" class="call-control" type="button" title="Mute microphone" aria-label="Mute microphone"><i data-lucide="mic" class="lucide-ui-icon"></i></button>
-                <button id="callDeafenBtn" class="call-control" type="button" title="Deafen" aria-label="Deafen"><i data-lucide="headphones" class="lucide-ui-icon"></i></button>
-                <button id="callCameraBtn" class="call-control" type="button" title="Turn on camera" aria-label="Turn on camera"><i data-lucide="video-off" class="lucide-ui-icon"></i></button>
-                <button id="callScreenBtn" class="call-control" type="button" title="Share screen" aria-label="Share screen"><i data-lucide="monitor-up" class="lucide-ui-icon"></i></button>
-                <button id="callEndBtn" class="call-control danger" type="button" title="Leave call" aria-label="Leave call"><i data-lucide="phone-off" class="lucide-ui-icon"></i></button>
-            </footer>
-        </div>
+        <header class="call-top">
+            <span id="callRoomIcon" class="call-room-icon"><i data-lucide="phone" class="lucide-ui-icon"></i></span>
+            <div class="call-heading-copy"><h2 id="callTitle">Orbyte call</h2><p id="callStatus">Connecting…</p></div>
+            <button id="callFullscreenBtn" class="call-top-action" type="button" title="Full screen" aria-label="Full screen"><i data-lucide="maximize" class="lucide-ui-icon"></i></button>
+            <button id="callMinimizeBtn" class="call-top-action" type="button" title="Return to chat" aria-label="Return to chat"><i data-lucide="chevron-down" class="lucide-ui-icon"></i></button>
+        </header>
+        <div id="callParticipants" class="call-grid"></div>
+        <div id="callAudioSinks" class="call-audio-sinks" aria-hidden="true"></div>
+        <footer class="call-controls" aria-label="Call controls">
+            <button id="callAudioUnlockBtn" class="call-control audio-unlock hidden" type="button"><i data-lucide="volume-2" class="lucide-ui-icon"></i></button>
+            <span class="call-split"><button id="callMuteBtn" class="call-control" type="button"><i data-lucide="mic" class="lucide-ui-icon"></i></button><button class="call-more" data-call-menu="audio" type="button" aria-label="Audio devices" title="Audio devices"><i data-lucide="chevron-up" class="lucide-ui-icon"></i></button></span>
+            <span class="call-split"><button id="callCameraBtn" class="call-control" type="button"><i data-lucide="video" class="lucide-ui-icon"></i></button><button class="call-more" data-call-menu="video" type="button" aria-label="Camera devices" title="Camera devices"><i data-lucide="chevron-up" class="lucide-ui-icon"></i></button></span>
+            <button id="callScreenBtn" class="call-control" type="button"><i data-lucide="monitor-up" class="lucide-ui-icon"></i></button>
+            <button id="callDeafenBtn" class="call-control" type="button"><i data-lucide="headphones" class="lucide-ui-icon"></i></button>
+            <button id="callEndBtn" class="call-control danger" type="button"><i data-lucide="phone-off" class="lucide-ui-icon"></i></button>
+        </footer>
     </section>
     <div id="incomingCallOverlay" class="overlay hidden">
-        <article class="modal incoming-call-card">
+        <article class="modal incoming-call-card" role="dialog" aria-modal="true" aria-labelledby="incomingCallName">
             <div id="incomingCallAvatar" class="incoming-call-avatar">?</div>
             <h2 id="incomingCallName">Incoming call</h2>
-            <p>is calling you on Orbyte</p>
+            <p>Incoming call…</p>
             <div class="incoming-actions">
-                <button id="rejectIncomingCall" class="btn danger" type="button"><i data-lucide="phone-off" class="lucide-ui-icon"></i></button>
-                <button id="acceptIncomingCall" class="btn" type="button"><i data-lucide="phone" class="lucide-ui-icon"></i></button>
+                <button id="rejectIncomingCall" class="call-answer no" type="button" title="Decline" aria-label="Decline"><i data-lucide="x" class="lucide-ui-icon"></i></button>
+                <button id="acceptIncomingCall" class="call-answer yes" type="button" title="Accept" aria-label="Accept"><i data-lucide="phone" class="lucide-ui-icon"></i></button>
             </div>
             <div id="incomingCallError" class="error"></div>
         </article>
@@ -24230,26 +23892,6 @@ $('#acceptIncomingCall').onclick = acceptIncomingCall;
 
 $('#rejectIncomingCall').onclick = rejectIncomingCall;
 
-async function prepareCallMedia(startVideo = false) {
-    if (!navigator.mediaDevices?.getUserMedia)
-        throw new Error('This browser does not support microphone calls');
-    return navigator.mediaDevices.getUserMedia({
-        audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true
-        },
-        video: startVideo ? {
-            width: {
-                ideal: 1280
-            },
-            height: {
-                ideal: 720
-            }
-        } : false,
-    });
-}
-
 function stopMediaStream(stream) {
     for (const track of stream?.getTracks?.() || [])
         try {
@@ -24291,7 +23933,6 @@ async function joinVoiceChannel(channel, options = {}) {
     if (activeCall) {
         if (activeCall.kind === 'voice' && activeCall.targetId === channel.id) {
             $('#callOverlay').classList.remove('hidden');
-            renderCallChannelSwitcher();
             return;
         }
         if (!options.skipConfirm && !(await uiConfirm('Leave your current call and join this voice channel?', {
@@ -24414,7 +24055,6 @@ async function beginCall({ kind, targetId, title, roomId, sessionId = null, stre
     setLucideIcon($('#callRoomIcon'), kind === 'voice' ? 'radio' : 'phone');
     $('#callStatus').textContent = outgoing ? 'Ringing…' : 'Connecting…';
     $('#callOverlay').classList.remove('hidden');
-    renderCallChannelSwitcher();
     if (!activeCall.turnConfigured) {
         $('#callStatus').textContent = outgoing ? 'Ringing… · relay unavailable' : 'Connecting… · relay unavailable';
         toast('Call relay is not configured. Calls may fail between different networks.');
@@ -24424,7 +24064,6 @@ async function beginCall({ kind, targetId, title, roomId, sessionId = null, stre
     sendParticipantState();
     renderCallParticipants();
     renderChannels();
-    renderCallChannelSwitcher();
     scheduleCallSignalPoll(0);
     if (sessionId && outgoing)
         scheduleCallStatusPoll(2500);
@@ -24973,16 +24612,7 @@ async function toggleCallCamera() {
                 await replaceOutgoingVideo(null);
         }
         else {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: {
-                    width: {
-                        ideal: 1280
-                    },
-                    height: {
-                        ideal: 720
-                    }
-                }
-            });
+            const stream = await navigator.mediaDevices.getUserMedia({ video: callVideoWanted() });
             activeCall.cameraTrack = stream.getVideoTracks()[0];
             activeCall.cameraTrack.onended = () => {
                 if (activeCall?.cameraTrack) {
@@ -25094,179 +24724,6 @@ function sendParticipantState() {
             avatar_url: state.me.avatar_url,
             ...stateData
         });
-    }
-}
-
-function renderCallChannelSwitcher() {
-    const list = $('#callChannelList');
-    const title = $('#callServerTitle');
-    const subtitle = $('#callServerSubtitle');
-    if (!list || !title || !subtitle)
-        return;
-    list.innerHTML = '';
-    if (!activeCall) {
-        title.textContent = 'Voice channels';
-        subtitle.textContent = 'Choose a channel';
-        return;
-    }
-    if (activeCall.kind !== 'voice') {
-        title.textContent = 'Direct call';
-        subtitle.textContent = activeCall.title || 'Private conversation';
-        const empty = document.createElement('div');
-        empty.className = 'call-sidebar-empty';
-        empty.textContent = 'Voice-channel switching is available during server calls.';
-        list.appendChild(empty);
-        return;
-    }
-    const current = state.channels.find(channel => String(channel.id) === String(activeCall.targetId));
-    const serverId = current?.server_id || state.serverId;
-    const server = state.servers.find(item => String(item.id) === String(serverId));
-    title.textContent = server?.name || 'Server call';
-    subtitle.textContent = 'Voice channels';
-    const label = document.createElement('div');
-    label.className = 'call-channel-label';
-    label.textContent = 'Voice channels';
-    list.appendChild(label);
-    const channels = state.channels
-        .filter(channel => String(channel.server_id) === String(serverId) && ['voice', 'stage'].includes(channel.type || ''))
-        .sort((a, b) => Number(a.position || 0) - Number(b.position || 0));
-    if (!channels.length) {
-        const empty = document.createElement('div');
-        empty.className = 'call-sidebar-empty';
-        empty.textContent = 'No other voice channels are available.';
-        list.appendChild(empty);
-        return;
-    }
-    for (const channel of channels) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'call-channel-button' + (String(channel.id) === String(activeCall.targetId) ? ' active' : '');
-        const icon = document.createElement('span');
-        setLucideIcon(icon, channel.type === 'stage' ? 'radio' : 'volume-2');
-        const name = document.createElement('span');
-        name.textContent = channel.name || 'Voice channel';
-        button.append(icon, name);
-        if (String(channel.id) === String(activeCall.targetId)) {
-            const currentBadge = document.createElement('small');
-            currentBadge.className = 'call-channel-current';
-            currentBadge.textContent = 'Connected';
-            button.appendChild(currentBadge);
-        }
-        button.title = String(channel.id) === String(activeCall.targetId) ? 'Current voice channel' : `Switch to ${channel.name}`;
-        button.onclick = async () => {
-            if (String(channel.id) === String(activeCall?.targetId))
-                return;
-            await joinVoiceChannel(channel, { skipConfirm: true });
-        };
-        list.appendChild(button);
-    }
-    refreshLucide();
-}
-
-function updateCallControls() {
-    if (!activeCall)
-        return;
-    const mute = $('#callMuteBtn');
-    const deafen = $('#callDeafenBtn');
-    const camera = $('#callCameraBtn');
-    const screen = $('#callScreenBtn');
-    const end = $('#callEndBtn');
-    const unlock = $('#callAudioUnlockBtn');
-    mute.classList.toggle('active', activeCall.muted);
-    mute.title = activeCall.muted ? 'Unmute microphone' : 'Mute microphone';
-    mute.setAttribute('aria-label', mute.title);
-    setLucideIcon(mute, activeCall.muted ? 'mic-off' : 'mic');
-    deafen.classList.toggle('active', activeCall.deafened);
-    deafen.title = activeCall.deafened ? 'Undeafen' : 'Deafen';
-    deafen.setAttribute('aria-label', deafen.title);
-    setLucideIcon(deafen, activeCall.deafened ? 'volume-x' : 'headphones');
-    camera.classList.toggle('active', !!activeCall.cameraTrack);
-    camera.title = activeCall.cameraTrack ? 'Turn off camera' : 'Turn on camera';
-    camera.setAttribute('aria-label', camera.title);
-    setLucideIcon(camera, activeCall.cameraTrack ? 'video' : 'video-off');
-    screen.classList.toggle('active', !!activeCall.screenTrack);
-    screen.title = activeCall.screenTrack ? 'Stop sharing screen' : 'Share screen';
-    screen.setAttribute('aria-label', screen.title);
-    setLucideIcon(screen, activeCall.screenTrack ? 'monitor-x' : 'monitor-up');
-    end.title = 'Leave call';
-    end.setAttribute('aria-label', 'Leave call');
-    setLucideIcon(end, 'phone-off');
-    unlock.classList.toggle('hidden', !activeCall.needsAudioUnlock);
-    unlock.title = 'Enable audio';
-    unlock.setAttribute('aria-label', 'Enable audio');
-    setLucideIcon(unlock, 'volume-2');
-}
-
-function renderCallParticipants() {
-    const wrap = $('#callParticipants');
-    if (!activeCall) {
-        wrap.innerHTML = '';
-        return;
-    }
-    const participants = [...activeCall.participants.values()];
-    const wanted = new Set(participants.map(participant => String(participant.user_id)));
-    // Tiles are kept and updated. Rebuilding them restarted every picture each time the call checked for news.
-    for (const node of [...wrap.children])
-        if (!node.classList.contains('call-tile') || !wanted.has(node.dataset.userId))
-            node.remove();
-    wrap.classList.toggle('has-screen', participants.some(participant => participant.screen));
-    if (!participants.length) {
-        wrap.innerHTML = '<div class="call-waiting">Connecting to the call…</div>';
-        return;
-    }
-    for (const participant of participants) {
-        const id = String(participant.user_id);
-        const local = id === String(activeCall.selfId);
-        const peer = activeCall.peers.get(participant.user_id);
-        const remoteHasVideo = !!peer?.remoteStream?.getVideoTracks().some(track => track.readyState === 'live');
-        const hasVideo = local ? !!currentCallVideoTrack() : !!(participant.camera || participant.screen) && remoteHasVideo;
-        let tile = [...wrap.children].find(node => node.dataset.userId === id);
-        if (!tile) {
-            tile = document.createElement('article');
-            tile.className = 'call-tile';
-            tile.dataset.userId = id;
-            const media = document.createElement('video');
-            media.autoplay = true;
-            media.playsInline = true;
-            media.muted = true;
-            const avatar = document.createElement('div');
-            avatar.className = 'call-avatar';
-            const meta = document.createElement('div');
-            meta.className = 'call-tile-meta';
-            tile.append(media, avatar, meta);
-            wrap.appendChild(tile);
-        }
-        const [media, avatar, meta] = ['video', '.call-avatar', '.call-tile-meta'].map(part => tile.querySelector(part));
-        tile.classList.toggle('is-screen', !!participant.screen);
-        tile.classList.toggle('is-self-camera', local && !participant.screen);
-        const source = hasVideo ? (local ? activeCall.stream : peer.remoteStream) : null;
-        if (media.srcObject !== source)
-            media.srcObject = source;
-        media.style.display = hasVideo ? '' : 'none';
-        if (hasVideo && media.paused)
-            media.play().catch(() => { });
-        const face = `${participant.avatar_url || ''}|${participant.display_name || ''}`;
-        if (avatar.dataset.face !== face) {
-            avatar.dataset.face = face;
-            setAvatar(avatar, participant);
-        }
-        tile.classList.toggle('has-video', hasVideo);
-        const labels = [(participant.display_name || 'User') + (local ? ' (You)' : ''), participant.muted && 'Muted', participant.screen && 'Sharing'].filter(Boolean);
-        if (meta.dataset.labels !== labels.join('|')) {
-            meta.dataset.labels = labels.join('|');
-            meta.replaceChildren(...labels.map((text, index) => {
-                const label = document.createElement('span');
-                label.className = index ? 'call-state-pill' : 'call-participant-name';
-                label.textContent = text;
-                return label;
-            }));
-        }
-    }
-    if (activeCall.kind === 'dm' && participants.length === 1) {
-        const waiting = document.createElement('div');
-        waiting.className = 'call-waiting';
-        waiting.textContent = activeCall.outgoing ? 'Waiting for them to answer…' : 'Waiting for the other person…';
-        wrap.appendChild(waiting);
     }
 }
 
@@ -26850,7 +26307,21 @@ async function loadDeveloperBots(selectId = null) {
 }
 
 function pythonBotSample(bot) {
-    return `import time\nfrom pathlib import Path\nimport requests\n\nAPI = ${JSON.stringify(API_BASE)}\nTOKEN = \"PASTE_BOT_TOKEN_HERE\"\nHEADERS = {\"Authorization\": f\"Bot {TOKEN}\"}\nCURSOR_FILE = Path(\"orbyte_bot_cursor.txt\")\ntry:\n    cursor = int(CURSOR_FILE.read_text().strip())\nexcept (OSError, ValueError):\n    cursor = 0\n\n# Register both prefix and slash commands\nrequests.put(\n    f\"{API}/api/bot-gateway/commands\",\n    headers=HEADERS,\n    json={\"commands\": [{\"name\": \"hello\", \"description\": \"Say hello\", \"enable_prefix\": True, \"enable_slash\": True}]},\n).raise_for_status()\n\nwhile True:\n    data = requests.get(f\"{API}/api/bot-gateway/events?after={cursor}\", headers=HEADERS).json()\n    for event in data.get(\"events\", []):\n        cursor = max(cursor, event[\"id\"])\n        CURSOR_FILE.write_text(str(cursor))\n        if event[\"type\"] == \"command\":\n            payload = event[\"payload\"]\n            requests.post(\n                f\"{API}/api/bot-gateway/messages\",\n                headers=HEADERS,\n                json={\"channel_id\": payload[\"channel_id\"], \"content\": f\"Hello {payload['author']['display_name']}!\", \"reply_to_id\": payload[\"message_id\"]},\n            ).raise_for_status()\n    cursor = max(cursor, data.get(\"cursor\", cursor))\n    CURSOR_FILE.write_text(str(cursor))\n    time.sleep(2)`;
+    const beta = /(^|\.)beta\./.test(new URL(API_BASE).hostname) || /beta/.test(API_BASE);
+    return `# pip install ${location.origin}/assets/python/orbyte-2.1.0-py3-none-any.whl
+import orbyte
+
+bot = orbyte.Bot(command_prefix=${JSON.stringify(bot.prefix || '!')}${beta ? ', beta=True' : ''})
+
+@bot.event
+async def on_ready():
+    print(f"{bot.user} is online")
+
+@bot.command(description="Say hello")
+async def hello(ctx):
+    await ctx.reply(f"Hello, {ctx.author.display_name}!")
+
+bot.run()  # reads ORBYTE_BOT_TOKEN`;
 }
 
 async function renderDeveloperBotEditor(bot) {
@@ -26858,7 +26329,7 @@ async function renderDeveloperBotEditor(bot) {
     editor.innerHTML = '<div class="empty">Loading bot…</div>';
     const data = await api(`/api/developer/bots/${encodeURIComponent(bot.id)}/commands`);
     const commands = data.commands || [];
-    editor.innerHTML = `<div class="bot-card-head"><div class="main"><h3 style="margin:0">${escapeHtml(bot.name)} <span class="bot-badge">BOT</span></h3><div class="help mono">${escapeHtml(bot.id)}</div><p class="help">${escapeHtml(bot.description || 'No description')}</p></div><button id="copyBotId" class="btn secondary small">Copy ID</button></div><div class="row" style="margin-top:12px"><div class="grow"><label>Prefix</label><input id="developerBotPrefix" class="field" maxlength="5" value="${escapeHtml(bot.prefix)}"></div><div class="grow"><label>Type</label><input class="field" value="${bot.bot_type === 'external' ? 'Python / external' : 'Visual builder'}" disabled></div></div><label>Description</label><textarea id="developerBotDescription" class="field" maxlength="180">${escapeHtml(bot.description || '')}</textarea><div class="row" style="margin-top:10px"><button id="saveDeveloperBot" class="btn small">Save bot</button><button id="resetBotToken" class="btn secondary small">Reset token</button><button id="deleteDeveloperBot" class="btn danger small">Delete</button></div><div id="developerTokenArea"></div><h3 style="margin-top:24px">Commands</h3><form id="developerCommandForm" class="case-card"><div class="row"><div class="grow"><label>Name</label><input id="developerCommandName" class="field" pattern="[a-z0-9_-]{1,32}" placeholder="hello" required></div><div class="grow"><label>Description</label><input id="developerCommandDescription" class="field" maxlength="100" placeholder="Say hello"></div></div><div class="row"><label style="text-transform:none"><input id="developerCommandPrefix" type="checkbox" checked> Prefix command</label><label style="text-transform:none"><input id="developerCommandSlash" type="checkbox" checked> / command</label></div>${bot.bot_type === 'visual' ? '<label>Response</label><textarea id="developerCommandResponse" class="field" maxlength="1900" placeholder="Hello {user}! You said: {args}" required></textarea><div class="help">Variables: {user}, {username}, {tag}, {args}, {server}, {channel}</div>' : '<div class="help">Python bots receive matching command events through the gateway API.</div>'}<div id="developerCommandError" class="error"></div><button class="btn small" type="submit">Add command</button></form><div id="developerCommandList"></div>${bot.bot_type === 'external' ? `<h3 style="margin-top:24px">Python starter</h3><div class="help">Install requests with <code>pip install requests</code>. Python runs on your own computer or server.</div><pre class="code-sample">${escapeHtml(pythonBotSample(bot))}</pre>` : ''}`;
+    editor.innerHTML = `<div class="bot-card-head"><div class="main"><h3 style="margin:0">${escapeHtml(bot.name)} <span class="bot-badge">BOT</span></h3><div class="help mono">${escapeHtml(bot.id)}</div><p class="help">${escapeHtml(bot.description || 'No description')}</p></div><button id="copyBotId" class="btn secondary small">Copy ID</button></div><div class="row" style="margin-top:12px"><div class="grow"><label>Prefix</label><input id="developerBotPrefix" class="field" maxlength="5" value="${escapeHtml(bot.prefix)}"></div><div class="grow"><label>Type</label><input class="field" value="${bot.bot_type === 'external' ? 'Python / external' : 'Visual builder'}" disabled></div></div><label>Description</label><textarea id="developerBotDescription" class="field" maxlength="180">${escapeHtml(bot.description || '')}</textarea><div class="row" style="margin-top:10px"><button id="saveDeveloperBot" class="btn small">Save bot</button><button id="resetBotToken" class="btn secondary small">Reset token</button><button id="deleteDeveloperBot" class="btn danger small">Delete</button></div><div id="developerTokenArea"></div><h3 style="margin-top:24px">Commands</h3><form id="developerCommandForm" class="case-card"><div class="row"><div class="grow"><label>Name</label><input id="developerCommandName" class="field" pattern="[a-z0-9_-]{1,32}" placeholder="hello" required></div><div class="grow"><label>Description</label><input id="developerCommandDescription" class="field" maxlength="100" placeholder="Say hello"></div></div><div class="row"><label style="text-transform:none"><input id="developerCommandPrefix" type="checkbox" checked> Prefix command</label><label style="text-transform:none"><input id="developerCommandSlash" type="checkbox" checked> / command</label></div>${bot.bot_type === 'visual' ? '<label>Response</label><textarea id="developerCommandResponse" class="field" maxlength="1900" placeholder="Hello {user}! You said: {args}" required></textarea><div class="help">Variables: {user}, {username}, {tag}, {args}, {server}, {channel}</div>' : '<div class="help">Python bots receive matching command events through the gateway API.</div>'}<div id="developerCommandError" class="error"></div><button class="btn small" type="submit">Add command</button></form><div id="developerCommandList"></div>${bot.bot_type === 'external' ? `<h3 style="margin-top:24px">Python bot quick start</h3><div class="help">Python runs on your own computer or server. Keep the token private, and set it as ORBYTE_BOT_TOKEN before you start the bot.</div><pre class="code-sample">${escapeHtml(pythonBotSample(bot))}</pre>` : ''}`;
     $('#copyBotId').onclick = () => copy(bot.id, 'Bot application ID copied');
     $('#saveDeveloperBot').onclick = async () => {
         try {
@@ -27366,7 +26837,7 @@ $('#openDecorationShop').onclick = () => document.querySelector('[data-settings-
 
 $$('.settings-nav [data-settings-page]').forEach(b => b.onclick = () => {
     $$('.settings-nav [data-settings-page]').forEach(x => x.classList.toggle('active', x === b));
-    ['profilePage', 'appearancePage', 'wrappedPage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage', 'diamondsPage', 'plusPage', 'giftInventoryPage', 'safetyPage', 'supportPage', 'developerPage', 'privacyPage', 'accountPage', 'devicesPage'].forEach(id => $('#' + id)?.classList.toggle('hidden', b.dataset.settingsPage !== id));
+    ['profilePage', 'appearancePage', 'voicePage', 'wrappedPage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage', 'diamondsPage', 'plusPage', 'giftInventoryPage', 'safetyPage', 'supportPage', 'developerPage', 'privacyPage', 'accountPage', 'devicesPage'].forEach(id => $('#' + id)?.classList.toggle('hidden', b.dataset.settingsPage !== id));
     if (b.dataset.settingsPage === 'profilePage')
         loadProfileDecorations().catch(err => { const status = $('#profileDecorationStatus'); if (status)
             status.textContent = err.message; });
@@ -31130,8 +30601,7 @@ body.orbyte-multicolor-theme .guild-rail,
 body.orbyte-multicolor-theme .channel-panel,
 body.orbyte-multicolor-theme .member-panel,
 body.orbyte-multicolor-theme .chat-panel,
-body.orbyte-multicolor-theme .mobile-root-page,
-body.orbyte-multicolor-theme .mobile-bottom-nav {
+body.orbyte-multicolor-theme .mobile-root-page {
   backdrop-filter: blur(25px) saturate(145%);
 }
 
@@ -31149,7 +30619,6 @@ body.orbyte-multicolor-theme .mobile-root-page {
   background: color-mix(in srgb, var(--bg-3) 85%, transparent) !important;
 }
 
-body.orbyte-multicolor-theme .mobile-bottom-nav,
 body.orbyte-multicolor-theme .me-bar {
   background: color-mix(in srgb, var(--bg-1) 88%, transparent) !important;
 }
@@ -31613,34 +31082,14 @@ body.voice-message-recording #composer {
             return result;
         };
     }
-    function themeButton(item, selected, onClick) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = `theme-card${selected ? ' active' : ''}`;
-        const preview = item.preview || gradientString(item);
-        button.innerHTML = `<div class="theme-swatch" style="--theme-preview:${preview}"></div><strong>${item.name}</strong><small>${item.description}</small>`;
-        button.onclick = onClick;
-        return button;
-    }
+    window.OrbyteThemes = {
+        presets,
+        use: item => item.id ? applyTheme(item.id) : saveAndApply(item),
+        current: () => ({ id: localStorage.getItem(storageThemeKey) || 'discord', name: loadSaved()?.name || '' })
+    };
     if (typeof renderThemeGrid === 'function') {
         renderThemeGrid = function () {
-            const grid = $one('#themeGrid');
-            if (!grid)
-                return;
-            const current = localStorage.getItem(storageThemeKey) || 'discord';
-            const saved = loadSaved();
-            grid.innerHTML = '';
-            const standard = [
-                { id: 'discord', name: 'Classic Dark', description: 'Original Orbyte dark', preview: 'linear-gradient(135deg,#1e1f22,#313338)' },
-                { id: 'oled', name: 'Midnight', description: 'True black', preview: 'linear-gradient(135deg,#000000,#15172d)' },
-                { id: 'light', name: 'Classic Light', description: 'Simple bright theme', preview: 'linear-gradient(135deg,#ffffff,#dfe4ff)' },
-                { id: 'year2027', name: '2027', description: 'New Year · midnight blue, aurora, and champagne', preview: 'linear-gradient(135deg,#11182c,#8e8aff 55%,#67d8df 80%,#f0ce8b)' }
-            ];
-            standard.forEach(item => grid.appendChild(themeButton(item, current === item.id, () => applyTheme(item.id))));
-            presets.forEach(item => grid.appendChild(themeButton(item, current === 'custom' && saved?.name === item.name, () => saveAndApply(item))));
-            if (saved && !presets.some(item => item.name === saved.name)) {
-                grid.appendChild(themeButton({ ...saved, name: 'Your Gradient', description: `${saved.mode === 'light' ? 'Light' : 'Dark'} · ${saved.colors.length} colors` }, current === 'custom', () => applyTheme('custom')));
-            }
+            window.dispatchEvent(new Event('orbyte:theme'));
             try {
                 if (typeof applyWallpaper === 'function')
                     applyWallpaper();
@@ -32003,12 +31452,9 @@ body::before {
 
 .avatar,
 .profile-avatar,
-.call-avatar,
-.incoming-call-avatar,
 .rail-avatar,
 .safety-standing-avatar,
 .standing-avatar,
-.incoming-call-card .avatar,
 .member .avatar,
 .message .avatar,
 .dm-channel .avatar,
@@ -32022,8 +31468,6 @@ body::before {
 
 .avatar > img,
 .profile-avatar > img,
-.call-avatar > img,
-.incoming-call-avatar > img,
 .rail-avatar > img,
 .safety-standing-avatar > img,
 .standing-avatar > img,
@@ -32444,8 +31888,7 @@ body::before {
   }
   html[data-orbyte-client="mobile"] .mobile-root-page,
   html[data-orbyte-client="mobile"] .channel-panel,
-  html[data-orbyte-client="mobile"] .guild-rail,
-  html[data-orbyte-client="mobile"] .mobile-bottom-nav {
+  html[data-orbyte-client="mobile"] .guild-rail {
     background-color: var(--bg-3, #111214);
   }
   html[data-orbyte-client="mobile"] .chat-head #voiceCallBtn:not(.hidden),
@@ -42092,10 +41535,6 @@ html[data-theme="light"] #restrictedNormalStandingHost .restricted-normal-standi
   }
 }
 
-html[data-orbyte-client="mobile"] .mobile-bottom-nav {
-  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
-}
-
 html[data-orbyte-client="mobile"] body.mobile-tab-feed:not(.mobile-chat-open) #orbyteFeedPage {
   display: flex;
   flex-direction: column;
@@ -43977,10 +43416,6 @@ html[data-orbyte-client="mobile"] #mobileMessagesPage {
   display: none !important;
 }
 
-html[data-orbyte-client="mobile"] .mobile-bottom-nav {
-  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
-}
-
 html[data-orbyte-client="mobile"] #orbyteMobileDmTopButton {
   position: fixed;
   z-index: 3600;
@@ -44009,16 +43444,11 @@ html[data-orbyte-client="mobile"] #orbyteMobileDmTopButton:active {
   transform: scale(.95);
 }
 
-html[data-orbyte-client="mobile"] body.mobile-chat-open #orbyteMobileDmTopButton,
-html[data-orbyte-client="mobile"] body.mobile-call-active #orbyteMobileDmTopButton {
+html[data-orbyte-client="mobile"] body.mobile-chat-open #orbyteMobileDmTopButton {
   display: none !important;
 }
 
 html[data-orbyte-client="mobile"] .mobile-page-header {
-  padding-left: max(66px,calc(env(safe-area-inset-left) + 66px)) !important;
-}
-
-html[data-orbyte-client="mobile"] #mobileServerHero {
   padding-left: max(66px,calc(env(safe-area-inset-left) + 66px)) !important;
 }
 
@@ -44040,143 +43470,6 @@ html[data-orbyte-client="mobile"] #mobileYouScroll {
 
 .channel-context-menu .orbyte-follow-channel-item.is-followed {
   color: var(--brand);
-}
-
-@media (max-width:820px) {
-  html[data-orbyte-client="mobile"] .call-overlay:not(.hidden) {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: var(--mob-vh,var(--vvh,100dvh)) !important;
-    transform: none !important;
-    border-radius: 0 !important;
-    overflow: hidden !important;
-    background: radial-gradient(circle at 92% 100%,rgba(255,184,113,.72),transparent 34%),radial-gradient(circle at 8% 4%,rgba(117,82,255,.92),transparent 42%),linear-gradient(145deg,#4b38bd 0%,#784ac2 52%,#d18b9f 100%) !important;
-    grid-template-rows: auto minmax(0,1fr) auto !important;
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: env(safe-area-inset-bottom) !important;
-    z-index: 50000 !important;
-  }
-  html[data-orbyte-client="mobile"] .call-overlay::before {
-    display: none !important;
-  }
-  html[data-orbyte-client="mobile"] .call-top {
-    min-height: 68px !important;
-    padding: 10px 14px !important;
-    border: 0 !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
-    justify-content: center !important;
-  }
-  html[data-orbyte-client="mobile"] .call-top>div:not(.call-room-icon) {
-    max-width: min(70vw,320px);
-    padding: 9px 14px;
-    border: 1px solid rgba(255,255,255,.16);
-    border-radius: 18px;
-    background: rgba(29,22,57,.32);
-    backdrop-filter: blur(18px);
-    text-align: center;
-  }
-  html[data-orbyte-client="mobile"] .call-top h2 {
-    font-size: 16px !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  html[data-orbyte-client="mobile"] .call-top p {
-    font-size: 11px !important;
-    color: rgba(255,255,255,.72) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-room-icon {
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 14px !important;
-    background: rgba(255,255,255,.18) !important;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.14) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-    grid-auto-rows: minmax(180px,1fr) !important;
-    align-content: start !important;
-    gap: 10px !important;
-    padding: 8px 12px 110px !important;
-    overflow: auto !important;
-  }
-  html[data-orbyte-client="mobile"] .call-tile {
-    min-height: 180px !important;
-    border-radius: 22px !important;
-    border: 1px solid rgba(255,255,255,.16) !important;
-    background: linear-gradient(160deg,rgba(32,27,63,.66),rgba(14,15,29,.52)) !important;
-    box-shadow: 0 18px 40px rgba(20,10,50,.24) !important;
-    backdrop-filter: blur(16px) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-avatar {
-    width: 78px !important;
-    height: 78px !important;
-    border: 4px solid rgba(255,255,255,.12) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-tile-meta {
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 10px !important;
-  }
-  html[data-orbyte-client="mobile"] .call-participant-name,html[data-orbyte-client="mobile"] .call-state-pill {
-    background: rgba(12,11,24,.62) !important;
-    backdrop-filter: blur(12px) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-controls {
-    position: absolute !important;
-    left: 12px !important;
-    right: 12px !important;
-    bottom: max(10px,env(safe-area-inset-bottom)) !important;
-    min-height: 70px !important;
-    padding: 10px 12px !important;
-    border: 1px solid rgba(255,255,255,.15) !important;
-    border-radius: 999px !important;
-    background: rgba(18,15,35,.66) !important;
-    box-shadow: 0 18px 44px rgba(16,8,40,.32) !important;
-    backdrop-filter: blur(22px) saturate(140%) !important;
-    gap: 8px !important;
-  }
-  html[data-orbyte-client="mobile"] .call-control {
-    min-width: 46px !important;
-    width: 46px !important;
-    height: 46px !important;
-    padding: 0 !important;
-    background: rgba(255,255,255,.13) !important;
-    border: 1px solid rgba(255,255,255,.08) !important;
-  }
-  html[data-orbyte-client="mobile"] .call-control.active {
-    background: #fff !important;
-    color: #17131f !important;
-  }
-  html[data-orbyte-client="mobile"] .call-control.danger {
-    width: 58px !important;
-    min-width: 58px !important;
-    border-radius: 999px !important;
-    background: #ef4444 !important;
-  }
-  html[data-orbyte-client="mobile"] .call-waiting {
-    grid-column: 1/-1 !important;
-    color: rgba(255,255,255,.78) !important;
-  }
-}
-
-@media (max-width:430px) {
-  html[data-orbyte-client="mobile"] .call-grid {
-    grid-auto-rows: minmax(160px,1fr) !important;
-    gap: 8px !important;
-    padding-inline: 9px !important;
-  }
-  html[data-orbyte-client="mobile"] .call-tile {
-    min-height: 160px !important;
-    border-radius: 18px !important;
-  }
-  html[data-orbyte-client="mobile"] .call-control {
-    min-width: 42px !important;
-    width: 42px !important;
-    height: 42px !important;
-  }
 }
 </style>
 <script>
@@ -45094,321 +44387,12 @@ html[data-orbyte-client="mobile"] #mobileYouScroll {
 </script>
 
 <style>
-#callOverlay.call-overlay:not(.hidden) {
-  position: fixed !important;
-  inset: 22px !important;
-  width: auto !important;
-  height: auto !important;
-  max-width: none !important;
-  max-height: none !important;
-  transform: none !important;
-  display: grid !important;
-  grid-template-columns: 252px minmax(0,1fr) !important;
-  grid-template-rows: minmax(0,1fr) !important;
-  overflow: hidden !important;
-  border-radius: 18px !important;
-  border: 1px solid rgba(255,255,255,.08) !important;
-  background: #111318 !important;
-  box-shadow: 0 30px 110px rgba(0,0,0,.62) !important;
-  z-index: 4500 !important;
-}
-
-#callOverlay.call-overlay::before {
-  content: "" !important;
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: -1 !important;
-  background: rgba(0,0,0,.58) !important;
-  backdrop-filter: blur(7px) !important;
-  pointer-events: none !important;
-}
-
-#callOverlay .call-sidebar {
-  min-width: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0,1fr) auto;
-  background: #0d0f13;
-  border-right: 1px solid rgba(255,255,255,.07);
-}
-
-#callOverlay .call-sidebar-head {
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px 14px;
-  border-bottom: 1px solid rgba(255,255,255,.07);
-}
-
-#callOverlay .call-sidebar-server-icon {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  background: var(--brand);
-  color: #fff;
-}
-
-#callOverlay .call-sidebar-server-icon svg {
-  width: 21px;
-  height: 21px;
-}
-
-#callOverlay .call-sidebar-server-copy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-#callOverlay .call-sidebar-server-copy strong,#callOverlay .call-sidebar-server-copy span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#callOverlay .call-sidebar-server-copy strong {
-  font-size: 14px;
-}
-
-#callOverlay .call-sidebar-server-copy span {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-#callOverlay .call-channel-list {
-  min-height: 0;
-  overflow: auto;
-  padding: 12px 8px;
-  display: grid;
-  align-content: start;
-  gap: 3px;
-}
-
-#callOverlay .call-channel-label {
-  padding: 8px 9px 5px;
-  color: var(--faint);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .065em;
-  text-transform: uppercase;
-}
-
-#callOverlay .call-channel-button {
-  width: 100%;
-  min-height: 40px;
-  border: 0;
-  border-radius: 7px;
-  padding: 8px 9px;
-  display: grid;
-  grid-template-columns: 22px minmax(0,1fr) auto;
-  align-items: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--muted);
-  text-align: left;
-  cursor: pointer;
-}
-
-#callOverlay .call-channel-button:hover {
-  background: #20232a;
-  color: var(--text);
-}
-
-#callOverlay .call-channel-button.active {
-  background: #2b2d35;
-  color: #fff;
-}
-
-#callOverlay .call-channel-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-#callOverlay .call-channel-button span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 750;
-}
-
-#callOverlay .call-channel-button .call-channel-current {
-  font-size: 9px;
-  color: #6ee7a8;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
-#callOverlay .call-sidebar-empty {
-  padding: 18px 12px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
-  text-align: center;
-}
-
-#callOverlay .call-sidebar-foot {
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border-top: 1px solid rgba(255,255,255,.07);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-#callOverlay .call-live-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #23a55a;
-  box-shadow: 0 0 0 4px rgba(35,165,90,.14);
-}
-
-#callOverlay .call-stage {
-  min-width: 0;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0,1fr) auto;
-  background: #17191f;
-}
-
-#callOverlay .call-top {
-  min-height: 66px;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #15171c;
-  border-bottom: 1px solid rgba(255,255,255,.07);
-  backdrop-filter: none;
-}
-
-#callOverlay .call-heading-copy {
-  min-width: 0;
-}
-
-#callOverlay .call-heading-copy h2,#callOverlay .call-heading-copy p {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#callOverlay .call-top-action {
-  margin-left: auto;
-  width: 38px;
-  height: 38px;
-  border: 0;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: #242730;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-#callOverlay .call-top-action:hover {
-  background: #30333d;
-  color: #fff;
-}
-
-#callOverlay .call-top-action svg {
-  width: 20px;
-  height: 20px;
-}
-
-#callOverlay .call-grid {
-  min-height: 0;
-  padding: 16px;
-  background: #17191f;
-  grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
-  grid-auto-rows: minmax(190px,1fr);
-  align-content: center;
-}
-
-#callOverlay .call-tile {
-  min-height: 190px;
-  border-radius: 12px;
-  background: #202329;
-  border-color: rgba(255,255,255,.07);
-  box-shadow: none;
-}
-
-#callOverlay .call-controls {
-  min-height: 78px;
-  padding: 12px 18px;
-  gap: 10px;
-  background: #15171c;
-  border-top: 1px solid rgba(255,255,255,.07);
-}
-
-#callOverlay .call-control {
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
-  padding: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #2d3038;
-  color: #fff;
-}
-
-#callOverlay .call-control svg {
-  width: 21px;
-  height: 21px;
-  stroke-width: 2.2;
-}
-
-#callOverlay .call-control.active {
-  background: #fff;
-  color: #111318;
-}
-
-#callOverlay .call-control.danger {
-  width: 62px;
-  min-width: 62px;
-  border-radius: 24px;
-  background: #da373c;
-}
-
-#callOverlay .call-control.audio-unlock {
-  width: 48px;
-  min-width: 48px;
-  padding: 0;
-  border-radius: 50%;
-  background: #f0b232;
-  color: #111318;
-}
-
-.incoming-actions .btn {
-  width: 58px !important;
-  min-width: 58px !important;
-  height: 50px !important;
-  padding: 0 !important;
-  border-radius: 25px !important;
-  display: grid !important;
-  place-items: center !important;
-  font-size: 0 !important;
-}
-
-.incoming-actions .btn svg {
-  width: 22px;
-  height: 22px;
-}
-
 html[data-orbyte-client="mobile"] #orbyteMobileDmTopButton {
   display: none !important;
 }
 
 html[data-orbyte-client="mobile"] #mobileBottomNav [data-mobile-tab="messages"] {
   display: grid !important;
-}
-
-html[data-orbyte-client="mobile"] .mobile-bottom-nav {
-  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
 }
 
 html[data-orbyte-client="mobile"] #mobileMessagesPage {
@@ -45424,71 +44408,8 @@ html[data-orbyte-client="mobile"] .mobile-page-header {
   padding-left: 16px !important;
 }
 
-html[data-orbyte-client="mobile"] #mobileServerHero {
-  padding-left: 0 !important;
-}
-
 html[data-orbyte-client="mobile"] #mobileYouScroll {
   padding-top: 0 !important;
-}
-
-@media (max-width:900px) {
-  html[data-orbyte-client="mobile"] #callOverlay.call-overlay:not(.hidden) {
-    inset: 0 !important;
-    width: 100vw !important;
-    height: var(--mob-vh,var(--vvh,100dvh)) !important;
-    display: block !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    transform: none !important;
-    background: radial-gradient(circle at 92% 100%,rgba(255,184,113,.72),transparent 34%),radial-gradient(circle at 8% 4%,rgba(117,82,255,.92),transparent 42%),linear-gradient(145deg,#4b38bd 0%,#784ac2 52%,#d18b9f 100%) !important;
-    padding-top: env(safe-area-inset-top) !important;
-    padding-bottom: env(safe-area-inset-bottom) !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay.call-overlay::before {
-    display: none !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-sidebar {
-    display: none !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-stage {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-rows: auto minmax(0,1fr) auto;
-    background: transparent !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-top {
-    background: transparent !important;
-    border: 0 !important;
-    justify-content: center !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-heading-copy {
-    max-width: min(64vw,300px);
-    padding: 9px 13px;
-    border: 1px solid rgba(255,255,255,.16);
-    border-radius: 18px;
-    background: rgba(29,22,57,.32);
-    backdrop-filter: blur(18px);
-    text-align: center;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-top-action {
-    margin-left: 0;
-    background: rgba(255,255,255,.16);
-    color: #fff;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-grid {
-    background: transparent !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-controls {
-    position: absolute !important;
-    left: 12px !important;
-    right: 12px !important;
-    bottom: max(10px,env(safe-area-inset-bottom)) !important;
-    background: rgba(18,15,35,.66) !important;
-    border: 1px solid rgba(255,255,255,.15) !important;
-    border-radius: 999px !important;
-  }
 }
 </style>
 
@@ -48273,16 +47194,6 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
   .app-shell,.mobile-page {
     background: transparent !important;
   }
-  .bottom-nav,.mobile-bottom-nav {
-    height: 78px !important;
-    padding-bottom: max(10px,env(safe-area-inset-bottom)) !important;
-    background: rgba(5,8,27,.94) !important;
-    border-top: 1px solid rgba(255,255,255,.06) !important;
-    backdrop-filter: blur(18px);
-  }
-  .bottom-nav button,.mobile-bottom-nav button {
-    border-radius: 18px !important;
-  }
   .settings-overlay .modal,.overlay .modal {
     border-radius: 26px 26px 0 0 !important;
     background: #1d1e24 !important;
@@ -48600,7 +47511,6 @@ html:not([data-orbyte-client="mobile"]) .dm-rail-list,
 html:not([data-orbyte-client="mobile"]) #guildList,
 html:not([data-orbyte-client="mobile"]) .channel-scroll,
 html:not([data-orbyte-client="mobile"]) #channelList,
-html:not([data-orbyte-client="mobile"]) .friends-list,
 html:not([data-orbyte-client="mobile"]) #profileOverlay .profile-card,
 html:not([data-orbyte-client="mobile"]) #profileOverlay .profile-card.orbyte-profile-social-expanded,
 html:not([data-orbyte-client="mobile"]) #profileOverlay [data-profile-panel="posts"],
@@ -48616,7 +47526,6 @@ html:not([data-orbyte-client="mobile"]) .dm-rail-list::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) #guildList::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) .channel-scroll::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) #channelList::-webkit-scrollbar,
-html:not([data-orbyte-client="mobile"]) .friends-list::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) #profileOverlay .profile-card::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) #profileOverlay [data-profile-panel="posts"]::-webkit-scrollbar,
 html:not([data-orbyte-client="mobile"]) #profileOverlay .orbyte-profile-posts::-webkit-scrollbar,
@@ -50028,9 +48937,6 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
     flex: 0 0 auto !important;
     background: var(--bg-3) !important;
   }
-  html[data-orbyte-client="mobile"] body.orbyte-fast-keyboard-open .mobile-bottom-nav {
-    display: none !important;
-  }
   html[data-orbyte-client="mobile"] body.has-wallpaper .app-shell::before {
     filter: none !important;
     transform: none !important;
@@ -50038,7 +48944,6 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
   html[data-orbyte-client="mobile"] .guild-rail,
   html[data-orbyte-client="mobile"] .channel-panel,
   html[data-orbyte-client="mobile"] .chat-panel,
-  html[data-orbyte-client="mobile"] .mobile-bottom-nav,
   html[data-orbyte-client="mobile"] .composer-wrap,
   html[data-orbyte-client="mobile"] .rich-channel-head {
     -webkit-backdrop-filter: none !important;
@@ -50047,8 +48952,7 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
   html[data-orbyte-client="mobile"] .message,
   html[data-orbyte-client="mobile"] .channel,
   html[data-orbyte-client="mobile"] .guild,
-  html[data-orbyte-client="mobile"] .mobile-dm-row,
-  html[data-orbyte-client="mobile"] .mobile-notification-row {
+  html[data-orbyte-client="mobile"] .mobile-dm-row {
     animation: none !important;
     transition: none !important;
   }
@@ -50620,7 +49524,6 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
   .case-card,
   .home-card,
   .settings-item,
-  .notification-row,
   .message-request-card {
     content-visibility: auto;
     contain-intrinsic-size: 52px;
@@ -50808,7 +49711,7 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
   }
 }
 
-.guild:not(.folder),.channel,.btn,.icon-btn,.head-btn,.mobile-bottom-nav button {
+.guild:not(.folder),.channel,.btn,.icon-btn,.head-btn {
   transition: transform var(--orbyte-magic-fast) var(--orbyte-magic-ease),background-color var(--orbyte-magic-fast) ease,color var(--orbyte-magic-fast) ease,box-shadow var(--orbyte-magic-fast) ease,border-color var(--orbyte-magic-fast) ease !important;
 }
 
@@ -50864,7 +49767,7 @@ body.orbyte-magic-channel .messages {
   animation: orbyteMagicOverlayIn 150ms ease both;
 }
 
-.overlay:not(.hidden)>.modal,.overlay:not(.hidden) .profile-card,.overlay:not(.hidden) .incoming-call-card {
+.overlay:not(.hidden)>.modal,.overlay:not(.hidden) .profile-card {
   animation: orbyteMagicModalIn 280ms var(--orbyte-magic-ease) both;
 }
 
@@ -50913,7 +49816,7 @@ html[data-orbyte-client="mobile"] .orbyte-magic-spark {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  .guild,.channel,.btn,.icon-btn,.head-btn,.mobile-bottom-nav button {
+  .guild,.channel,.btn,.icon-btn,.head-btn {
     transition: none !important;
   }
   body.orbyte-magic-switch .channel-panel,body.orbyte-magic-switch .chat-panel,body.orbyte-magic-channel .messages,
@@ -51488,7 +50391,6 @@ body.orbyte-fast-typing .message,
 body.orbyte-fast-typing .chat-panel,
 body.orbyte-fast-typing .channel-panel,
 body.orbyte-fast-typing .member-panel,
-body.orbyte-fast-typing .mobile-bottom-nav,
 body.orbyte-fast-typing .profile-card,
 body.orbyte-fast-typing .settings-page {
   animation: none !important;
@@ -51757,7 +50659,6 @@ body.orbyte-fast-typing .settings-page {
     window.__orbyteLanguageRuntimeV6 = true;
     window.__orbyteLanguageRuntimeV4 = true;
     const LANG_KEY = 'orbyte.language.v1';
-    const WEB_ROOT = 'https://orbytechat.pages.dev';
     const SUPPORTED = { en: 'English', ukr: 'Українська', dk: 'Dansk', fra: 'Français' };
     const SKIP_SELECTOR = [
         'script', 'style', 'code', 'pre', 'textarea', '[contenteditable="true"]',
@@ -51767,7 +50668,9 @@ body.orbyte-fast-typing .settings-page {
         '.forum-card p', '.forum-card h3', '.forum-reply', '.calendar-event', '.user-content', '[data-i18n-skip]'
     ].join(',');
     const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-    let current = localStorage.getItem(LANG_KEY) || 'en';
+    // Until someone picks a language, follow the browser's.
+    const fromBrowser = () => (navigator.languages || [navigator.language]).map(code => ({ en: 'en', uk: 'ukr', da: 'dk', fr: 'fra' })[String(code).slice(0, 2).toLowerCase()]).find(Boolean) || 'en';
+    let current = localStorage.getItem(LANG_KEY) || fromBrowser();
     if (!SUPPORTED[current])
         current = 'en';
     let englishPack = Object.create(null);
@@ -51957,10 +50860,10 @@ body.orbyte-fast-typing .settings-page {
         batch();
     }
     function languageUrl(code) {
-        return `${WEB_ROOT}/assets/langs/${encodeURIComponent(code)}.json`;
+        return `/assets/langs/${encodeURIComponent(code)}.json`;
     }
     async function fetchPack(code) {
-        const response = await fetch(languageUrl(code), { cache: 'no-cache', mode: 'cors', credentials: 'omit' });
+        const response = await fetch(languageUrl(code), { cache: 'no-cache', credentials: 'omit' });
         if (!response.ok)
             throw new Error(`Language pack ${code} returned ${response.status}`);
         const data = await response.json();
@@ -52023,7 +50926,7 @@ body.orbyte-fast-typing .settings-page {
             targetPack = Object.create(null);
             compiledTemplates = [];
             current = 'en';
-            localStorage.setItem(LANG_KEY, 'en');
+            // The choice is kept, so the next visit tries again.
             translateSubtree(document);
             document.documentElement.lang = 'en';
             updateStatus('en', true);
@@ -52167,12 +51070,6 @@ body.orbyte-fast-typing .settings-page {
 
 #profileOverlay .profile-card.orbyte-r40-profile:not([data-r50-theme="1"]) .orbyte-r40-tab.active {
   color: var(--text) !important;
-}
-
-@media (max-width:820px) {
-  html[data-orbyte-client="mobile"] #mobileYouHero.orbyte-profile-theme-disabled {
-    background: var(--bg-2) !important;
-  }
 }
 </style>
 <script>
@@ -53415,161 +52312,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
 </script>
 
 
-<script>
-(() => {
-    'use strict';
-    if (window.__orbyteR113WebPush)
-        return;
-    window.__orbyteR113WebPush = true;
-    const TOKEN_KEY = 'orbyte.web.push.token.v1';
-    let registrationPromise = null;
-    let firebasePromise = null;
-    function authToken() {
-        return localStorage.getItem('orbyte_auth_token') ||
-            localStorage.getItem('orbyte_token') ||
-            localStorage.getItem('token') || '';
-    }
-    function loadScript(src) {
-        return new Promise((resolve, reject) => {
-            const existing = [...document.scripts].find(script => script.src === src);
-            if (existing) {
-                if (window.firebase)
-                    return resolve();
-                existing.addEventListener('load', resolve, { once: true });
-                existing.addEventListener('error', reject, { once: true });
-                return;
-            }
-            const script = document.createElement('script');
-            script.src = src;
-            script.async = true;
-            script.onload = resolve;
-            script.onerror = () => reject(new Error(`Could not load ${src}`));
-            document.head.appendChild(script);
-        });
-    }
-    async function loadFirebase() {
-        if (window.firebase?.messaging)
-            return window.firebase;
-        if (firebasePromise)
-            return firebasePromise;
-        firebasePromise = (async () => {
-            await loadScript('https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js');
-            await loadScript('https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js');
-            if (!window.firebase?.messaging)
-                throw new Error('Firebase Messaging did not load.');
-            return window.firebase;
-        })();
-        return firebasePromise;
-    }
-    async function apiJson(path, options = {}) {
-        if (typeof api === 'function')
-            return api(path, options);
-        const token = authToken();
-        const base = typeof API_BASE === 'string' ? API_BASE : 'https://api.orbyte.fun';
-        const response = await fetch(`${base}${path}`, {
-            method: options.method || 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {})
-            },
-            body: options.body ? JSON.stringify(options.body) : undefined
-        });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok)
-            throw new Error(data.error || `Request failed (${response.status})`);
-        return data;
-    }
-    async function getConfig() {
-        const data = await apiJson('/api/push/web-config');
-        if (!data?.configured) {
-            const missing = Array.isArray(data?.missing) && data.missing.length ? ` Missing: ${data.missing.join(', ')}.` : '';
-            throw new Error(`Web Push is not configured on the Orbyte Worker.${missing}`);
-        }
-        return data;
-    }
-    async function getServiceWorker() {
-        if (!('serviceWorker' in navigator))
-            throw new Error('Service workers are not supported on this device.');
-        let registration = await navigator.serviceWorker.getRegistration('/');
-        if (!registration)
-            registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-        await navigator.serviceWorker.ready;
-        return registration;
-    }
-    async function getMessaging(config) {
-        const firebase = await loadFirebase();
-        const firebaseConfig = {
-            apiKey: config.apiKey,
-            authDomain: config.authDomain || undefined,
-            projectId: config.projectId,
-            storageBucket: config.storageBucket || undefined,
-            messagingSenderId: config.messagingSenderId,
-            appId: config.appId
-        };
-        const app = firebase.apps?.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-        return app.messaging();
-    }
-    async function ensureRegistered() {
-        if (!authToken())
-            return false;
-        if (!('Notification' in window) || Notification.permission !== 'granted')
-            return false;
-        if (registrationPromise)
-            return registrationPromise;
-        registrationPromise = (async () => {
-            const config = await getConfig();
-            const serviceWorkerRegistration = await getServiceWorker();
-            const messaging = await getMessaging(config);
-            const token = await messaging.getToken({
-                vapidKey: config.vapidKey,
-                serviceWorkerRegistration
-            });
-            if (!token)
-                throw new Error('The browser did not return a Web Push token.');
-            await apiJson('/api/push/devices', {
-                method: 'POST',
-                body: { platform: 'web', token, device_name: (/iPhone/i.test(navigator.userAgent) ? 'Orbyte on iPhone' : /iPad/i.test(navigator.userAgent) ? 'Orbyte on iPad' : /Android/i.test(navigator.userAgent) ? 'Orbyte on Android' : /Mac/i.test(navigator.platform || '') ? 'Orbyte on Mac' : /Win/i.test(navigator.platform || '') ? 'Orbyte on Windows' : 'Orbyte web') }
-            });
-            localStorage.setItem(TOKEN_KEY, token);
-            window.dispatchEvent(new CustomEvent('orbyte:web-push-ready'));
-            return true;
-        })().catch(error => {
-            console.warn('[Orbyte Web Push]', error);
-            window.dispatchEvent(new CustomEvent('orbyte:web-push-error', { detail: String(error?.message || error) }));
-            return false;
-        }).finally(() => { registrationPromise = null; });
-        return registrationPromise;
-    }
-    async function unregisterCurrent() {
-        const token = localStorage.getItem(TOKEN_KEY) || '';
-        if (token && authToken()) {
-            try {
-                await apiJson('/api/push/devices', { method: 'DELETE', body: { platform: 'web', token } });
-            }
-            catch (error) {
-                console.warn('[Orbyte Web Push] Could not remove server token', error);
-            }
-        }
-        try {
-            const config = await getConfig();
-            const messaging = await getMessaging(config);
-            await messaging.deleteToken?.();
-        }
-        catch { }
-        localStorage.removeItem(TOKEN_KEY);
-    }
-    window.OrbyteWebPush = { ensureRegistered, unregisterCurrent, isWebPush: () => true };
-    const boot = () => {
-        if ('Notification' in window && Notification.permission === 'granted' && authToken()) {
-            void ensureRegistered();
-        }
-    };
-    if (document.readyState === 'loading')
-        document.addEventListener('DOMContentLoaded', boot, { once: true });
-    else
-        queueMicrotask(boot);
-})();
-</script>
+<script src="/push.js?v=1"></script>
 <script>
 (() => {
     'use strict';
@@ -58552,14 +57295,6 @@ html.orbyte-perf-severe[data-orbyte-client="desktop"] :is(#messages>.message,#me
   contain-intrinsic-size: 64px;
 }
 
-html.orbyte-perf-lite[data-orbyte-client="desktop"] :is(.profile-card,.modal,.message-actions,.context-menu,.server-context-menu,.call-overlay,.settings-item) {
-  box-shadow: none !important;
-}
-
-html.orbyte-perf-severe[data-orbyte-client="desktop"] :is(.profile-card,.modal,.message-actions,.context-menu,.server-context-menu,.call-overlay,.settings-item) {
-  box-shadow: none !important;
-}
-
 html.orbyte-perf-severe[data-orbyte-client="desktop"] :is(.message,.channel,.member,.guild,.dm-channel,.reaction-chip,.composer,.btn,.settings-nav button) {
   transition: none !important;
   animation: none !important;
@@ -58642,12 +57377,6 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
   to {
     transform: translate3d(2%,3%,0) scale(1.04);
   }
-}
-
-#callOverlay .call-stage {
-  background-image: var(--orbyte-call-background-image,radial-gradient(circle at 16% 14%,rgba(87,103,218,.52),transparent 38%),radial-gradient(circle at 86% 84%,rgba(158,89,176,.42),transparent 44%),linear-gradient(135deg,#121624,#242035)) !important;
-  background-size: cover !important;
-  background-position: center !important;
 }
 
 @keyframes r164TrialPop {
@@ -59238,109 +57967,6 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
 })();
 </script>
 
-<style>
-#callOverlay.call-overlay {
-  --r166-call-default: radial-gradient(circle at 14% 10%,rgba(91,105,225,.78),transparent 40%),
-    radial-gradient(circle at 86% 90%,rgba(188,91,172,.58),transparent 43%),
-    linear-gradient(145deg,#13172b,#302340);
-}
-
-#callOverlay.call-overlay:not(.hidden) {
-  background-image: var(--orbyte-call-background-image,var(--r166-call-default)) !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
-#callOverlay .call-stage {
-  background: transparent !important;
-  background-image: none !important;
-}
-
-#callOverlay .call-grid {
-  background: linear-gradient(rgba(8,10,15,.08),rgba(8,10,15,.18)) !important;
-}
-
-@media (min-width:901px) {
-  html[data-orbyte-client="desktop"] #callOverlay.call-overlay:not(.hidden) {
-    position: fixed !important;
-    inset: 18px !important;
-    left: 18px !important;
-    top: 18px !important;
-    right: 18px !important;
-    bottom: 18px !important;
-    width: auto !important;
-    height: auto !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    max-width: none !important;
-    max-height: none !important;
-    transform: none !important;
-    display: grid !important;
-    grid-template-columns: 240px minmax(0,1fr) !important;
-    grid-template-rows: minmax(0,1fr) !important;
-    overflow: hidden !important;
-    z-index: 50000 !important;
-    border-radius: 14px !important;
-    border: 1px solid rgba(255,255,255,.09) !important;
-    box-shadow: 0 24px 70px rgba(0,0,0,.44) !important;
-    animation: none !important;
-    contain: layout paint !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay::before {
-    content: "" !important;
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: -1 !important;
-    background: rgba(5,7,10,.60) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    pointer-events: none !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay .call-sidebar {
-    background: rgba(11,13,18,.94) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay .call-stage {
-    min-width: 0 !important;
-    min-height: 0 !important;
-    display: grid !important;
-    grid-template-rows: auto minmax(0,1fr) auto !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay .call-top,
-  html[data-orbyte-client="desktop"] #callOverlay .call-controls {
-    background: rgba(14,16,22,.88) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay .call-grid {
-    min-height: 0 !important;
-    overflow: auto !important;
-    contain: layout paint !important;
-  }
-  html[data-orbyte-client="desktop"] #callOverlay .call-tile {
-    contain: layout paint !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-
-@media (max-width:900px) {
-  html[data-orbyte-client="mobile"] #callOverlay.call-overlay:not(.hidden) {
-    background-image: var(--orbyte-call-background-image,var(--r166-call-default)) !important;
-    background-size: cover !important;
-    background-position: center !important;
-  }
-  html[data-orbyte-client="mobile"] #callOverlay .call-stage {
-    background: transparent !important;
-    background-image: none !important;
-  }
-}
-</style>
-
-
 <script>
 (() => {
     'use strict';
@@ -59436,22 +58062,6 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
     sync();
 })();
 </script>
-<style>
-@media (min-width:901px) {
-  body.r166-desktop-call-active .app-shell {
-    contain: layout paint !important;
-  }
-  body.r166-desktop-call-active :is(.guild-rail,.channel-panel,.chat-panel,.member-panel,.me-bar) {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  body.r166-desktop-call-active :is(.message,.channel,.member,.guild) {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-</style>
-
 
 <style>
 #r167PlusCheckout,#r167PlusActivation {
@@ -64157,7 +62767,7 @@ html.orbyte-perf-severe[data-orbyte-client="mobile"] #messages > .message {
     document.addEventListener('click', e => { if (e.target.closest?.('[data-r167-plus-buy]'))
         setTimeout(installGiftReadyObserver, 80); }, true);
     const settingsIcons = { profilePage: '👤', appearancePage: '◐', performancePage: '⚡', notificationsSettingsPage: '🔔', languagePage: '文', activityPage: '●', diamondsPage: '◆', plusPage: '✦', giftInventoryPage: '🎁', safetyPage: '🛡', supportPage: '?', developerPage: '⌘', privacyPage: '◉', accountPage: '⚙', devicesPage: '▣', accountBotsPage: '◇' };
-    const settingsGroups = [['YOUR ACCOUNT', ['profilePage', 'accountPage', 'devicesPage', 'privacyPage', 'safetyPage']], ['APP SETTINGS', ['appearancePage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage']], ['PERKS', ['plusPage', 'giftInventoryPage', 'diamondsPage']], ['MORE', ['supportPage', 'developerPage', 'accountBotsPage']]];
+    const settingsGroups = [['YOUR ACCOUNT', ['profilePage', 'accountPage', 'devicesPage', 'privacyPage', 'safetyPage']], ['APP SETTINGS', ['appearancePage', 'voicePage', 'performancePage', 'notificationsSettingsPage', 'languagePage', 'activityPage']], ['PERKS', ['plusPage', 'giftInventoryPage', 'diamondsPage']], ['MORE', ['supportPage', 'developerPage', 'accountBotsPage']]];
     function decorateSettings() { return true; }
     setTimeout(decorateSettings, 300);
     document.addEventListener('click', e => { if (e.target.closest?.('#settingsBtn,#mobileYouSettings'))
@@ -67186,6 +65796,8 @@ body.r193-account-limited .layout-resize-handle {
         diamondsPage: ['Diamonds', 'gem', 'Billing'],
         appearancePage: ['Appearance', 'palette', 'Experience'],
         performancePage: ['Performance', 'gauge', 'Experience'],
+        voicePage: ['Voice & Video', 'mic', 'Experience'],
+        wrappedPage: ['Wrapped', 'sparkles', 'Experience'],
         languagePage: ['Language', 'languages', 'Experience'],
         activityPage: ['Activity Status', 'activity', 'Experience'],
         supportPage: ['Support Center', 'circle-help', 'Support & More'],
@@ -67196,7 +65808,7 @@ body.r193-account-limited .layout-resize-handle {
         ['Account', ['profilePage', 'accountPage', 'devicesPage', 'safetyPage']],
         ['Privacy & Safety', ['privacyPage', 'notificationsSettingsPage']],
         ['Billing', ['plusPage', 'giftInventoryPage', 'diamondsPage']],
-        ['Experience', ['appearancePage', 'performancePage', 'languagePage', 'activityPage']],
+        ['Experience', ['appearancePage', 'voicePage', 'performancePage', 'languagePage', 'activityPage']],
         ['Support & More', ['supportPage', 'developerPage', 'accountBotsPage']]
     ];
     let rebuildQueued = 0;
@@ -68885,7 +67497,6 @@ body.r193-account-limited .layout-resize-handle {
         return Boolean(plus.active || me.plus_active || me.is_plus || me.plus_status === 'active' || me.subscription_status === 'active');
     }
     function idOf(u) { return String(u?.id || u?.user_id || u?.author_id || ''); }
-    function initial(u) { return String(u?.display_name || u?.username || '?').trim().charAt(0).toUpperCase() || '?'; }
     function findUser(value) {
         if (!value)
             return null;
@@ -68929,159 +67540,10 @@ body.r193-account-limited .layout-resize-handle {
     function speechTextFor(user) {
         return String(user?.custom_status || user?.status_text || user?.note || user?.headline || '').trim() || String(user?.about || '').split(/\n/).map(s => s.trim()).find(Boolean) || '';
     }
-    function badgesHtml(user) {
-        try {
-            const built = typeof renderBadges === 'function' ? renderBadges(user) : null;
-            if (!built)
-                return '';
-            const wrap = document.createElement('div');
-            if (built instanceof Element)
-                wrap.appendChild(built.cloneNode(true));
-            else if (Array.isArray(built))
-                built.forEach(n => n instanceof Node && wrap.appendChild(n.cloneNode(true)));
-            else if (built && typeof built[Symbol.iterator] === 'function')
-                [...built].forEach(n => n instanceof Node && wrap.appendChild(n.cloneNode(true)));
-            return wrap.innerHTML;
-        }
-        catch {
-            return '';
-        }
-    }
     function serverTagChip(tagData, { clickable = true } = {}) {
         if (!tagData?.tag)
             return '';
         return `<button type="button" class="r197-server-tag-chip" ${clickable && tagData.server_id ? `data-r197-server-tag="${esc(tagData.server_id)}"` : ''}><span class="r197-server-tag-badge">${esc(tagData.badge || '🍃')}</span><span>${esc(tagData.tag)}</span><span>▾</span></button>`;
-    }
-    function ensureMiniRoot() {
-        let root = $('#orbyteProfileMiniPopout');
-        if (root)
-            return root;
-        root = document.createElement('div');
-        root.id = 'orbyteProfileMiniPopout';
-        document.body.appendChild(root);
-        root.addEventListener('click', async (e) => {
-            const full = e.target.closest('[data-r197-open-full]');
-            if (full) {
-                const id = full.getAttribute('data-r197-open-full');
-                closeMiniProfile();
-                try {
-                    await (window.showProfile || window.showRichProfile || showProfile)(findUser(id));
-                }
-                catch { }
-                return;
-            }
-            const tag = e.target.closest('[data-r197-server-tag]');
-            if (tag) {
-                e.stopPropagation();
-                openServerTagPreviewR197(tag.dataset.r197ServerTag);
-                return;
-            }
-        });
-        return root;
-    }
-    let miniOpen = 0;
-    function closeMiniProfile() { miniOpen++; const root = ensureMiniRoot(); root.classList.remove('open'); root.style.left = ''; root.style.top = ''; root.innerHTML = ''; }
-    function paintMiniProfile(user, anchor) {
-        if (!user || mobile())
-            return;
-        const root = ensureMiniRoot();
-        const tag = serverTagFor(user);
-        const about = String(user?.about || '').trim();
-        const bubble = speechTextFor(user);
-        const avatar = media(user?.avatar_url || user?.avatar || '');
-        const banner = media(user?.banner_image_url || user?.profile_banner_url || user?.banner_url || '');
-        root.innerHTML = `<section class="orbyte-r197-mini-card" style="--r197-c1:${esc(user?.banner_color_1 || user?.profile_color_1 || '#b6ef59')};--r197-c2:${esc(user?.banner_color_2 || user?.profile_color_2 || '#d9f4b2')}">
-      <div class="orbyte-r197-mini-banner">${banner ? `<img src="${esc(banner)}" alt="">` : ''}</div>
-      <div class="orbyte-r197-mini-body">
-        <div class="orbyte-r197-mini-avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : esc(initial(user))}</div>
-        ${bubble ? `<div class="orbyte-r197-mini-speech">${esc(bubble)}</div>` : ''}
-        <div class="orbyte-r197-mini-main">
-          <h3 class="orbyte-r197-mini-name">${esc(user?.display_name || user?.username || 'User')}</h3>
-          <div class="orbyte-r197-mini-tag">${esc((typeof formatOrbyteUsername === 'function' ? formatOrbyteUsername(user) : ('@' + (user?.username || 'user'))))}</div>
-          <div class="orbyte-r197-mini-meta">${tag ? serverTagChip(tag) : ''}</div>
-          <div class="orbyte-r197-mini-badges">${badgesHtml(user)}</div>
-          ${about ? `<div class="orbyte-r197-mini-about">${esc(about)}</div>` : ''}
-          <div class="orbyte-r197-mini-footer">
-            <button type="button" class="btn secondary small" data-r197-open-full="${esc(idOf(user))}">View Full Profile</button>
-            ${String(idOf(user)) === String(window.state?.me?.id || '') ? '<button type="button" class="btn small" data-r197-open-settings>Settings</button>' : ''}
-          </div>
-        </div>
-      </div>
-    </section>`;
-        try {
-            window.orbyteR127ApplyNameStyle?.(root.querySelector('.orbyte-r197-mini-name'), user);
-        }
-        catch { }
-        ;
-        root.querySelector('[data-r197-open-settings]')?.addEventListener('click', () => { closeMiniProfile(); try {
-            openSettingsPage('profilePage');
-        }
-        catch { } });
-        root.classList.add('open');
-        const rect = anchor.getBoundingClientRect();
-        const card = root.firstElementChild;
-        const w = Math.min(card.offsetWidth || 320, window.innerWidth - 12), h = card.offsetHeight || 420;
-        let left = rect.right + 10;
-        let top = rect.top;
-        if (left + w > window.innerWidth - 8)
-            left = Math.max(8, rect.left - w - 10);
-        if (top + h > window.innerHeight - 8)
-            top = Math.max(8, window.innerHeight - h - 8);
-        root.style.left = `${left}px`;
-        root.style.top = `${top}px`;
-    }
-    async function openMiniProfileFromId(id, anchor) {
-        const seed = findUser(id), mine = ++miniOpen, box = anchor.getBoundingClientRect();
-        anchor = { getBoundingClientRect: () => box };
-        paintMiniProfile(seed, anchor);
-        try {
-            const serverId = window.state?.mode === 'server' && window.state?.serverId ? window.state.serverId : '';
-            const query = serverId ? `?server_id=${encodeURIComponent(serverId)}` : '';
-            const data = await api(`/api/users/${encodeURIComponent(id)}/profile${query}`);
-            // A late answer must not bring back a card that was closed or replaced meanwhile.
-            if (mine === miniOpen)
-                paintMiniProfile({ ...seed, ...(data?.user || {}), id }, anchor);
-        }
-        catch { }
-    }
-    document.addEventListener('click', e => {
-        if (e.target.closest('#orbyteProfileMiniPopout'))
-            return;
-        const serverTag = e.target.closest('[data-r197-server-tag]');
-        if (serverTag && !serverTag.closest('#orbyteProfileMiniPopout'))
-            return;
-        closeMiniProfile();
-    }, true);
-    if (!mobile()) {
-        document.addEventListener('click', e => {
-            if (e.target.closest('#profileOverlay,.server-context-menu,.channel-context-menu,.message-more-menu'))
-                return;
-            const member = e.target.closest('#memberList [data-user-id]');
-            if (member) {
-                e.preventDefault();
-                e.stopPropagation();
-                openMiniProfileFromId(member.dataset.userId, member);
-                return;
-            }
-            const author = e.target.closest('.message-author');
-            if (author) {
-                const row = author.closest('.message[data-message-id]');
-                const id = row ? (window.state?.messages || []).find(m => String(m.id) === String(row.dataset.messageId))?.user_id : '';
-                if (id) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    openMiniProfileFromId(id, author);
-                    return;
-                }
-            }
-            // Buttons in the card (statuses, settings) do their own thing.
-            const meBar = !e.target.closest('.me-bar button') && e.target.closest('.me-bar');
-            if (meBar && window.state?.me?.id) {
-                e.preventDefault();
-                e.stopPropagation();
-                openMiniProfileFromId(window.state.me.id, meBar);
-            }
-        }, true);
     }
     const modal = document.createElement('div');
     modal.id = 'r197ThemeShareModal';
@@ -75336,6 +73798,9 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
     function frameDataUrl(product, time = performance.now()) {
         if (!product)
             return '';
+        const art = window.OrbyteArt?.src(product);
+        if (art)
+            return art;
         const def = normalizeDefinition(product.definition || product.definition_json, product.type);
         const frame = frameIndexAt(def, time);
         const frameJson = JSON.stringify(def.frames[frame] || {});
@@ -75353,7 +73818,7 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
             Feature.renderCache.delete(Feature.renderCache.keys().next().value);
         return url;
     }
-    Feature.frameDataUrl = frameDataUrl;
+    Object.assign(Feature, { frameDataUrl, loadCatalog, loadMine, loadLoadouts, applyAvatarProduct, applyProfileEffect, loadCosmeticStore });
     async function loadCatalog(force = false) {
         if (!force && Feature.catalogLoadedAt && now() - Feature.catalogLoadedAt < 120000)
             return Feature.catalog;
@@ -75673,6 +74138,8 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
     function previewProductInto(host, product) {
         if (!host || !product)
             return;
+        if (window.OrbyteArt?.preview(host, product))
+            return;
         host.innerHTML = '';
         host.dataset.type = product.type;
         const img = document.createElement('img');
@@ -75735,18 +74202,18 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
             meta.innerHTML = `<span>${esc(productLabel(product.type))}</span><h4>${esc(product.name || 'Cosmetic')}</h4><p>${esc(product.description || '')}</p>`;
             const price = document.createElement('div');
             price.className = 'ob-cosmetic-price';
-            price.textContent = `◆ ${Number(product.price || 0)} Diamonds`;
+            price.textContent = Number(product.price || 0) ? `◆ ${Number(product.price)} Diamonds` : 'Free';
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn small';
             const isOwned = owned.has(String(product.id));
             const isEquipped = equippedId(loadout, product.type) === String(product.id);
             if (!isOwned) {
-                button.textContent = 'Buy';
+                button.textContent = Number(product.price || 0) ? 'Buy' : 'Get';
                 button.disabled = Number(data?.balance ?? currentUser()?.diamonds ?? 0) < Number(product.price || 0);
                 button.onclick = async () => { button.disabled = true; try {
                     const out = await apiCall('/api/cosmetics/purchase', { method: 'POST', body: { id: product.id } });
-                    say(`${product.name} purchased`);
+                    say(Number(product.price || 0) ? `${product.name} purchased` : `${product.name} added`);
                     await loadCosmeticStore(true);
                     await applyAllCosmetics(true);
                 }
@@ -75872,13 +74339,29 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
         }
     }
     function productForLoadout(userId, type) { const loadout = Feature.loadouts.get(String(userId || '')) || {}; const id = equippedId(loadout, type); return id ? Feature.catalog.get(id) : null; }
-    function setAnimatedProductImage(img, product) { if (!img || !product)
-        return; img.dataset.obCosmeticId = String(product.id); img.dataset.obCosmeticType = product.type; img.src = frameDataUrl(product); }
+    function setAnimatedProductImage(img, product) {
+        if (!img || !product)
+            return;
+        // Pictures from the built-in collection move by themselves, so the frame timer leaves them alone.
+        const art = window.OrbyteArt?.src(product, window.OrbyteArt.still(img));
+        img.classList.toggle('art', !!art);
+        img.parentElement?.classList.toggle('ob-art-host', !!art);
+        if (art) {
+            delete img.dataset.obCosmeticId;
+            if (img.getAttribute('src') !== art)
+                img.src = art;
+            return;
+        }
+        img.dataset.obCosmeticId = String(product.id);
+        img.dataset.obCosmeticType = product.type;
+        img.src = frameDataUrl(product);
+    }
     function applyAvatarProduct(host, userId) {
         if (!host || !userId)
             return;
         const product = productForLoadout(userId, 'avatar_decoration');
         let img = q(':scope > .ob-avatar-decoration', host);
+        host.classList.toggle('ob-decorated', !!product);
         if (!product) {
             img?.remove();
             return;
@@ -75913,6 +74396,10 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
         if (!card || !userId)
             return;
         const product = productForLoadout(userId, 'profile_effect');
+        if (window.OrbyteArt?.frame(card, product)) {
+            q(':scope > .ob-profile-effect-layer', card)?.remove();
+            return;
+        }
         let img = q(':scope > .ob-profile-effect-layer', card);
         card.classList.toggle('ob-has-profile-effect', !!product);
         if (!product) {
@@ -77369,38 +75856,6 @@ html.orbyte-ios-blur body {
   background: var(--bg-3) !important;
 }
 
-html.orbyte-ios-blur :is(.mobile-bottom-nav,.mobile-page-header,.chat-head,.composer,.mobile-circle-button,.mobile-pill-button,.mobile-you-settings,.ui-dialog-modal,.incoming-call-card) {
-  border-color: var(--ob-ios-glass-border) !important;
-  background: linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 45%),var(--ob-ios-glass) !important;
-  box-shadow: var(--ob-ios-glass-shadow) !important;
-}
-
-html.orbyte-ios-blur.ob-glass-backdrop-supported :is(.mobile-bottom-nav,.mobile-page-header,.chat-head,.composer,.mobile-circle-button,.mobile-pill-button,.mobile-you-settings,.ui-dialog-modal,.incoming-call-card) {
-  -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(102%) !important;
-  backdrop-filter: blur(28px) saturate(185%) contrast(102%) !important;
-}
-
-html.orbyte-ios-blur .mobile-bottom-nav {
-  border-top: 1px solid var(--ob-ios-glass-border) !important;
-  background: linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.025) 36%),var(--ob-ios-glass-strong) !important;
-}
-
-html.orbyte-ios-blur .mobile-bottom-nav button {
-  border-radius: 15px !important;
-  margin: 4px 3px !important;
-  background: transparent !important;
-  transition: background .18s ease,transform .18s ease,box-shadow .18s ease !important;
-}
-
-html.orbyte-ios-blur .mobile-bottom-nav button.active {
-  background: color-mix(in srgb,#fff 13%,transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.19),0 5px 15px rgba(0,0,0,.12) !important;
-}
-
-html.orbyte-ios-blur .mobile-bottom-nav button:active {
-  transform: scale(.93);
-}
-
 html.orbyte-ios-blur .mobile-page-header,html.orbyte-ios-blur .chat-head {
   border-bottom: 1px solid var(--ob-ios-glass-border) !important;
   background: linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.01)),var(--ob-ios-glass-strong) !important;
@@ -77416,16 +75871,12 @@ html.orbyte-ios-blur .composer {
   border-radius: 26px !important;
 }
 
-html.orbyte-ios-blur .mobile-circle-button,html.orbyte-ios-blur .mobile-pill-button,html.orbyte-ios-blur .mobile-you-settings {
+html.orbyte-ios-blur .mobile-circle-button,html.orbyte-ios-blur .mobile-you-settings {
   border: 1px solid var(--ob-ios-glass-border) !important;
 }
 
-html.orbyte-ios-blur .mobile-circle-button:active,html.orbyte-ios-blur .mobile-pill-button:active,html.orbyte-ios-blur .mobile-you-settings:active {
+html.orbyte-ios-blur .mobile-circle-button:active,html.orbyte-ios-blur .mobile-you-settings:active {
   transform: scale(.92);
-}
-
-html.orbyte-ios-blur.ob-glass-solid-fallback :is(.mobile-bottom-nav,.mobile-page-header,.chat-head,.composer,.mobile-circle-button,.mobile-pill-button,.mobile-you-settings,.ui-dialog-modal,.incoming-call-card) {
-  background: color-mix(in srgb,var(--bg-2) 92%,#fff 8%) !important;
 }
 
 html.orbyte-ios-blur #obMediaViewer .ob-media-bar,html.orbyte-ios-blur #obMediaViewer .ob-media-footer,html.orbyte-ios-blur #obMediaViewer .ob-media-nav,html.orbyte-ios-blur #obMediaViewer .ob-inline-media-open {
@@ -77439,14 +75890,6 @@ html.orbyte-ios-blur #obMediaViewer .ob-media-bar,html.orbyte-ios-blur #obMediaV
 html.orbyte-ios-blur body.keyboard-open :is(.mobile-page-header,.chat-head,.composer,.mobile-bottom-nav) {
   -webkit-backdrop-filter: blur(15px) saturate(155%) !important;
   backdrop-filter: blur(15px) saturate(155%) !important;
-}
-
-@media (prefers-reduced-transparency:reduce) {
-  html.orbyte-ios-blur :is(.mobile-bottom-nav,.mobile-page-header,.chat-head,.composer,.mobile-circle-button,.mobile-pill-button,.mobile-you-settings,.ui-dialog-modal,.incoming-call-card) {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: var(--bg-2) !important;
-  }
 }
 </style>
 <script>
@@ -77955,21 +76398,6 @@ html[data-orbyte-client="mobile"] :is(.mobile-bottom-nav,.mobile-page-header,.ch
   -webkit-backdrop-filter: blur(16px) saturate(120%) !important;
   backdrop-filter: blur(16px) saturate(120%) !important;
   box-shadow: none !important;
-}
-
-html[data-orbyte-client="mobile"] .mobile-bottom-nav {
-  border-top: 1px solid color-mix(in srgb,var(--line) 70%,transparent) !important;
-}
-
-html[data-orbyte-client="mobile"] .mobile-bottom-nav button {
-  pointer-events: auto !important;
-  touch-action: manipulation !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html[data-orbyte-client="mobile"] .mobile-bottom-nav button.active {
-  background: color-mix(in srgb,var(--text) 9%,transparent) !important;
 }
 
 html[data-orbyte-client="mobile"] .composer {
@@ -78793,63 +77221,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   border-radius: 16px !important;
 }
 
-.chat-panel>#callOverlay.r432-voice-channel-view {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  margin: 0 !important;
-  transform: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  z-index: 92 !important;
-  display: grid !important;
-  grid-template-columns: 1fr !important;
-  background: var(--bg-3) !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view::before {
-  display: none !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-sidebar {
-  display: none !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-stage {
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  border-radius: 0 !important;
-  background: var(--bg-3) !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-top {
-  min-height: 64px !important;
-  background: var(--bg-2) !important;
-  border-bottom: 1px solid var(--line) !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-grid {
-  background: var(--bg-3) !important;
-  padding: 18px !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-controls {
-  background: var(--bg-2) !important;
-  border-top: 1px solid var(--line) !important;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view .call-top-action {
-  margin-left: auto !important;
-}
-
 .channel.voice-active {
   background: color-mix(in srgb,#23a55a 13%,var(--bg-2)) !important;
   color: var(--text) !important;
@@ -78865,88 +77236,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   font-size: 8px;
   font-weight: 950;
   letter-spacing: .04em;
-}
-
-.chat-panel>#callOverlay.r432-voice-channel-view.r432-call-pip {
-  inset: auto 14px 92px auto !important;
-  width: min(390px,calc(100% - 28px)) !important;
-  height: 250px !important;
-  border: 1px solid color-mix(in srgb,var(--line) 78%,#fff 8%) !important;
-  border-radius: 18px !important;
-  background: #15171c !important;
-  box-shadow: 0 24px 70px rgba(0,0,0,.45) !important;
-  overflow: hidden !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-stage {
-  grid-template-rows: 48px minmax(0,1fr) 58px !important;
-  background: #15171c !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-top {
-  min-height: 48px !important;
-  padding: 6px 10px !important;
-  background: #15171c !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-room-icon {
-  width: 31px !important;
-  height: 31px !important;
-  border-radius: 9px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-heading-copy h2 {
-  font-size: 12px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-heading-copy p {
-  font-size: 9px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-top-action {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 9px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-grid {
-  padding: 7px !important;
-  grid-template-columns: repeat(auto-fit,minmax(110px,1fr)) !important;
-  grid-auto-rows: minmax(80px,1fr) !important;
-  gap: 6px !important;
-  background: #17191f !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-tile {
-  min-height: 80px !important;
-  border-radius: 10px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-controls {
-  min-height: 58px !important;
-  padding: 7px 10px !important;
-  gap: 7px !important;
-  background: #15171c !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-control {
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 38px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-control.danger {
-  width: 48px !important;
-  min-width: 48px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip .call-control svg {
-  width: 17px !important;
-  height: 17px !important;
-}
-
-.chat-panel>#callOverlay.r432-call-pip #callScreenBtn {
-  display: none !important;
 }
 
 @media (max-width:820px) {
@@ -78989,82 +77278,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   .r432-plus-cta-row .btn {
     flex: 1;
     min-width: 130px;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 0 !important;
-    background: var(--bg-3) !important;
-    z-index: 210 !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view .call-stage {
-    background: var(--bg-3) !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view .call-top {
-    background: var(--bg-2) !important;
-    border-bottom: 1px solid var(--line) !important;
-    justify-content: initial !important;
-    padding-top: max(9px,env(safe-area-inset-top)) !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view .call-heading-copy {
-    max-width: none !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
-    text-align: left !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view .call-grid {
-    background: var(--bg-3) !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view .call-controls {
-    position: static !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    border-radius: 0 !important;
-    background: var(--bg-2) !important;
-    border: 0 !important;
-    border-top: 1px solid var(--line) !important;
-    padding-bottom: max(10px,env(safe-area-inset-bottom)) !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-voice-channel-view.r432-call-pip {
-    inset: auto 9px calc(76px + env(safe-area-inset-bottom)) auto !important;
-    width: min(300px,calc(100% - 18px)) !important;
-    height: 196px !important;
-    border-radius: 17px !important;
-    z-index: 260 !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-stage {
-    grid-template-rows: 43px minmax(0,1fr) 50px !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-top {
-    padding: 5px 8px !important;
-    min-height: 43px !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-grid {
-    padding: 5px !important;
-    grid-template-columns: repeat(auto-fit,minmax(90px,1fr)) !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-controls {
-    min-height: 50px !important;
-    padding: 5px 7px !important;
-    gap: 5px !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-control {
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 34px !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip .call-control.danger {
-    width: 42px !important;
-    min-width: 42px !important;
-  }
-  html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip #callCameraBtn,html[data-orbyte-client="mobile"] .chat-panel>#callOverlay.r432-call-pip #callScreenBtn {
-    display: none !important;
   }
 }
 </style>
@@ -79421,167 +77634,9 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
         if (buy)
             buy.textContent = plusIsActive() ? 'Manage / extend Plus' : 'Get Orbyte Plus';
     }
-    function callOverlay() { return q('#callOverlay'); }
-    function activeVoiceCall() {
-        try {
-            return typeof activeCall !== 'undefined' && activeCall?.kind === 'voice' ? activeCall : null;
-        }
-        catch {
-            return null;
-        }
-    }
-    function attachCallToChat() {
-        const overlay = callOverlay();
-        const chat = q('.chat-panel');
-        if (!overlay || !chat)
-            return false;
-        if (overlay.parentElement !== chat)
-            chat.appendChild(overlay);
-        return true;
-    }
-    function updateCallModeIcon(pip) {
-        const button = q('#callMinimizeBtn');
-        if (!button)
-            return;
-        button.title = pip ? 'Open voice channel' : 'Continue in picture-in-picture';
-        button.setAttribute('aria-label', button.title);
-        try {
-            if (typeof setLucideIcon === 'function')
-                setLucideIcon(button, pip ? 'maximize-2' : 'picture-in-picture-2');
-            else
-                button.innerHTML = icon(pip ? 'maximize-2' : 'picture-in-picture-2');
-        }
-        catch {
-            button.innerHTML = icon(pip ? 'maximize-2' : 'picture-in-picture-2');
-        }
-        refreshIcons();
-    }
-    function showVoiceChannelView() {
-        const call = activeVoiceCall();
-        if (!call || !attachCallToChat())
-            return;
-        const overlay = callOverlay();
-        overlay.classList.remove('hidden', 'r432-call-pip');
-        overlay.classList.add('r432-voice-channel-view');
-        if (document.documentElement.dataset.orbyteClient === 'mobile' || window.matchMedia?.('(max-width: 820px)').matches) {
-            document.body.classList.add('mobile-chat-open');
-        }
-        document.body.classList.add('r432-viewing-voice-channel');
-        document.body.classList.remove('r432-voice-pip');
-        updateCallModeIcon(false);
-        const channel = getState()?.channels?.find?.(c => String(c.id) === String(call.targetId));
-        if (channel) {
-            q('#channelKindIcon') && (q('#channelKindIcon').textContent = '🔊');
-            q('#channelName') && (q('#channelName').textContent = channel.name || 'Voice channel');
-        }
-        try {
-            if (typeof renderChannels === 'function')
-                renderChannels();
-        }
-        catch { }
-    }
-    function setVoicePip(enabled = true) {
-        const call = activeVoiceCall();
-        const overlay = callOverlay();
-        if (!call || !overlay)
-            return;
-        attachCallToChat();
-        overlay.classList.remove('hidden');
-        overlay.classList.add('r432-voice-channel-view');
-        overlay.classList.toggle('r432-call-pip', Boolean(enabled));
-        document.body.classList.toggle('r432-viewing-voice-channel', !enabled);
-        document.body.classList.toggle('r432-voice-pip', Boolean(enabled));
-        updateCallModeIcon(Boolean(enabled));
-    }
-    window.orbyteSetVoicePip = setVoicePip;
-    window.orbyteShowVoiceChannel = showVoiceChannelView;
-    function installCallButtonOverride() {
-        const button = q('#callMinimizeBtn');
-        if (!button || button.dataset.r432VoicePip === '1')
-            return;
-        button.dataset.r432VoicePip = '1';
-        button.addEventListener('click', event => {
-            if (!activeVoiceCall())
-                return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            const overlay = callOverlay();
-            if (overlay?.classList.contains('r432-call-pip'))
-                showVoiceChannelView();
-            else
-                setVoicePip(true);
-        }, true);
-    }
-    function wrapNavigation() {
-        let baseChannel = null;
-        try {
-            baseChannel = window.selectChannel || (typeof selectChannel === 'function' ? selectChannel : null);
-        }
-        catch {
-            baseChannel = window.selectChannel;
-        }
-        if (typeof baseChannel === 'function' && !baseChannel.__r432VoiceChannel) {
-            const wrapped = async function (channelId) {
-                const s = getState();
-                const channel = s?.channels?.find?.(c => String(c.id) === String(channelId));
-                const isVoice = ['voice', 'stage'].includes(String(channel?.type || ''));
-                const call = activeVoiceCall();
-                if (call && (!isVoice || String(call.targetId) !== String(channelId)))
-                    setVoicePip(true);
-                const result = await baseChannel.apply(this, arguments);
-                if (isVoice && activeVoiceCall() && String(activeVoiceCall().targetId) === String(channelId))
-                    showVoiceChannelView();
-                return result;
-            };
-            wrapped.__r432VoiceChannel = true;
-            wrapped.__r432Base = baseChannel;
-            window.selectChannel = wrapped;
-            try {
-                selectChannel = wrapped;
-            }
-            catch { }
-        }
-        let baseDm = null;
-        try {
-            baseDm = window.selectDm || (typeof selectDm === 'function' ? selectDm : null);
-        }
-        catch {
-            baseDm = window.selectDm;
-        }
-        if (typeof baseDm === 'function' && !baseDm.__r432VoicePip) {
-            const wrappedDm = async function () { if (activeVoiceCall())
-                setVoicePip(true); return baseDm.apply(this, arguments); };
-            wrappedDm.__r432VoicePip = true;
-            window.selectDm = wrappedDm;
-            try {
-                selectDm = wrappedDm;
-            }
-            catch { }
-        }
-    }
-    function observeCallState() {
-        const overlay = callOverlay();
-        if (!overlay || overlay.dataset.r432Observed === '1')
-            return;
-        overlay.dataset.r432Observed = '1';
-        new MutationObserver(() => {
-            if (overlay.classList.contains('hidden')) {
-                overlay.classList.remove('r432-call-pip', 'r432-voice-channel-view');
-                document.body.classList.remove('r432-viewing-voice-channel', 'r432-voice-pip');
-            }
-        }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
-        overlay.addEventListener('dblclick', event => {
-            if (!overlay.classList.contains('r432-call-pip') || event.target.closest('button,video,a,input'))
-                return;
-            showVoiceChannelView();
-        });
-    }
     function boot() {
         installSwitcherButtons();
         ensurePlusShowcase();
-        installCallButtonOverride();
-        wrapNavigation();
-        observeCallState();
         refreshPlusShowcase();
     }
     document.addEventListener('click', event => {
@@ -81170,11 +79225,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 
 <style id="orbyte-2027-friends-refresh">
 .friends-home {max-width:980px!important;padding:clamp(24px,4vh,48px) clamp(18px,3vw,34px) 48px!important;margin:0 auto!important}
-.friends-home-header {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 27px}
-.friends-home-header h2 {margin:8px 0 5px!important;font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.045em;line-height:1.08}
-.friends-home-header p {margin:0;color:var(--muted);font-size:15px;line-height:1.5}
-.friends-home-eyebrow {color:var(--brand);font-size:11px;font-weight:850;letter-spacing:.16em}
-.friends-home-orbit {width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--brand) 13%,var(--bg-2));color:var(--brand);font-size:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--brand) 12%,transparent)}
 .friends-home .friend-tabs {gap:8px;margin:0 0 18px;padding:4px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg-2) 82%,transparent);width:max-content;max-width:100%}
 .friends-home .friend-tabs button {padding:10px 15px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:13px;font-weight:650}
 .friends-home .friend-tabs button.active {background:var(--bg-4);border-color:var(--line);color:var(--text);box-shadow:0 2px 6px #0002}
@@ -81188,8 +79238,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 .friends-empty .btn {margin-top:7px;min-height:39px;padding-inline:15px;border-radius:11px;font-weight:700}
 @media(max-width:999px) {
   .friends-home {padding:24px 18px 34px!important}
-  .friends-home-header h2 {font-size:31px!important}
-  .friends-home-orbit {width:44px;height:44px;border-radius:14px}
   .friends-empty {min-height:230px}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -81354,7 +79402,14 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 </script>
 
 <link rel="stylesheet" href="/desktop-ui.css?v=6">
-<script src="/desktop-accent.js?v=1" defer></script>
+<link rel="stylesheet" href="/calls.css?v=1">
+<link rel="stylesheet" href="/profile-card.css?v=1">
+<link rel="stylesheet" href="/look.css?v=1">
+<link rel="stylesheet" href="/cosmetics.css?v=1">
 <script src="/desktop-ui.js?v=6" defer></script>
+<script src="/calls.js?v=1" defer></script>
+<script src="/profile-card.js?v=1" defer></script>
+<script src="/look.js?v=1" defer></script>
+<script src="/cosmetics.js?v=1" defer></script>
 </body>
 </html>

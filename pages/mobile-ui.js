@@ -103,7 +103,7 @@
         }
         box.append(grid);
       }
-      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme colour`); none.type = 'button'; none.style.justifySelf = 'start';
+      const none = el('button', 'btn secondary ou-with-icon', `${icon('rotate-ccw')}Use theme color`); none.type = 'button'; none.style.justifySelf = 'start';
       none.onclick = () => save({ type:'theme' });
       box.append(none); draw();
     };
@@ -111,22 +111,14 @@
     return box;
   }
   paint();
-  const appearance = $('#themeGrid');
-  if (appearance) {
-    const card = el('div', 'wallpaper-card', '<h3 style="margin-top:0">Background</h3>'); card.id = 'ouBackgroundCard';
-    card.append(picker()); appearance.after(card);
-  }
+  window.OrbyteBackground = { picker };
   // Asked once per browser session until the person makes a choice.
   function prompt() {
     const app = $('#app');
     if (read() || store('orbyte_bg_prompted', undefined, sessionStorage) || store('orbyte_wallpaper_v1')?.includes('"source":"') || app.classList.contains('hidden')) return;
     if ($$('.overlay').some(o => !o.classList.contains('hidden'))) return;
     store('orbyte_bg_prompted', '1', sessionStorage);
-    const o = el('div', 'overlay ou-prompt', '<section class="modal" role="dialog" aria-modal="true" aria-label="Choose your background"><h2>Make it yours</h2><p>Pick a background. You can change it later in Settings, Appearance.</p></section>');
-    const m = o.firstChild; m.append(picker());
-    const foot = el('footer', '', `<button type="button" class="btn secondary">Not now</button><button type="button" class="btn ou-with-icon">${icon('check')}Done</button>`);
-    $$('button', foot).forEach(b => b.onclick = () => o.remove());
-    m.append(foot); document.body.append(o); draw();
+window.OrbyteLook?.open(true);
   }
 
   /* ---------- Status ---------- */
@@ -437,7 +429,7 @@
   };
 
   const TILES = {
-    accountPage:['user-round','#0068d6'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'], performancePage:['gauge','#1f7a3a'],
+    accountPage:['user-round','#0068d6'], profilePage:['id-card','#7a3fd1'], wrappedPage:['sparkles','#c2185b'], appearancePage:['palette','#b85000'], performancePage:['gauge','#1f7a3a'], voicePage:['mic','#1f7a3a'],
     notificationsSettingsPage:['bell','#c93a3f'], languagePage:['languages','#0a7c86'], activityPage:['gamepad-2','#0068d6'], plusPage:['star','#7a3fd1'], giftInventoryPage:['gift','#c2185b'],
     subscriptionsPage:['credit-card','#1f7a3a'], diamondsPage:['gem','#0a7c86'], safetyPage:['shield-check','#c93a3f'], privacyPage:['lock','#5b5b63'], supportPage:['life-buoy','#0068d6'], developerPage:['code-xml','#5b5b63'],
     serverOverviewPage:['layout-dashboard','#0068d6'], serverChannelsPage:['hash','#5b5b63'], serverInvitesPage:['user-plus','#1f7a3a'], serverRolesPage:['tags','#7a3fd1'],
@@ -474,20 +466,6 @@
     const label = me.display_name || me.username || 'You';
     if (who.dataset.src !== label + (me.avatar_url || '')) { who.dataset.src = label + (me.avatar_url || ''); $('strong', who).textContent = label; $('small', who).textContent = '@' + (me.username || ''); setAvatar($('.avatar', who), me); }
   };
-
-  safely('accent', () => {
-    const KEY2 = 'orbyte_accent', COLORS = { blue:'#0068d6', violet:'#7a3fd1', pink:'#c2185b', orange:'#b85000', green:'#1f7a3a', graphite:'#5b5b63' }, root = document.documentElement;
-    const now = () => store(KEY2) || '', apply = v => { if (COLORS[v]) root.dataset.accent = v; else delete root.dataset.accent; };
-    apply(now());
-    const grid = $('#themeGrid'); if (!grid || $('.og-accents')) return;
-    const row = el('div', 'og-accents', '<span>Accent color</span>'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Accent color');
-    const sync = () => $$('button', row).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.name === now())));
-    for (const [name, color] of Object.entries(COLORS)) {
-      const b = el('button'); b.type = 'button'; b.dataset.name = name; b.style.setProperty('--dot', color); b.setAttribute('aria-label', name[0].toUpperCase() + name.slice(1));
-      b.onclick = () => { store(KEY2, now() === name ? '' : name); apply(now()); sync(); }; row.append(b);
-    }
-    sync(); grid.before(row);
-  });
 
   const set = (node, key, value) => { if (node && node[key] !== value) node[key] = value; };
   const parity = () => {
