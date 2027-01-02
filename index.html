@@ -24375,7 +24375,7 @@ function renderHome() {
     $('#channelName').textContent = 'Friends';
     $('#serverSearchBtn').classList.add('hidden');
     $('#serverGuideBtn').classList.add('hidden');
-    $('#channelKindIcon').textContent = '@';
+    $('#channelKindIcon').innerHTML = uiIcon('users');
     $('#memberList').innerHTML = '';
     setComposerAccess({
         show: false,
@@ -24393,7 +24393,10 @@ function renderFriends(tab = 'all') {
     wrap.innerHTML = '';
     const box = document.createElement('div');
     box.className = 'section-block friends-home';
-    box.innerHTML = '<header class="friends-home-header"><div><span class="friends-home-eyebrow">YOUR PEOPLE</span><h2>Friends</h2><p>Catch up with friends and keep your conversations close.</p></div><span class="friends-home-orbit" aria-hidden="true">✳</span></header>';
+    // The page name is in the header bar, so the page starts with its controls.
+    const bar = document.createElement('div');
+    bar.className = 'home-toolbar';
+    box.appendChild(bar);
     const tabs = document.createElement('div');
     tabs.className = 'friend-tabs';
     [['all', 'All'], ['incoming', `Incoming (${state.friendRequests.length})`], ['pending', `Pending (${state.sentFriendRequests.length})`]].forEach(([id, label]) => {
@@ -24403,7 +24406,7 @@ function renderFriends(tab = 'all') {
         b.onclick = () => renderFriends(id);
         tabs.appendChild(b);
     });
-    box.appendChild(tabs);
+    bar.appendChild(tabs);
     const qa = document.createElement('div');
     qa.className = 'quick-actions';
     const add = document.createElement('button');
@@ -24411,13 +24414,13 @@ function renderFriends(tab = 'all') {
     add.textContent = 'Add friend';
     add.onclick = () => $('#addFriendOverlay').classList.remove('hidden');
     qa.appendChild(add);
-    box.appendChild(qa);
+    bar.appendChild(qa);
     const list = tab === 'incoming' ? state.friendRequests : tab === 'pending' ? state.sentFriendRequests : state.friends;
     if (!list.length) {
         const e = document.createElement('div');
         e.className = 'empty friends-empty';
         if (tab === 'all') {
-            e.innerHTML = '<span class="friends-empty-icon" aria-hidden="true"><i data-lucide="users" class="lucide-ui-icon"></i></span><strong>Your people will show up here</strong><span>Add a friend to start a conversation and see them in this space.</span><button class="btn" type="button">Find a friend</button>';
+            e.innerHTML = '<span class="friends-empty-icon" aria-hidden="true"><i data-lucide="users" class="lucide-ui-icon"></i></span><strong>No friends yet</strong><span>Add a friend to start a conversation.</span><button class="btn" type="button">Find a friend</button>';
             e.querySelector('button').onclick = () => $('#addFriendOverlay').classList.remove('hidden');
         } else {
             e.textContent = tab === 'incoming' ? 'No incoming requests.' : 'No pending requests.';
@@ -24464,7 +24467,7 @@ function friendCard(u, isRequest, isPending = false) {
     }
     else {
         const message = document.createElement('button');
-        message.className = 'btn small';
+        message.className = 'btn secondary small';
         message.textContent = 'Message';
         message.onclick = async () => {
             const x = await api('/api/dms', {
@@ -24493,7 +24496,7 @@ function friendCard(u, isRequest, isPending = false) {
             toast('Friend removed');
         };
         const block = document.createElement('button');
-        block.className = 'btn danger small';
+        block.className = 'btn secondary small is-danger';
         block.textContent = 'Block';
         block.onclick = async () => {
             if (!(await uiConfirm(`Block ${u.display_name}?`, {
@@ -30514,9 +30517,9 @@ else {
         wrap.innerHTML = '';
         const box = document.createElement('div');
         box.className = 'section-block';
-        box.innerHTML = `<h2>Message Requests</h2><p class="help">Messages that need approval appear here. Ignored requests can return if the sender messages you again.</p>`;
+        box.innerHTML = '';
         if (!state.messageRequests.length)
-            box.innerHTML += '<div class="empty">No message requests.</div>';
+            box.innerHTML += '<div class="empty">No message requests. Messages from people you don’t know appear here.</div>';
         for (const request of state.messageRequests) {
             const card = document.createElement('article');
             card.className = 'message-request-card';
@@ -43410,9 +43413,8 @@ html[data-theme="light"] #profileOverlay .orbyte-social-profile .orbyte-post-car
         if (!wrap)
             return;
         wrap.innerHTML = `<section class="orbyte-desktop-feed-page">
-      <header class="orbyte-desktop-feed-header"><div><h2>Feed</h2><p>Posts from friends, followed channel messages, stories, and 12-hour server recaps.</p></div><span class="spacer"></span><button type="button" id="orbyteDesktopFeedRefresh">Refresh</button></header>
-      <form class="orbyte-desktop-composer" id="orbyteDesktopTextPostForm"><textarea name="content" maxlength="2000" placeholder="Share a text post with your friends…" required></textarea><div class="orbyte-desktop-composer-options"><select name="visibility" id="orbyteDesktopPostVisibility"><option value="everyone">Everyone</option><option value="friends" selected>Friends</option><option value="selected">Selected users</option></select><input class="hidden" type="text" name="allowed_users" id="orbyteDesktopAllowedUsers" placeholder="Selected usernames or user IDs, separated by commas"></div><div class="orbyte-desktop-composer-footer"><span>Text posts can be published from desktop.</span><span class="spacer"></span><button class="secondary" type="button" id="orbyteDesktopMediaPost">Add media</button><button type="submit">Post</button></div></form>
-      <div class="orbyte-desktop-feed-tools"><button type="button" id="orbyteDesktopFeedFollowing">Following</button></div>
+      <div class="home-toolbar"><button type="button" class="btn secondary" id="orbyteDesktopFeedFollowing">Following</button><button type="button" class="btn secondary" id="orbyteDesktopFeedRefresh">Refresh</button></div>
+      <form class="orbyte-desktop-composer" id="orbyteDesktopTextPostForm"><textarea name="content" maxlength="2000" placeholder="Share a text post with your friends…" required></textarea><div class="orbyte-desktop-composer-options"><select name="visibility" id="orbyteDesktopPostVisibility"><option value="everyone">Everyone</option><option value="friends" selected>Friends</option><option value="selected">Selected users</option></select><input class="hidden" type="text" name="allowed_users" id="orbyteDesktopAllowedUsers" placeholder="Selected usernames or user IDs, separated by commas"></div><div class="orbyte-desktop-composer-footer"><span></span><span class="spacer"></span><button class="secondary" type="button" id="orbyteDesktopMediaPost">Add media</button><button type="submit">Post</button></div></form>
       <div id="orbyteFeedContent"><div class="orbyte-feed-loading">Loading your feed…</div></div>
     </section>`;
         $('#orbyteDesktopFeedRefresh')?.addEventListener('click', () => loadFeed(true));
@@ -66531,25 +66533,21 @@ html[data-orbyte-client="mobile"] .r188-section-title {
         const expiry = active && data.plus?.expires_at ? fmt(data.plus.expires_at) : '';
         const started = active && data.plus?.started_at ? fmt(data.plus.started_at) : '';
         const reward = active && data.monthly_reward?.next_at ? fmt(data.monthly_reward.next_at) : '';
-        const statusLabel = trial ? 'FREE TRIAL ACTIVE' : active ? 'PLUS ACTIVE' : pendingTrial ? 'FREE TRIAL READY' : 'ORBYTE PLUS';
-        const title = active ? 'WELCOME TO YOUR PLUS HOME' : pendingTrial ? 'YOUR FREE TRIAL IS READY' : 'MAKE ORBYTE YOURS';
+        const statusLabel = trial ? 'Free trial' : active ? 'Active' : pendingTrial ? 'Free trial' : 'Orbyte Plus';
+        const title = active ? 'Your Plus is active' : pendingTrial ? 'Your free trial is ready' : 'Get more out of Orbyte';
         const subtitle = active
             ? (diamondWeek ? 'Your 7-day Diamond Plus pass is active. Plus limits and customization are unlocked; the monthly 50-Diamond subscription reward is not included with this pass.' : 'Your Plus extras are unlocked. Customize Orbyte, share more, and keep your monthly perks in one place.')
             : (pendingTrial ? `You have an unclaimed ${pendingTrial.duration_label || 'free'} Orbyte Plus trial. It starts only when you claim it.` : 'Support Orbyte and unlock bigger uploads, advanced themes, more Diamonds, and other account extras.');
         host.innerHTML = `<section class="r188-plus-page">
       <section class="r188-plus-hero">
-        <span class="r188-float plus"><img src="/assets/badges/plus.png" alt=""></span>
-        <span class="r188-float diamond">💎</span>
-        <span class="r188-float gift">🎁</span>
-        <span class="r188-float spark">✦</span>
         <div class="r188-plus-hero-content">
           <span class="r188-plus-status">${statusLabel}</span>
           <h1 class="r188-plus-title">${title}</h1>
           <p class="r188-plus-subtitle">${subtitle}</p>
           <div class="r188-plus-hero-actions">
             ${active
-            ? '<button class="btn" type="button" data-r167-plus-buy="gift">🎁 Gift Plus</button><button class="btn secondary" type="button" data-r167-plus-buy="self">Extend Plus</button>'
-            : (pendingTrial ? `<button class="btn r1993-claim-trial" type="button" id="r1993ClaimTrial">✦ Claim ${esc(pendingTrial.duration_label || 'Free Trial')}</button><button class="btn secondary" type="button" data-r167-plus-buy="self">See paid plans</button><button class="btn secondary r1992-week-quick" type="button" data-r1992-week-pass>◆ 7 days · 10</button>` : '<button class="btn" type="button" data-r167-plus-buy="self">Get Plus</button><button class="btn secondary r1992-week-quick" type="button" data-r1992-week-pass>◆ 7 days · 10</button><button class="btn secondary" type="button" data-r167-plus-buy="gift">🎁 Gift Plus</button>')}
+            ? '<button class="btn" type="button" data-r167-plus-buy="gift"><i data-lucide="gift" class="lucide-ui-icon" aria-hidden="true"></i>Gift Plus</button><button class="btn secondary" type="button" data-r167-plus-buy="self">Extend Plus</button>'
+            : (pendingTrial ? `<button class="btn r1993-claim-trial" type="button" id="r1993ClaimTrial"><i data-lucide="sparkles" class="lucide-ui-icon" aria-hidden="true"></i>Claim ${esc(pendingTrial.duration_label || 'Free Trial')}</button><button class="btn secondary" type="button" data-r167-plus-buy="self">See paid plans</button><button class="btn secondary r1992-week-quick" type="button" data-r1992-week-pass><i data-lucide="gem" class="lucide-ui-icon" aria-hidden="true"></i>7 days · 10</button>` : '<button class="btn" type="button" data-r167-plus-buy="self">Get Plus</button><button class="btn secondary r1992-week-quick" type="button" data-r1992-week-pass><i data-lucide="gem" class="lucide-ui-icon" aria-hidden="true"></i>7 days · 10</button><button class="btn secondary" type="button" data-r167-plus-buy="gift"><i data-lucide="gift" class="lucide-ui-icon" aria-hidden="true"></i>Gift Plus</button>')}
           </div>
           <div class="r188-plus-meta">
             ${active
@@ -66561,42 +66559,38 @@ html[data-orbyte-client="mobile"] .r188-section-title {
 
       <div class="r188-plus-body">
         ${!active && pendingTrial ? `<section class="r1993-trial-home-card"><div><span>FREE TRIAL</span><strong>${esc(pendingTrial.duration_label || 'Orbyte Plus trial')}</strong><p>No payment method is needed. Your trial starts when you claim it.</p></div><button class="btn r1993-claim-trial" type="button" data-r1993-claim-trial>Claim now</button></section>` : ''}
-        <h2 class="r188-section-title">${active ? "WHAT YOU'VE GOT" : "WHAT'S INCLUDED"}</h2>
+        <h2 class="r188-section-title">What’s included</h2>
 
         <div class="r188-feature-grid">
           <article class="r188-feature-card">
-            <div class="r188-feature-visual">
-              <span class="r188-new">NEW</span>
-              ${screenArt()}
-              ${started ? `<span class="r188-since">Subscriber since ${esc(started)}</span>` : ''}
-            </div>
+            <span class="r188-feature-icon"><i data-lucide="monitor-up" class="lucide-ui-icon" aria-hidden="true"></i></span>
             <div class="r188-feature-copy"><strong>No Limit Screensharing</strong><p>Plus removes Orbyte's normal 1080p / 45 fps screen-share cap.</p></div>
           </article>
 
           <article class="r188-feature-card">
-            <div class="r188-feature-visual"><div class="r188-art-badge"><img src="/assets/badges/plus.png" alt=""></div></div>
+            <span class="r188-feature-icon"><i data-lucide="badge-check" class="lucide-ui-icon" aria-hidden="true"></i></span>
             <div class="r188-feature-copy"><strong>An Exclusive Badge</strong><p>Stand out with the Orbyte Plus subscriber badge on your profile.</p></div>
           </article>
 
           <article class="r188-feature-card">
-            <div class="r188-feature-visual">${uploadArt()}</div>
+            <span class="r188-feature-icon"><i data-lucide="upload" class="lucide-ui-icon" aria-hidden="true"></i></span>
             <div class="r188-feature-copy"><strong>50 MB Uploads</strong><p>Upload files up to 50 MB instead of the standard 25 MB limit.</p></div>
           </article>
 
           <article class="r188-feature-card">
-            <div class="r188-feature-visual"><div class="r188-theme-art"><div class="r188-theme-window"></div><div class="r188-theme-picker"></div></div></div>
+            <span class="r188-feature-icon"><i data-lucide="palette" class="lucide-ui-icon" aria-hidden="true"></i></span>
             <div class="r188-feature-copy"><strong>Color Themes</strong><p>Create your own multi-color theme and unlock additional customization.</p></div>
           </article>
 
           <article class="r188-feature-card">
-            <div class="r188-feature-visual">${diamondArt()}</div>
+            <span class="r188-feature-icon"><i data-lucide="gem" class="lucide-ui-icon" aria-hidden="true"></i></span>
             <div class="r188-feature-copy"><strong>Monthly Diamonds</strong><p>${diamondWeek ? 'The 50-Diamond monthly grant is included with subscription plans, not the 7-day Diamond pass.' : 'Receive 50 Diamonds for each active subscription month and a larger invite reward.'}</p></div>
           </article>
         </div>
 
         <section class="r198-plus-compare" aria-label="Free and Plus feature comparison">
           <div class="r198-plus-compare-head">
-            <div><span class="r198-plus-eyebrow">FEATURE CHART</span><h2>Free vs Plus</h2><p>Core Orbyte stays free. Plus adds higher limits and deeper customization.</p></div>
+            <div><h2>Free vs Plus</h2><p>Core Orbyte stays free. Plus adds higher limits and deeper customization.</p></div>
             <div class="r198-plus-plan-head"><span>Free</span><strong>Plus</strong></div>
           </div>
           <div class="r198-plus-chart">
@@ -82690,7 +82684,7 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
       wrap.innerHTML = `<section class="section-block mail-studio"><button class="btn secondary small" data-mail-back>← Email</button><h2>Compose email</h2><p class="help">From ${escape(mailbox?.alias || 'your Orbyte address')}</p><form data-mail-compose><div class="mail-fields"><label>To<input class="field" name="to" type="email" placeholder="name@example.com" required></label><label>Subject<input class="field" name="subject" maxlength="180" placeholder="What’s this about?" required></label></div><div class="mail-editor-shell"><div class="mail-toolbar" role="toolbar" aria-label="Email formatting"><button type="button" data-mail-cmd="undo" title="Undo">↶</button><button type="button" data-mail-cmd="redo" title="Redo">↷</button><select data-mail-block aria-label="Text style"><option value="p">Paragraph</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="blockquote">Quote</option></select><button type="button" data-mail-cmd="bold"><b>B</b></button><button type="button" data-mail-cmd="italic"><i>I</i></button><button type="button" data-mail-cmd="underline"><u>U</u></button><button type="button" data-mail-cmd="insertUnorderedList">• List</button><button type="button" data-mail-cmd="insertOrderedList">1. List</button><button type="button" data-mail-cmd="justifyLeft" title="Align left">≡</button><button type="button" data-mail-cmd="justifyCenter" title="Center">☷</button><label class="mail-toolbar" style="padding:0;border:0">Color <input type="color" data-mail-color value="#2638a8" aria-label="Text color"></label><button type="button" data-mail-link>🔗 Link</button><button type="button" data-mail-image>▧ Image</button><button type="button" data-mail-preview>Preview</button><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-mail-file hidden></div><div class="mail-editor" data-mail-editor contenteditable="true" role="textbox" aria-label="Email message" aria-multiline="true"></div><div class="mail-preview" data-mail-preview-pane hidden></div></div><div class="mail-actions"><span class="mail-hint">Images up to 10 MB · PNG, JPEG, WebP or GIF</span><button class="btn" ${mailboxBusy?'disabled':''}>${mailboxBusy?'Sending…':'Send email'}</button></div><p class="help">Official emails are only kyrri@orbyte.fun and noreply@orbyte.fun. All other Orbyte addresses are user-created.</p>${mailboxError?`<p class="error">${escape(mailboxError)}</p>`:''}</form></section>`; return;
     }
     const items = mailbox?.[mailboxTab] || [];
-    wrap.innerHTML = `<section class="section-block"><h2>Email</h2>${mailbox?.alias?`<p class="help">Your address: <strong>${escape(mailbox.alias)}</strong></p>`:`<p class="help">Create a unique @orbyte.fun address. Only kyrri@orbyte.fun and noreply@orbyte.fun are official Orbyte email addresses.</p><form data-mail-alias><label>Choose your address</label><div class="row"><input class="field" name="address" minlength="2" maxlength="64" required placeholder="yourname"><strong>@orbyte.fun</strong></div><button class="btn" ${mailboxBusy?'disabled':''}>${mailboxBusy?'Creating…':'Create email'}</button>${mailboxError?`<p class="error">${escape(mailboxError)}</p>`:''}</form>`}${mailbox?.alias?`<div class="friend-tabs"><button data-mail-tab="inbox" class="${mailboxTab==='inbox'?'active':''}">Inbox</button><button data-mail-tab="sent" class="${mailboxTab==='sent'?'active':''}">Sent</button><button class="btn" data-mail-compose-open>Compose</button>${mailboxTab==='sent'?'<button class="btn secondary small" data-mail-status-refresh title="Refresh provider delivery status">↻ Status</button>':''}</div>`:''}${mailboxBusy?'<div class="empty">Loading email…</div>':items.map(item=>{const status=mailboxTab==='sent'&&item.recipient_user_id==null?mailboxStatuses[item.id]?.state:'';const label=status?({accepted:'Accepted by provider',sent:'Sent',delivered:'Delivered',delivery_delayed:'Delivery delayed',bounced:'Bounced',suppressed:'Suppressed',complained:'Marked as spam',opened:'Opened',clicked:'Link opened'})[status]||status.replace(/_/g,' '):'';return `<button class="channel" style="width:100%;text-align:left" data-mail-open="${escape(item.id)}"><strong>${escape(mailboxTab==='sent'?item.recipient_address:item.sender_address)}</strong><span> · ${escape(item.subject)}</span>${label?`<span class="mail-delivery-state mail-state-${escape(status)}"> · ${escape(label)}</span>`:''}<div class="help">${escape(item.preview||'')}</div></button>`}).join('')|| (mailbox?.alias?'<div class="empty">No email here yet.</div>':'')}${mailbox?.inbound_configured===false?'<p class="help">External incoming mail setup is pending. Orbyte-to-Orbyte email is available now.</p>':''}</section>`;
+    wrap.innerHTML = `<section class="section-block">${mailbox?.alias?`<p class="help">Your address: <strong>${escape(mailbox.alias)}</strong></p>`:`<p class="help">Create a unique @orbyte.fun address. Only kyrri@orbyte.fun and noreply@orbyte.fun are official Orbyte email addresses.</p><form data-mail-alias><label>Choose your address</label><div class="row"><input class="field" name="address" minlength="2" maxlength="64" required placeholder="yourname"><strong>@orbyte.fun</strong></div><button class="btn" ${mailboxBusy?'disabled':''}>${mailboxBusy?'Creating…':'Create email'}</button>${mailboxError?`<p class="error">${escape(mailboxError)}</p>`:''}</form>`}${mailbox?.alias?`<div class="friend-tabs"><button data-mail-tab="inbox" class="${mailboxTab==='inbox'?'active':''}">Inbox</button><button data-mail-tab="sent" class="${mailboxTab==='sent'?'active':''}">Sent</button><button class="btn" data-mail-compose-open>Compose</button>${mailboxTab==='sent'?'<button class="btn secondary small" data-mail-status-refresh title="Refresh provider delivery status">↻ Status</button>':''}</div>`:''}${mailboxBusy?'<div class="empty">Loading email…</div>':items.map(item=>{const status=mailboxTab==='sent'&&item.recipient_user_id==null?mailboxStatuses[item.id]?.state:'';const label=status?({accepted:'Accepted by provider',sent:'Sent',delivered:'Delivered',delivery_delayed:'Delivery delayed',bounced:'Bounced',suppressed:'Suppressed',complained:'Marked as spam',opened:'Opened',clicked:'Link opened'})[status]||status.replace(/_/g,' '):'';return `<button class="channel" style="width:100%;text-align:left" data-mail-open="${escape(item.id)}"><strong>${escape(mailboxTab==='sent'?item.recipient_address:item.sender_address)}</strong><span> · ${escape(item.subject)}</span>${label?`<span class="mail-delivery-state mail-state-${escape(status)}"> · ${escape(label)}</span>`:''}<div class="help">${escape(item.preview||'')}</div></button>`}).join('')|| (mailbox?.alias?'<div class="empty">No email here yet.</div>':'')}${mailbox?.inbound_configured===false?'<p class="help">External incoming mail setup is pending. Orbyte-to-Orbyte email is available now.</p>':''}</section>`;
   }
   let mailSavedRange = null;
   document.addEventListener('click', async event => {
@@ -82969,8 +82963,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
-<link rel="stylesheet" href="/desktop-ui.css?v=4">
+<link rel="stylesheet" href="/desktop-ui.css?v=5">
 <script src="/desktop-accent.js?v=1" defer></script>
-<script src="/desktop-ui.js?v=4" defer></script>
+<script src="/desktop-ui.js?v=5" defer></script>
 </body>
 </html>
