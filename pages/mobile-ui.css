@@ -17,14 +17,7 @@ html:root .ou-swatches button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--
 .ou-actions { display:flex; gap:8px; margin-top:14px; }
 html:root[data-orbyte-client] .ou-actions > .btn { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:38px; border-radius:11px; }
 .ou-actions svg { width:16px; height:16px; }
-html:root[data-orbyte-client] .profile-card.ou-profile.ou-themed { background:linear-gradient(var(--ou-angle), color-mix(in srgb,var(--ou-p1) 42%,var(--og-sheet,#1f2024)), color-mix(in srgb,var(--ou-p2) 42%,var(--og-sheet,#1f2024))) !important; }
-html:root[data-orbyte-client] .ou-themed .profile-avatar { border-color:color-mix(in srgb,var(--ou-p1) 55%,var(--og-sheet,#1f2024)) !important; }
-.ou-faces { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
-.ou-faces .avatar { width:32px !important; height:32px !important; font-size:12px; }
-html:root[data-orbyte-client] .ou-profile .profile-badge img.badge-missing { display:none !important; }
 .ou-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badges { margin:0; gap:4px; }
-html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:inline-grid; width:24px; height:24px; padding:0; background:none; }
 .ou-status-pick { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
 html:root[data-orbyte-client] .ou-status-pick button { display:flex; align-items:center; gap:8px; width:auto; min-height:34px; padding:0 10px; border:0; border-radius:10px; background:var(--og-hover); color:var(--text); font-size:12px; text-align:left; cursor:pointer; }
 html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--brand); }
@@ -58,13 +51,6 @@ html:root[data-orbyte-client] .ou-badge:has(.ou-morph.no) { background:#d93a3e !
 .ou-skel b { height:11px; width:min(62%,420px); }
 .ou-skel b:first-child { width:110px; }
 .ou-skel > div:nth-child(3n) b:last-child { width:min(40%,280px); }
-.ou-skel-list { gap:10px; padding:12px 10px; }
-.ou-skel-list i { width:26px; height:26px; flex-basis:26px; }
-.ou-skel-list b:first-child { display:none; }
-.ou-skel-list b { width:70%; }
-.ou-skel-profile { padding:16px 0 0; gap:12px; }
-.ou-skel-profile i { display:none; }
-.ou-skel-profile b { width:80%; }
 @keyframes ou-shimmer { from { background-position:100% 0 } to { background-position:0 0 } }
 @media (prefers-reduced-motion:reduce) { .ou-skel i, .ou-skel b { animation:none; } }
 
@@ -87,7 +73,7 @@ html[data-orbyte-client="mobile"] .ou-prompt .modal { width:100%; max-width:560p
 @keyframes ou-sheet-up { from { transform:translateY(100%) } }
 #ouBackdrop { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
 #ouBackdrop i, #ouBackdrop b { position:absolute; inset:0; background:center/cover; } #ouBackdrop b { background:#000; }
-html:has(body.ou-backdrop) { background:var(--bg-1) !important; }
+html.ou-backdrop-on { background:var(--bg-1) !important; }
 html[data-orbyte-client="mobile"] body.ou-backdrop { background:transparent !important; isolation:isolate; }
 html[data-orbyte-client="mobile"] body.ou-backdrop :is(#app,.app-shell,.main,.chat-panel,.messages,.channel-scroll,.mobile-page) { background:transparent !important; }
 
@@ -266,7 +252,6 @@ html[data-orbyte-client="mobile"]:not(#_#_) #ouScrim { position:fixed; inset:0; 
 @keyframes ou-fade-in { from { opacity:0 } }
 
 /* Profiles: the desktop card on both the You page and the pop-up */
-html[data-orbyte-client="mobile"]:not(#_#_) .ou-seat { --p1:var(--ou-p1,#4e65f6); --p2:var(--ou-p2,#3b3f8f); }
 html[data-orbyte-client="mobile"]:not(#_#_) body #mobileYouScroll { padding:10px 10px calc(14px + env(safe-area-inset-bottom)) !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) #orbyteMobilePresenceButton { display:none !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) .ou-card { display:block; border-radius:22px; overflow:hidden; background:linear-gradient(var(--ou-angle,135deg),color-mix(in srgb,var(--ou-p1,#4e65f6) 42%,var(--bg-2)),color-mix(in srgb,var(--ou-p2,#3b3f8f) 42%,var(--bg-2))); padding:6px; }
@@ -390,8 +375,7 @@ html[data-orbyte-client="mobile"]:not(#_#_) body #mobileMessagesScroll, html[dat
 html[data-orbyte-client="mobile"]:not(#_#_) body #mobileMessagesScroll { padding:8px 10px calc(14px + env(safe-area-inset-bottom)) !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body :has(> .mobile-you-avatar):not(#_) { overflow:visible !important; }
 /* Settings sit straight on the backdrop, so the app behind steps aside */
-html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #settingsOverlay:not(.hidden)) #app, html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #serverSettingsOverlay:not(.hidden)) #app { visibility:hidden !important; }
-html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #settingsOverlay:not(.hidden)) #app *, html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #serverSettingsOverlay:not(.hidden)) #app * { visibility:hidden !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-full-page #app, html[data-orbyte-client="mobile"]:not(#_#_) body.ou-full-page #app :is(.mobile-root-page,.mobile-page,.mobile-bottom-nav,.guild-rail,.channel-panel,.chat-panel,.member-panel) { visibility:hidden !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body.ou-backdrop :is(#settingsOverlay,#serverSettingsOverlay) .modal.wide { background:var(--og-sidebar) !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-content { margin-top:10px !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard :is(.orbyte-r40-tabs,[data-profile-panel]) { border:0 !important; background:none !important; box-shadow:none !important; }
@@ -424,7 +408,6 @@ html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .mobile-header-avata
 html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-dm) .chat-head .mobile-header-avatar { display:none !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-root-page,.channel-panel,.guild-rail,.chat-panel) { border-radius:0 !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body #channelList > .empty, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-empty-state, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-empty-state > * { border:0 !important; background:none !important; box-shadow:none !important; }
-html[data-orbyte-client="mobile"]:not(#_#_) body.ou-feed .guild-rail #ouHome { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 45%,transparent) !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body #orbyteFeedPage :is(button:not(.mobile-circle-button):not(.head-btn)) { border-radius:10px !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message, html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message.mine { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; align-self:stretch !important; box-sizing:border-box !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .mobile-header-avatar { min-width:0 !important; min-height:0 !important; max-width:32px !important; max-height:32px !important; }
@@ -446,3 +429,14 @@ html[data-orbyte-client="mobile"]:not(#_#_) #messages > .message-day-separator {
 /* A full chat must scroll, never squeeze its messages on top of each other */
 html[data-orbyte-client="mobile"]:not(#_#_) #messages > * { flex-shrink:0 !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) #messages .message > .message-body { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+
+/* ---------- Calls: whole pictures, and a shared screen gets the room ---------- */
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants.call-grid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) !important; grid-auto-rows:auto !important; align-content:center !important; gap:12px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants > .call-tile { position:relative; width:100% !important; height:auto !important; min-height:0 !important; aspect-ratio:16 / 9 !important; border-radius:16px !important; overflow:hidden; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants > .call-tile > video { position:absolute; inset:0; width:100% !important; height:100% !important; object-fit:cover !important; background:#000; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-self-camera > video { transform:scaleX(-1); }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants > .call-tile.has-video > .call-avatar { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants.has-screen { display:flex !important; flex-wrap:wrap; justify-content:center !important; align-content:center !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile { flex:0 0 150px; width:auto !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile.is-screen { order:-1; flex-basis:100%;  }
+html[data-orbyte-client="mobile"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-screen > video { object-fit:contain !important; }

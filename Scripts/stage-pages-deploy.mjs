@@ -1,5 +1,6 @@
 import { cp, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { packClient } from './pack-client.mjs';
 
 const root = process.cwd();
 const source = path.resolve(root, 'pages');
@@ -43,6 +44,8 @@ await cp(path.resolve(root, 'index.html'), path.join(destination, 'index.html'))
 // The maintained mobile web shell also lives at the repository root. Overlay
 // it into the Pages artifact so `/mobile` can serve its current source.
 await cp(path.resolve(root, 'mobile.html'), path.join(destination, 'mobile.html'));
+// Move their styles and scripts to fingerprinted files that browsers can keep between visits.
+for (const page of ['index.html', 'mobile.html']) await packClient({ root, destination, page });
 await cp(path.resolve(root, 'sw.js'), path.join(destination, 'sw.js'));
 
 console.log(destination);

@@ -25,29 +25,8 @@
   Permissions-Policy: geolocation=(self), payment=*, usb=(), serial=()
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
-/orbyte-echoes.css
+/assets/app/*
   Cache-Control: public, max-age=31536000, immutable
 
-/orbyte-echoes.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-social.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-social.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-profile-import.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-core-js.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-features-js.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-account-js.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/orbyte-runtime-js.js
-  Cache-Control: public, max-age=31536000, immutable
+/assets/backdrops/*
+  Cache-Control: public, max-age=604800
