@@ -14519,7 +14519,7 @@ void 0;
         <main id="publicHome" class="public-home" aria-labelledby="publicHomeTitle">
             <header class="public-home-nav">
                 <a class="public-home-brand" href="/" aria-label="Orbyte home"><img src="/assets/icon.png" alt=""><strong>Orbyte</strong></a>
-                <div class="public-home-actions"><button id="publicLoginBtn" class="home-login" type="button">Log in</button><button id="publicSignupBtn" class="home-signup" type="button">Create account</button></div>
+                <div class="public-home-actions"><a class="home-app" href="https://download.orbyte.fun/">Get the app</a><button id="publicLoginBtn" class="home-login" type="button">Log in</button><button id="publicSignupBtn" class="home-signup" type="button">Create account</button></div>
             </header>
             <section class="public-home-hero">
                 <div class="public-home-copy">
@@ -50457,6 +50457,9 @@ body.orbyte-fast-typing .settings-page {
   .public-home-actions button:active,.public-home-cta button:active {transform:scale(.98)}
   .home-login {border:1px solid #ffffff25;background:#ffffff09;color:#eef0f6}
   .home-login:hover {background:#ffffff12;border-color:#ffffff3d}
+  .home-app {align-self:center;margin-right:12px;color:#c9ccd6;font-size:15px;font-weight:600;text-decoration:none}
+  .home-app:hover {color:#fff}
+  @media(max-width:560px){.home-app{display:none}}
   .home-signup {display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #8894ff;background:linear-gradient(135deg,#6577ff,#5268ed);color:white;box-shadow:0 8px 26px #5268ed3c}
   .home-signup:hover {filter:brightness(1.08)}
   .home-signup .lucide-ui-icon {width:16px;height:16px}
@@ -52146,7 +52149,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
 </script>
 
 
-<script src="/push.js?v=1"></script>
+<script src="/push.js?v=2"></script>
 <script>
 (() => {
     'use strict';

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self'">
+<title>Share your screen</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #1c1c1e; color: #f5f5f7; font: 14px/1.4 -apple-system, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  header { padding: 20px 20px 12px; }
+  h1 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+  #tabs { display: inline-flex; padding: 2px; border-radius: 9px; background: #2c2c2e; }
+  button { font: inherit; color: inherit; border: 0; cursor: default; }
+  button:focus-visible, label:focus-within { outline: 2px solid #4da3ff; outline-offset: 2px; }
+  #tabs button { padding: 5px 16px; border-radius: 7px; background: none; font-size: 13px; }
+  #tabs [aria-selected="true"] { background: #48484a; }
+  #list { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-content: start; gap: 12px; padding: 4px 20px 20px; }
+  .source { padding: 8px; border-radius: 12px; background: #2c2c2e; text-align: left; }
+  .source:hover { background: #3a3a3c; }
+  .source[aria-pressed="true"] { box-shadow: 0 0 0 2px #0a84ff; }
+  .source img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 7px; background: #111; }
+  .source span { display: block; margin: 8px 2px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  #empty { grid-column: 1 / -1; padding: 48px 20px; text-align: center; color: #a1a1a6; }
+  footer { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid #38383a; }
+  label { display: flex; align-items: center; gap: 8px; border-radius: 4px; font-size: 13px; color: #d1d1d6; }
+  label[hidden] { display: none; }
+  footer .action { height: 34px; padding: 0 16px; border-radius: 9px; background: #3a3a3c; font-weight: 500; }
+  #cancel { margin-left: auto; }
+  #share { background: #0067d9; }
+  #share:disabled { opacity: .45; }
+</style>
+<body>
+  <header>
+    <h1>Share your screen</h1>
+    <div id="tabs" role="tablist"><button role="tab" data-kind="screen" aria-selected="true">Screens</button><button role="tab" data-kind="window" aria-selected="false">Windows</button></div>
+  </header>
+  <main id="list"><p id="empty">Looking for screens and windows…</p></main>
+  <footer>
+    <label id="sound" hidden><input type="checkbox"> Share computer sound, including this call</label>
+    <button class="action" id="cancel">Cancel</button>
+    <button class="action" id="share" disabled>Share</button>
+  </footer>
+  <script src="picker.js"></script>
+</body>
+</html>

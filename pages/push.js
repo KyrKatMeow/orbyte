@@ -2,7 +2,8 @@
    iPhone and iPad only allow them in the installed app, so Safari there gets the steps to install it. */
 (() => {
   'use strict';
-  if (window.OrbyteWebPush) return;
+  // The app for Mac and Windows shows notifications itself.
+  if (window.OrbyteWebPush || window.OrbyteDesktop) return;
   const KEY = 'orbyte.web.push.token.v1', ASKED = 'orbyte.push.asked.v1';
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), phone = document.documentElement.dataset.orbyteClient === 'mobile';
   const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

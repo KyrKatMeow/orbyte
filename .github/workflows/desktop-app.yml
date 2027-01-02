@@ -1,0 +1,123 @@
+name: Build desktop app
+
+# Push to beta: builds "Orbyte Beta" and attaches it to this run.
+# Merge beta into main: builds Orbyte and publishes it to the "desktop" release, which the download page links to.
+on:
+  push:
+    branches: [beta]
+    paths: ['desktop/**', '.github/workflows/desktop-app.yml']
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orbyte-desktop-${{ github.event_name == 'pull_request' && 'release' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'beta' && github.event.pull_request.head.repo.full_name == github.repository)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, name: mac }
+          - { os: windows-latest, name: windows }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    env:
+      ORBYTE_BETA: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+      - name: Build for macOS
+        if: matrix.name == 'mac'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || unset "$name"
+          done
+          npm run dist:mac -- --publish never
+
+      - name: Build for Windows
+        if: matrix.name == 'windows'
+        run: npm run dist:win -- --publish never
+
+      - name: Start the Mac app and check it
+        if: matrix.name == 'mac'
+        run: |
+          app="$(ls -d dist/mac-arm64/*.app)"
+          codesign --verify --deep --strict "$app"
+          node scripts/check-build.cjs "$app/Contents/MacOS/$(basename "$app" .app)" dist/check.json
+
+      - name: Install the Windows app, start it and check it
+        if: matrix.name == 'windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          $run = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "The installer stopped with code $($run.ExitCode)" }
+          $app = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'Orbyte*.exe' | Select-Object -First 1
+          if (-not $app) { throw 'The app is missing after installing' }
+          node scripts/check-build.cjs $app.FullName dist/check.json
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Keep the files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbyte-${{ matrix.name }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*-Setup.exe
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml
+            desktop/dist/check.json*
+
+  publish:
+    needs: build
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Put the files in the "desktop" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./desktop/package.json').version")"
+          notes="Version $version. Download it from https://download.orbyte.fun. The files here are replaced with every new version."
+          gh release view desktop >/dev/null 2>&1 || gh release create desktop --target main --latest=false --title "Orbyte for Mac and Windows" --notes "$notes"
+          # The update feeds go last, so no installed copy looks for a file that is not there yet.
+          gh release upload desktop --clobber files/*.dmg files/*.zip files/*-Setup.exe files/*.blockmap
+          gh release upload desktop --clobber files/latest-mac.yml files/latest.yml
+          gh release edit desktop --title "Orbyte $version for Mac and Windows" --notes "$notes" --latest=false
