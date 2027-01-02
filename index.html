@@ -15274,7 +15274,7 @@ body.has-wallpaper :is(.guild-rail,.channel-panel,.member-panel,.chat-panel,.me-
 </head>
 <body>
 <script>
-window.ORBYTE_BUILD = 'orbyte-r183-feed-message-window';
+window.ORBYTE_BUILD = 'orbyte-r189-public-auth-controls-20270101';
 
 window.formatOrbyteUsername = window.formatOrbyteUsername || function formatOrbyteUsername(user) {
     const username = String(user?.username || 'user').trim() || 'user';
@@ -20324,6 +20324,9 @@ function renderGuildRail() {
 }
 
 function renderShell() {
+    const app = $('#app');
+    app.dataset.viewMode = state.mode;
+    app.dataset.homeView = state.homeView || 'friends';
     renderGuildRail();
     $('#homeBtn').classList.toggle('active', state.mode === 'home' || state.mode === 'dm');
     $('#homeBtn').classList.remove('has-unread');
@@ -21393,8 +21396,20 @@ async function loadMessages(scroll = false, expectedKey = state.viewKey) {
         const data = await api(`${path}?limit=25`);
         if (state.viewKey !== key)
             return;
-        const changed = JSON.stringify((data.messages || []).map(m => m.id)) !== JSON.stringify(state.messages.map(m => m.id));
-        state.messages = data.messages || [];
+        const incoming = Array.isArray(data.messages) ? data.messages : [];
+        const merged = new Map((state.messages || []).map(message => [String(message.id), message]));
+        for (const message of incoming) {
+            if (!message?.id)
+                continue;
+            merged.set(String(message.id), { ...(merged.get(String(message.id)) || {}), ...message });
+        }
+        const nextMessages = [...merged.values()].sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0) || String(a.id).localeCompare(String(b.id)));
+        const previousMessages = state.messages || [];
+        const changed = nextMessages.length !== previousMessages.length || nextMessages.some((message, index) => {
+            const previous = previousMessages[index];
+            return !previous || String(message.id) !== String(previous.id) || message.content !== previous.content || message.edited_at !== previous.edited_at || Boolean(message.__optimistic) !== Boolean(previous.__optimistic);
+        });
+        state.messages = nextMessages;
         if (changed)
             renderMessages(scroll);
         else if (scroll) {
@@ -21879,7 +21894,8 @@ function renderMessages(scroll = false) {
     const welcomeText = document.createElement('p');
     welcomeText.textContent = state.mode === 'dm' ? 'This is the beginning of your direct-message history.' : 'This is the start of the channel.';
     welcome.append(welcomeIcon, welcomeTitle, welcomeText);
-    fragment.appendChild(welcome);
+    if (!state.messages.length)
+        fragment.appendChild(welcome);
     let previous = null;
     let previousDay = '';
     state.messages.forEach(message => {
@@ -21930,9 +21946,7 @@ async function toggleReaction(message, emoji) {
                 emoji
             }
         });
-        const data = await api(dm ? `/api/dms/${encodeURIComponent(state.dmId)}/messages` : `/api/channels/${encodeURIComponent(state.channelId)}/messages`);
-        state.messages = data.messages || [];
-        renderMessages(false);
+        await loadMessages(false, state.viewKey);
     }
     catch (err) {
         toast(err.message);
@@ -24379,8 +24393,8 @@ function renderFriends(tab = 'all') {
     const wrap = $('#messages');
     wrap.innerHTML = '';
     const box = document.createElement('div');
-    box.className = 'section-block';
-    box.innerHTML = '<h2>Friends</h2>';
+    box.className = 'section-block friends-home';
+    box.innerHTML = '<header class="friends-home-header"><div><span class="friends-home-eyebrow">YOUR PEOPLE</span><h2>Friends</h2><p>Catch up with friends and keep your conversations close.</p></div><span class="friends-home-orbit" aria-hidden="true">✳</span></header>';
     const tabs = document.createElement('div');
     tabs.className = 'friend-tabs';
     [['all', 'All'], ['incoming', `Incoming (${state.friendRequests.length})`], ['pending', `Pending (${state.sentFriendRequests.length})`]].forEach(([id, label]) => {
@@ -24402,13 +24416,19 @@ function renderFriends(tab = 'all') {
     const list = tab === 'incoming' ? state.friendRequests : tab === 'pending' ? state.sentFriendRequests : state.friends;
     if (!list.length) {
         const e = document.createElement('div');
-        e.className = 'empty';
-        e.textContent = tab === 'all' ? 'No friends yet.' : tab === 'incoming' ? 'No incoming requests.' : 'No pending requests.';
+        e.className = 'empty friends-empty';
+        if (tab === 'all') {
+            e.innerHTML = '<span class="friends-empty-icon" aria-hidden="true"><i data-lucide="users" class="lucide-ui-icon"></i></span><strong>Your people will show up here</strong><span>Add a friend to start a conversation and see them in this space.</span><button class="btn" type="button">Find a friend</button>';
+            e.querySelector('button').onclick = () => $('#addFriendOverlay').classList.remove('hidden');
+        } else {
+            e.textContent = tab === 'incoming' ? 'No incoming requests.' : 'No pending requests.';
+        }
         box.appendChild(e);
     }
     else
         list.forEach(u => box.appendChild(friendCard(u, tab === 'incoming', tab === 'pending')));
     wrap.appendChild(box);
+    refreshLucide?.();
 }
 
 function friendCard(u, isRequest, isPending = false) {
@@ -35626,7 +35646,7 @@ body::before {
     if (window.__orbytePerformanceV1)
         return;
     window.__orbytePerformanceV1 = true;
-    const PERF_DB = 'orbyte-performance-v1', STORE = 'cache', MAX_CACHED_MESSAGES = 60, MAX_RENDERED_MESSAGES = 100;
+    const PERF_DB = 'orbyte-performance-v1', STORE = 'cache', MAX_CACHED_MESSAGES = 60, MAX_RENDERED_MESSAGES = 120;
     let perfDbPromise = null, perfSyncCursor = 0, perfCoreAt = 0, perfRealtime = null, perfRealtimeRetry = 0, perfMessageWindow = MAX_RENDERED_MESSAGES, perfMemberFrame = 0;
     const pill = document.createElement('div');
     pill.id = 'orbyteConnectionPill';
@@ -35815,12 +35835,6 @@ body::before {
         }
     } if (state.viewKey)
         scheduleMessageCache(state.viewKey, full); return result; };
-    document.querySelector('#messages')?.addEventListener('scroll', () => { const wrap = document.querySelector('#messages'); if (wrap && wrap.scrollTop < 160 && state.messages.length > perfMessageWindow) {
-        const oldHeight = wrap.scrollHeight;
-        perfMessageWindow = Math.min(state.messages.length, perfMessageWindow + 120);
-        renderMessages(false);
-        requestAnimationFrame(() => { wrap.scrollTop += wrap.scrollHeight - oldHeight; });
-    } }, { passive: true });
     const originalRenderMembers = renderMembers;
     renderMembers = function () { const list = document.querySelector('#memberList'); if (!list || !state.members?.length || state.members.length < 220)
         return originalRenderMembers(); const rowHeight = 44, viewport = Math.max(300, list.clientHeight || 600), start = Math.max(0, Math.floor(list.scrollTop / rowHeight) - 12), end = Math.min(state.members.length, start + Math.ceil(viewport / rowHeight) + 28), full = state.members, slice = full.slice(start, end); state.members = slice; const result = originalRenderMembers(); state.members = full; const top = document.createElement('div'), bottom = document.createElement('div'); top.className = bottom.className = 'orbyte-virtual-spacer'; top.style.height = `${start * rowHeight}px`; bottom.style.height = `${(full.length - end) * rowHeight}px`; list.prepend(top); list.append(bottom); return result; };
@@ -35837,9 +35851,14 @@ body::before {
     else
         body = { content, reply_to_id: replyTo?.id || null, silent: !!silent }; try {
         const data = await api(path, { method: 'POST', body });
-        const index = state.messages.findIndex(m => m.id === temp.id);
-        if (index >= 0 && data?.message)
-            state.messages.splice(index, 1, data.message);
+        if (state.viewKey !== key)
+            return true;
+        if (data?.message) {
+            const map = new Map(state.messages.filter(message => String(message.id) !== String(temp.id)).map(message => [String(message.id), message]));
+            const existing = map.get(String(data.message.id)) || {};
+            map.set(String(data.message.id), { ...existing, ...data.message });
+            state.messages = [...map.values()].sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0) || String(a.id).localeCompare(String(b.id)));
+        }
         renderMessages(true);
         publishCurrentView();
         announceSync(mode === 'dm' ? 'dm-message' : 'channel-message');
@@ -37120,7 +37139,7 @@ body::before {
     let unseenWhileScrolled = 0;
     let draftViewKey = '';
     let draftSaveTimer = 0;
-    const MESSAGE_WINDOW_INITIAL = 25;
+    const MESSAGE_WINDOW_INITIAL = 1000000;
     const MESSAGE_WINDOW_STEP = 15;
     let messageWindow = MESSAGE_WINDOW_INITIAL;
     let loadOlderFrame = 0;
@@ -37268,7 +37287,7 @@ body::before {
         const windowStart = Math.max(0, fullMessages.length - messageWindow);
         const visibleMessages = fullMessages.slice(windowStart);
         const hiddenCount = windowStart;
-        const desired = [welcome];
+        const desired = fullMessages.length ? [] : [welcome];
         if (hiddenCount > 0) {
             let older = wrap.querySelector(':scope > .orbyte-load-older');
             if (!older) {
@@ -37398,6 +37417,10 @@ body::before {
     function enhanceMessageRow(row, message) {
         if (!row || !message)
             return row;
+        if (state.me?.id && String(message.user_id) === String(state.me.id))
+            row.dataset.chatOwn = 'true';
+        else
+            delete row.dataset.chatOwn;
         row.dataset.orbyteFingerprint = fingerprint(message, row.classList.contains('grouped'));
         if (message.user_id === state.me?.id && matchMedia('(pointer:fine)').matches) {
             row.addEventListener('dblclick', event => {
@@ -37471,17 +37494,7 @@ body::before {
             setTimeout(updateJumpButton, 220);
         };
         panel.appendChild(button);
-        $q('#messages')?.addEventListener('scroll', () => {
-            updateJumpButton();
-            const wrap = $q('#messages');
-            if (!wrap || wrap.scrollTop > 120 || (state.messages || []).length <= messageWindow)
-                return;
-            cancelAnimationFrame(loadOlderFrame);
-            loadOlderFrame = requestAnimationFrame(() => {
-                messageWindow = Math.min((state.messages || []).length, messageWindow + MESSAGE_WINDOW_STEP);
-                reconcileMessages(false);
-            });
-        }, { passive: true });
+        $q('#messages')?.addEventListener('scroll', updateJumpButton, { passive: true });
     }
     function draftStorageKey(key) {
         const user = state?.me?.id || 'anonymous';
@@ -39605,7 +39618,7 @@ html[data-orbyte-client="mobile"] #legalOverlay .policy-scroll {
         if (typeof api === 'function')
             return api(path, options);
         const token = localStorage.getItem('orbyte_auth_token');
-        const response = await fetch(`https://api.orbyte.fun${path}`, {
+        const response = await fetch(`${window.ORBYTE_API_BASE || 'https://api.orbyte.fun'}${path}`, {
             method: options.method || 'GET',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: options.body ? JSON.stringify(options.body) : undefined
@@ -48231,7 +48244,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
 })();
 </script>
 
-\n<script>
+<script>
 (() => {
     const q = (s, r = document) => r.querySelector(s);
     const qa = (s, r = document) => [...r.querySelectorAll(s)];
@@ -48467,7 +48480,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
         }
     }, 80);
 })();
-</script>\n
+</script>
 <style id="orbyte-r80-login-design">
 #authScreen {
   min-height: 100vh;
@@ -48827,9 +48840,6 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
         tabs.forEach(t => t.classList.toggle('active', t.dataset.loginMethod === method));
         closeMenu();
     }
-    panels.forEach(p => p.classList.remove('r79-active-panel'));
-    showPanel('qr');
-    tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.loginMethod)));
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'r79-more-login';
@@ -48879,6 +48889,9 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
     document.addEventListener('keydown', e => { if (e.key === 'Escape')
         closeMenu(); });
     window.addEventListener('resize', closeMenu, { passive: true });
+    panels.forEach(p => p.classList.remove('r79-active-panel'));
+    showPanel('qr');
+    tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.loginMethod)));
     window.addEventListener('scroll', closeMenu, { passive: true, capture: true });
 })();
 </script>
@@ -51848,7 +51861,7 @@ html[data-orbyte-client="mobile"] .orbyte-magic-spark {
                 return API_BASE;
         }
         catch { }
-        return 'https://api.orbyte.fun';
+        return window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     }
     async function publicApi(path, options = {}) {
         const controller = new AbortController();
@@ -62679,7 +62692,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
     window.orbyteShowPlusActivation = wrapped;
 })();
 </script>
-\n<style>
+<style>
 #r174PlusActivatedOverlay {
   background: color-mix(in srgb,var(--bg-0,#111214) 66%,transparent) !important;
 }
@@ -62751,7 +62764,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
   background: color-mix(in srgb,var(--bg-2,#2b2d31) 92%,transparent) !important;
   box-shadow: 0 22px 64px color-mix(in srgb,var(--brand,#5865f2) 28%,transparent),0 0 0 1px color-mix(in srgb,var(--text,#fff) 18%,transparent) inset !important;
 }
-</style>\n
+</style>
 <style>
 .r179-device-card {
   margin-top: 14px;
@@ -64470,9 +64483,18 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         const list = full(), next = viewKey();
         if (next !== key)
             reset();
+        else if (scroll) {
+            end = list.length;
+            start = Math.max(0, end - PAGE);
+            clamp();
+        }
         else {
             if (end === 0 && list.length)
                 reset();
+            else if (end >= list.length - 1 && end < list.length) {
+                end = list.length;
+                start = Math.max(0, end - MAX_DOM);
+            }
             clamp();
         }
         const wrap = q('#messages');
@@ -74446,7 +74468,7 @@ body.r193-account-limited .layout-resize-handle {
 })();
 </script>
 
-\n<style>
+<style>
 .r199-plus-diamond-plan {
   background: linear-gradient(135deg,color-mix(in srgb,#35d6e7 11%,var(--bg-3)),color-mix(in srgb,#6171ff 12%,var(--bg-3))) !important;
   border-color: color-mix(in srgb,#58d7e5 34%,var(--line)) !important;
@@ -74492,7 +74514,7 @@ body.r193-account-limited .layout-resize-handle {
     box-shadow: 0 10px 26px rgba(43,166,190,.2) !important;
   }
 }
-</style>\n
+</style>
 <style>
 .r1993-trial-nav-badge {
   margin-left: auto;
@@ -82720,5 +82742,196 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 @media(max-width:820px){.forum-v13-shell{padding:18px 14px calc(88px + env(safe-area-inset-bottom))!important}.forum-feed-title h2{font-size:23px!important}.forum-feed-title p{font-size:13px}.forum-feed-search{min-height:54px;padding:6px 7px 6px 12px;gap:7px}.forum-feed-search input{font-size:15px}.forum-feed-search .btn{padding:0 11px;font-size:12px}.forum-feed-search .btn svg{display:none}.forum-v13-card{padding:14px!important;border-radius:16px!important}.forum-v13-card h3{font-size:16px!important}.forum-v13-card p{font-size:13px!important}.forum-feed-thumb{max-height:190px}}
 </style>
 
+<style id="orbyte-2027-friends-refresh">
+.friends-home {max-width:980px!important;padding:clamp(24px,4vh,48px) clamp(18px,3vw,34px) 48px!important;margin:0 auto!important}
+.friends-home-header {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 27px}
+.friends-home-header h2 {margin:8px 0 5px!important;font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.045em;line-height:1.08}
+.friends-home-header p {margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.friends-home-eyebrow {color:var(--brand);font-size:11px;font-weight:850;letter-spacing:.16em}
+.friends-home-orbit {width:53px;height:53px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));border-radius:17px;background:color-mix(in srgb,var(--brand) 13%,var(--bg-2));color:var(--brand);font-size:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--brand) 12%,transparent)}
+.friends-home .friend-tabs {gap:8px;margin:0 0 18px;padding:4px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg-2) 82%,transparent);width:max-content;max-width:100%}
+.friends-home .friend-tabs button {padding:10px 15px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:13px;font-weight:650}
+.friends-home .friend-tabs button.active {background:var(--bg-4);border-color:var(--line);color:var(--text);box-shadow:0 2px 6px #0002}
+.friends-home .quick-actions {display:flex;justify-content:flex-end;margin:0 0 12px}
+.friends-home .quick-actions .btn {min-height:42px;padding-inline:17px;border-radius:12px;font-weight:700}
+.friends-empty {min-height:265px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px!important;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 6%,var(--bg-2)),var(--bg-2) 58%);text-align:center}
+.friends-empty-icon {width:55px;height:55px;display:grid;place-items:center;margin-bottom:3px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--brand) 12%,var(--bg-3));color:var(--brand)}
+.friends-empty-icon svg {width:25px;height:25px}
+.friends-empty strong {color:var(--text);font-size:17px}
+.friends-empty>span:not(.friends-empty-icon) {max-width:350px;color:var(--muted);font-size:13px;line-height:1.5}
+.friends-empty .btn {margin-top:7px;min-height:39px;padding-inline:15px;border-radius:11px;font-weight:700}
+@media(max-width:999px) {
+  .friends-home {padding:24px 18px 34px!important}
+  .friends-home-header h2 {font-size:31px!important}
+  .friends-home-orbit {width:44px;height:44px;border-radius:14px}
+  .friends-empty {min-height:230px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #app .home-card,#app .channel,#app .btn {transition:none!important}
+}
+@media (min-width:1000px) {
+  #app.app-shell[data-view-mode="server"] {gap:9px;padding:10px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 58%),var(--bg-0)}
+  #app.app-shell[data-view-mode="server"] .guild-rail,#app.app-shell[data-view-mode="server"] .channel-panel,#app.app-shell[data-view-mode="server"] .chat-panel,#app.app-shell[data-view-mode="server"] .member-panel {min-height:0;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:22px;overflow:hidden;box-shadow:0 12px 40px #00000012}
+  #app.app-shell[data-view-mode="server"] .guild-rail {margin-right:0}
+  #app.app-shell[data-view-mode="server"] .channel-panel {margin-right:0}
+  #app.app-shell[data-view-mode="server"] .member-panel {margin-left:0}
+  #app .guild-rail {padding:16px 10px;background:color-mix(in srgb,var(--bg-0) 92%,var(--brand) 8%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .channel-panel {grid-template-rows:68px minmax(0,1fr) 70px;background:color-mix(in srgb,var(--bg-1) 90%,var(--brand) 10%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .server-head {min-height:68px;padding:0 18px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;letter-spacing:-.02em;background:color-mix(in srgb,var(--bg-1) 86%,var(--brand) 14%)}
+  #app .chat-panel {grid-template-rows:64px minmax(0,1fr) auto;background:radial-gradient(ellipse at 50% -18%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,var(--bg-3) 93%,var(--brand) 7%),var(--bg-3))}
+  #app .member-panel {padding:18px 12px;background:color-mix(in srgb,var(--bg-1) 90%,var(--brand) 10%);backdrop-filter:blur(24px) saturate(135%)}
+  #app .member-group {padding:12px 10px 7px;font-size:10px;letter-spacing:.1em}
+  #app .member {min-height:47px;padding:7px 10px;border-radius:13px}
+  #app .member .avatar {border-radius:14px!important}
+  #app .chat-head {min-height:64px!important;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);backdrop-filter:blur(24px) saturate(135%)}
+  #app .chat-head strong {font-size:16px;letter-spacing:-.015em}
+  #app .head-btn {width:40px;height:40px;display:grid;place-items:center;border:1px solid transparent}
+  #app .head-btn:hover {border-color:var(--line);background:var(--bg-4)}
+  #app .messages {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:24px clamp(22px,5vw,82px) 20px;scrollbar-color:color-mix(in srgb,var(--brand) 22%,var(--bg-0)) transparent}
+  #app .welcome {width:min(100%,760px);margin:22px auto 28px;padding:26px 28px;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);border-radius:24px;background:color-mix(in srgb,var(--bg-2) 76%,transparent);box-shadow:0 22px 65px #0002;backdrop-filter:blur(22px) saturate(125%)}
+  #app .welcome-icon {width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--brand) 15%,var(--bg-1));color:var(--brand);font-size:28px}
+  #app .welcome h2 {margin-top:16px;font-size:25px;letter-spacing:-.035em}
+  #app .message {display:grid;grid-template-columns:36px minmax(0,1fr);align-items:end;gap:9px;width:fit-content;max-width:min(86%,850px);padding:0;margin:7px 0;border-radius:0;background:transparent}
+  #app .message[data-chat-own] {grid-template-columns:minmax(0,1fr) 36px;margin-left:auto}
+  #app .message>.avatar,#app .message>.message-hover-time {grid-column:1;grid-row:1;width:34px;height:34px;margin-bottom:2px;border-radius:13px!important}
+  #app .message>.message-body {grid-column:2;grid-row:1;min-width:100px;max-width:100%;padding:10px 14px;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:19px 19px 19px 6px;background:color-mix(in srgb,var(--bg-2) 84%,transparent);box-shadow:0 6px 18px #0001;backdrop-filter:blur(18px) saturate(120%)}
+  #app .message[data-chat-own]>.avatar,#app .message[data-chat-own]>.message-hover-time {grid-column:2}
+  #app .message[data-chat-own]>.message-body {grid-column:1;border-color:color-mix(in srgb,var(--brand) 45%,transparent);border-radius:19px 19px 6px 19px;background:linear-gradient(145deg,color-mix(in srgb,var(--brand) 90%,white 10%),var(--brand));color:#fff}
+  #app .message-meta {align-items:center;gap:7px;margin-bottom:3px}
+  #app .message-author {font-size:12px;font-weight:720;letter-spacing:-.005em}
+  #app .message-time {font-size:10px;color:var(--faint)}
+  #app .message[data-chat-own] .message-meta {justify-content:flex-end}
+  #app .message[data-chat-own] .message-author,#app .message[data-chat-own] .message-time {color:#ffffffc7}
+  #app .message-content {margin-top:0;line-height:1.45}
+  #app .message[data-chat-own] .message-content {color:#fff}
+  #app .message.grouped {grid-template-columns:36px minmax(0,1fr);margin-top:1px}
+  #app .message.grouped[data-chat-own] {grid-template-columns:minmax(0,1fr) 36px}
+  #app .message.grouped>.message-hover-time {visibility:hidden}
+  #app .message.grouped>.message-body {border-radius:15px}
+  #app .message[data-chat-own].grouped>.message-body {grid-column:1}
+  #app .message-day-separator {align-self:center;gap:12px;margin:18px auto 12px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-2) 80%,transparent);font-size:11px;backdrop-filter:blur(14px)}
+  #app .message-day-separator::before,#app .message-day-separator::after {display:none}
+  #app .message-actions {right:8px;top:-16px;border-radius:12px;box-shadow:0 10px 25px #0004;backdrop-filter:blur(18px)}
+  #app .message[data-chat-own] .message-actions {right:44px}
+  #app .composer-wrap {padding:14px clamp(18px,4vw,70px) 18px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg-1) 86%,transparent) 25%);backdrop-filter:blur(20px)}
+  #app .composer {min-height:58px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--line) 88%,transparent);border-radius:22px;background:color-mix(in srgb,var(--bg-2) 76%,transparent);box-shadow:0 12px 30px #0002;backdrop-filter:blur(24px) saturate(135%)}
+  #app .composer textarea {font-size:15px}
+  #app .composer-send {width:42px;height:42px;border-radius:16px}
+  #app .composer-actions-left button {width:38px;height:38px;border-radius:13px}
+}
+@media(max-width:999px) {
+  #app .message {border-radius:0}
+  #app .message>.message-body {border-radius:17px 17px 17px 6px;background:color-mix(in srgb,var(--bg-2) 84%,transparent)}
+  #app .message[data-chat-own]>.message-body {border-radius:17px 17px 6px 17px;background:var(--brand)}
+}
+</style>
+
+
+
+
+<style id="orbyte-account-standing-2027">
+/* Figma reference account standing: flat charcoal surface with a compact red/orange status strip. */
+#restrictedScreen.restricted-screen {padding:0 !important;background:#303030 !important;color:#f4f4f4 !important}
+#restrictedScreen .restricted-shell {width:min(980px,100%) !important;padding:0 16px 28px !important;background:#171819}
+#restrictedScreen .restricted-top {position:relative;display:flex;align-items:center;justify-content:center;min-height:24px;margin:0 -16px 0 !important;padding:3px 12px;background:#e84d50 !important;border:0;border-radius:0;backdrop-filter:none}
+#restrictedScreen .restricted-top::before {content:"Uh, it looks like you broke our rules, so your account is suspended";font-size:11px;color:#fff;text-align:center}
+body.r193-account-limited #restrictedScreen .restricted-top {background:#a95b1c !important}
+body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh, it looks like you broke our rules, so your access is temporarily limited"}
+#restrictedScreen .restricted-brand,#restrictedScreen .restricted-account > .avatar,#restrictedScreen .restricted-account-name,#restrictedScreen .restricted-top .header-legal-links {display:none !important}
+#restrictedScreen .restricted-account {position:absolute;right:12px;top:2px;margin:0 !important}
+#restrictedScreen .restricted-top .btn {min-height:18px;padding:0 4px;border:0;background:transparent !important;color:#fff;text-decoration:underline;font-size:10px}
+#restrictedScreen .restricted-panel {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:8px 18px;max-width:none !important;margin:0 !important;padding:20px 12px 32px !important;background:#171819 !important}
+#restrictedScreen .restricted-notice {grid-column:1;grid-row:1;display:block !important;min-height:0;padding:12px 10px !important;border:0 !important;border-radius:0 !important;background:linear-gradient(180deg,#451b1d,#171819 88%) !important;box-shadow:none}
+#restrictedScreen .restricted-notice-icon,#restrictedScreen #restrictedStandingCard {display:none !important}
+#restrictedScreen .restricted-notice h2 {margin:0 0 8px !important;font-size:22px !important;color:#fff !important}
+#restrictedScreen .restricted-notice h2::first-line {color:#fff}
+#restrictedScreen .restricted-notice p {max-width:470px;margin:0;color:#dedede !important;font-size:13px;line-height:1.4}
+#restrictedScreen .restricted-actions {grid-column:1;grid-row:2;justify-content:flex-start;margin:0 !important}
+#restrictedScreen .restricted-actions .btn {min-height:30px;border-radius:4px;background:#2c2d2f !important}
+#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedViolationList) {grid-column:2;grid-row:1;min-height:26px;margin:0;padding:0;border:0}
+#restrictedScreen #restrictedViolationList {grid-column:2;grid-row:2 / span 2;display:flex;flex-direction:column;gap:5px}
+#restrictedScreen #restrictedViolationList > * {min-height:28px;padding:6px 9px;border:0;border-radius:5px;background:#292a2c !important;box-shadow:none !important;color:#f1f1f1}
+#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedAppealList) {grid-column:1;grid-row:3;margin:10px 0 0;padding:0;border:0}
+#restrictedScreen #restrictedAppealList {grid-column:1;grid-row:4}
+#restrictedScreen .restricted-panel .safety-section-head h3 {font-size:16px;color:#f4f4f4}
+#restrictedScreen .restricted-panel .safety-section-head .help {font-size:11px;color:#a6a6a6}
+#accountStandingScreen {background:#303030 !important;color:#f4f4f4 !important}
+#accountStandingScreen .as-shell {width:min(980px,100%);padding:10px 16px 28px;background:#171819}
+#accountStandingScreen .as-header {min-height:24px;margin:0 -16px 0;padding:3px 12px;background:#e84d50}
+#accountStandingScreen .as-brand,#accountStandingScreen .as-account-copy,#accountStandingScreen .as-account > .avatar {display:none}
+#accountStandingScreen .as-account {position:absolute;right:12px;margin:0}
+#accountStandingScreen .as-card {border:0;border-radius:0;background:#171819;box-shadow:none}
+#accountStandingScreen .as-hero {background:linear-gradient(180deg,#451b1d,#171819 88%) !important}
+@media (max-width: 999px) {
+  #restrictedScreen .restricted-panel {grid-template-columns:1fr}
+  #restrictedScreen .restricted-notice,#restrictedScreen .restricted-actions,#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedViolationList),#restrictedScreen #restrictedViolationList,#restrictedScreen .restricted-panel > .safety-section-head:has(+ #restrictedAppealList),#restrictedScreen #restrictedAppealList {grid-column:1;grid-row:auto}
+}
+</style>
+
+<!-- Keep the public landing page usable even if an earlier app initializer fails. -->
+<style id="orbyte-r189-public-home-interaction">
+  #authScreen.public-home-mode { position:relative; z-index:10001; isolation:isolate; }
+  #authScreen.public-home-mode #publicHome { position:relative; z-index:1; }
+  #authScreen.public-home-mode .public-home-nav,
+  #authScreen.public-home-mode .public-home-copy,
+  #authScreen.public-home-mode .public-home-footer { position:relative; z-index:2; }
+  #authScreen.public-home-mode .public-home-actions,
+  #authScreen.public-home-mode .public-home-cta,
+  #authScreen.public-home-mode .public-home-actions button,
+  #authScreen.public-home-mode .public-home-cta button { pointer-events:auto; }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('authScreen');
+  const home = document.getElementById('publicHome');
+  const card = root?.querySelector('.auth-card');
+  if (!root || !home || !card) return;
+
+  function showAuth(mode) {
+    const login = mode === 'login';
+    const signup = mode === 'signup';
+    const reset = mode === 'reset';
+    home.classList.add('hidden');
+    root.classList.remove('public-home-mode');
+    card.classList.remove('hidden');
+    card.classList.toggle('signup-mode', signup);
+    root.classList.toggle('signup-scroll-mode', signup);
+    document.getElementById('loginForm')?.classList.toggle('hidden', !login);
+    document.getElementById('signupForm')?.classList.toggle('hidden', !signup);
+    document.getElementById('passwordResetForm')?.classList.toggle('hidden', !reset);
+    card.querySelector('.auth-tabs')?.classList.toggle('hidden', reset);
+    document.getElementById('loginTab')?.classList.toggle('active', login);
+    document.getElementById('signupTab')?.classList.toggle('active', signup);
+    if (signup) requestAnimationFrame(() => { root.scrollTop = 0; });
+  }
+
+  document.addEventListener('click', event => {
+    const control = event.target.closest('#publicLoginBtn,#publicHomeLoginBtn,#publicSignupBtn,#publicHomeSignupBtn,#authBackHome');
+    if (!control) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (control.id === 'authBackHome') {
+      root.classList.remove('signup-scroll-mode');
+      card.classList.add('hidden');
+      home.classList.remove('hidden');
+      root.classList.add('public-home-mode');
+      root.scrollTop = 0;
+      return;
+    }
+    const mode = control.id.includes('Signup') ? 'signup' : 'login';
+    try {
+      if (typeof switchAuth === 'function') switchAuth(mode);
+      else showAuth(mode);
+    } catch (error) {
+      console.error('[Orbyte] Auth screen fallback:', error);
+      showAuth(mode);
+    }
+  }, true);
+})();
+</script>
+
+<link rel="stylesheet" href="/desktop-ui.css?v=1">
+<script src="/desktop-accent.js?v=1" defer></script>
+<script src="/desktop-ui.js?v=1" defer></script>
 </body>
 </html>
