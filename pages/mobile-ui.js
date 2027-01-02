@@ -38,6 +38,7 @@
   const appState = () => { try { return state; } catch { return null; } };
 
   /* ---------- Backdrop ---------- */
+  // The theme covers about 78% of it (see #ouBackdrop > b), so it tints the app without replacing the theme.
   const KEY = 'orbyte_backdrop';
   const SOLIDS = { graphite:['Graphite','#17181c'], navy:['Navy','#111a2e'], forest:['Forest','#102019'], wine:['Wine','#26111a'], clay:['Clay','#2a1a12'], paper:['Paper','#e9e4da'] };
   // Settings cover the whole phone, so the app behind them is hidden while they are open.
@@ -53,13 +54,13 @@
   const paint = (v = read()) => {
     const on = !!v && v.type !== 'theme';
     document.body.classList.toggle('ou-backdrop', on); document.documentElement.classList.toggle('ou-backdrop-on', on);
-    const [img, dim] = [layer.firstChild, layer.lastChild];
+    const img = layer.firstChild;
     layer.style.display = on ? '' : 'none';
-    img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = ''; dim.style.opacity = 0;
+    img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = '';
     if (!on) return;
     if (v.type === 'solid') img.style.backgroundColor = (SOLIDS[v.id] || SOLIDS.graphite)[1];
     if (v.type === 'gradient') img.style.backgroundImage = gradient(v.id);
-    if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px)`; dim.style.opacity = (v.dim ?? 25) / 100; }
+    if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px) brightness(${1 - (v.dim || 0) / 100})`; }
   };
   const save = v => {
     try { localStorage.setItem(KEY, JSON.stringify(v)); }
@@ -84,9 +85,9 @@
         const row = el('div', 'ou-drop', `<button type="button" class="btn ou-with-icon">${icon('upload')}Choose image</button><input type="file" accept="image/png,image/jpeg,image/webp" hidden><span class="help">Stays on this device.</span>`);
         const input = $('input', row);
         $('button', row).onclick = () => input.click();
-        input.onchange = async () => { const f = input.files[0]; if (!f) return; try { save({ type:'image', data:await shrink(f), blur:0, dim:25 }); } catch { window.toast?.('Could not read that image.'); } };
+        input.onchange = async () => { const f = input.files[0]; if (!f) return; try { save({ type:'image', data:await shrink(f), blur:0, dim:0 }); } catch { window.toast?.('Could not read that image.'); } };
         box.append(row);
-        if (v.type === 'image') for (const [k, label, max] of [['blur','Blur',24],['dim','Dim',75]]) {
+        if (v.type === 'image') for (const [k, label, max] of [['blur','Blur',24],['dim','Darken',75]]) {
           const r = el('label', 'ou-range', `<span>${label}</span><input type="range" min="0" max="${max}" value="${v[k] ?? 0}">`);
           $('input', r).oninput = e => { v[k] = Number(e.target.value); paint(v); };
           $('input', r).onchange = () => save(v);
@@ -383,7 +384,7 @@ window.OrbyteLook?.open(true);
   safely('home list', () => {
     const head = $('#mobileMessagesPage .mobile-page-header');
     const list = el('nav', ''); list.id = 'ouHomeNav'; list.setAttribute('aria-label', 'Home');
-    for (const [id, name, text] of [['mobileFriendsBtn', 'users', 'Friends'], ['mobileFeedBtn', 'newspaper', 'Feed'], ['mobileMessageRequestsBtn', 'inbox', 'Message Requests']]) {
+    for (const [id, name, text] of [['mobileFriendsBtn', 'users', 'Friends'], ['mobileFeedBtn', 'newspaper', 'Feed'], ['mobileMessageRequestsBtn', 'inbox', 'Message requests']]) {
       if (!$('#' + id)) continue;
       const b = el('button', '', icon(name)); b.type = 'button'; b.dataset.for = id; b.append(el('span', '', text));
       b.onclick = () => $('#' + id).click(); list.append(b);
@@ -434,7 +435,7 @@ window.OrbyteLook?.open(true);
     subscriptionsPage:['credit-card','#1f7a3a'], diamondsPage:['gem','#0a7c86'], safetyPage:['shield-check','#c93a3f'], privacyPage:['lock','#5b5b63'], supportPage:['life-buoy','#0068d6'], developerPage:['code-xml','#5b5b63'],
     serverOverviewPage:['layout-dashboard','#0068d6'], serverChannelsPage:['hash','#5b5b63'], serverInvitesPage:['user-plus','#1f7a3a'], serverRolesPage:['tags','#7a3fd1'],
     serverMembersPage:['users','#0a7c86'], serverRequirementsPage:['shield-check','#c93a3f'], serverOnboardingPage:['door-open','#b85000'], serverResourcesPage:['book-open','#0068d6'],
-    serverAuditPage:['scroll-text','#5b5b63'], orbyteServerBansPage:['ban','#c93a3f'], serverDiscoveryPage:['compass','#1f7a3a'], serverEmojisPage:['smile','#a06a00'], serverBotsPage:['bot','#7a3fd1'], serverPermissionsPage:['key-round','#c2185b'],
+    serverAuditPage:['scroll-text','#5b5b63'], orbyteServerBansPage:['ban','#c93a3f'], serverDiscoveryPage:['compass','#1f7a3a'], serverVerificationPage:['badge-check','#0068d6'], serverPageBuilderPage:['globe','#0a7c86'], serverEmojisPage:['smile','#a06a00'], serverBotsPage:['bot','#7a3fd1'], serverPermissionsPage:['key-round','#c2185b'],
     tos:['file-text','#5b5b63'], guidelines:['scale','#5b5b63'], logoutBtn:['log-out','#c93a3f']
   };
   const settingsRows = () => {
@@ -475,7 +476,7 @@ window.OrbyteLook?.open(true);
     const face = $('#ouMe > .avatar'), key = (s.me.avatar_url || '') + (s.me.display_name || s.me.username || '') + (s.me.equipped_decoration || '');
     if (face && face.dataset.src !== key) { face.dataset.src = key; setAvatar(face, s.me); loadStatus(); }
     const title = $('#mobileMessagesTitle'), friends = Boolean($('#mobileDmList.mobile-friends-page'));
-    if (title?.textContent === 'Messages') title.textContent = 'Hi, ' + (s.me.display_name || s.me.username);
+    if (title?.textContent === 'Messages') title.textContent = 'Home';
     $('#ouHomeNav [data-for="mobileFriendsBtn"]')?.classList.toggle('active', friends);
     $('#ouHomeNav [data-for="mobileMessageRequestsBtn"]')?.classList.toggle('active', /request/i.test(title?.textContent || ''));
     const members = $('#ouMembers'); if (members) members.classList.toggle('hidden', s.mode !== 'server');

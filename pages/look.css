@@ -19,7 +19,7 @@ html:not(#_#_#_) .lk-own { margin-top:28px; } html:not(#_#_#_) .lk-own summary {
 
 html:not(#_#_#_) .lk-side { position:fixed; inset:0 auto 0 0; z-index:8500; display:flex; flex-direction:column; width:372px; max-width:88vw; background:var(--bg-1); color:var(--text); box-shadow:1px 0 0 var(--line), 24px 0 60px rgb(0 0 0 / .3); transform:translateX(-104%); transition:transform .28s cubic-bezier(.2,.85,.3,1); box-sizing:border-box; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 html:not(#_#_#_) .lk-side.open { transform:none; }
-html:not(#_#_#_) .lk-side header { padding:26px 24px 18px; } html:not(#_#_#_) .lk-side h2 { margin:0 0 4px; font-size:24px; line-height:30px; font-weight:700; } html:not(#_#_#_) .lk-side header p { margin:0; font-size:14px; line-height:20px; color:var(--muted); }
+html:not(#_#_#_) .lk-side header { padding:26px 24px 18px; } html:not(#_#_#_) .lk-side h2 { margin:0 0 4px; font-size:24px; line-height:30px; font-weight:600; } html:not(#_#_#_) .lk-side header p { margin:0; font-size:14px; line-height:20px; color:var(--muted); }
 html:not(#_#_#_) .lk-side .lk-scroll { flex:1; min-height:0; overflow-y:auto; padding:6px 24px 26px; }
 html:not(#_#_#_) .lk-side footer { padding:14px 24px 20px; border-top:1px solid var(--line); } html:not(#_#_#_) .lk-side footer .btn { width:100%; min-height:44px; font-size:15px; }
 /* On a wide window the app moves over, so nothing is covered. */

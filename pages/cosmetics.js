@@ -49,7 +49,7 @@
       host.innerHTML = ''; host.dataset.type = item.type; host.classList.add('ob-art');
       if (item.type === F) { const card = document.createElement('span'); card.className = 'ob-art-card'; card.innerHTML = '<i></i><b></b><em></em>'; card.append(frameNode(item)); host.append(card); return true; }
       if (item.type === D) { const face = document.createElement('span'); face.className = 'ob-product-avatar-core'; const img = document.createElement('img'); img.alt = ''; img.src = item.file + '.svg'; face.append(img); host.append(face); return true; }
-      const plate = document.createElement('span'); plate.className = 'ob-art-plate'; const img = document.createElement('img'); img.alt = ''; img.src = item.file + '.svg'; const name = document.createElement('b'); name.textContent = 'Display Name'; plate.append(img, name); host.append(plate); return true;
+      const plate = document.createElement('span'); plate.className = 'ob-art-plate'; const img = document.createElement('img'); img.alt = ''; img.src = item.file + '.svg'; const name = document.createElement('b'); name.textContent = 'Display name'; plate.append(img, name); host.append(plate); return true;
     }
   };
 

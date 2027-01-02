@@ -23,7 +23,7 @@ html:not(#_#_#_) .profile-mini.themed .pc-dot.ou-dot { border-color:color-mix(in
 html[data-theme="light"]:not(#_#_#_) .profile-mini:not(.themed) .pc-dot.ou-dot { border-color:#fff; }
 html:not(#_#_#_) .pc-bubble { position:relative; min-width:0; margin-bottom:2px; padding:7px 12px; border-radius:14px; background:#25272e; color:#f5f6f8; font-size:13px; line-height:18px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 html:not(#_#_#_) .pc-name { align-self:flex-start; max-width:100%; min-height:0; margin:0; padding:0; background:none; text-align:left; } html:not(#_#_#_) .pc-name:hover strong { text-decoration:underline; text-underline-offset:3px; }
-html:not(#_#_#_) .pc-name strong { display:block; font-size:20px; line-height:26px; font-weight:700; overflow-wrap:anywhere; }
+html:not(#_#_#_) .pc-name strong { display:block; font-size:20px; line-height:26px; font-weight:600; overflow-wrap:anywhere; }
 html:not(#_#_#_) .pc-line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:-10px; font-size:14px; line-height:20px; color:var(--ink); } html:not(#_#_#_) .pc-pro::before { content:"•"; margin-right:8px; }
 html:not(#_#_#_) .pc-tag { padding:0 8px; border-radius:7px; background:var(--panel); font-size:12px; font-weight:650; }
 html:not(#_#_#_) .profile-mini .pc-badges { display:flex; flex-wrap:wrap; gap:4px; align-self:flex-start; margin:0; padding:4px 7px; border-radius:10px; background:var(--panel); } html:not(#_#_#_) .pc-badges img:not(.badge-missing) { width:22px; height:22px; object-fit:contain; display:block; }

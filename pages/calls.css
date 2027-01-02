@@ -38,7 +38,7 @@ html:not(#_#_#_) #callParticipants .call-tile-meta { position:absolute; left:8px
 html:not(#_#_#_) #callParticipants .call-tile-meta svg { width:15px; height:15px; display:block; }
 html:not(#_#_#_) #callParticipants .call-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 html:not(#_#_#_) #callParticipants .call-off { color:#ff8c8c; }
-html:not(#_#_#_) #callParticipants .call-live { padding:0 5px; border-radius:4px; background:var(--c-red); font-size:10px; line-height:16px; font-weight:750; }
+html:not(#_#_#_) #callParticipants .call-live { padding:0 5px; border-radius:4px; background:var(--c-red); font-size:10px; line-height:16px; font-weight:600; }
 html:not(#_#_#_) #callParticipants > .ringing > .call-avatar { opacity:.6; }
 html:not(#_#_#_) #callParticipants > .ringing > .call-avatar::after { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #fff; animation:call-ring 1.6s ease-out infinite; }
 @keyframes call-ring { from { transform:scale(1); opacity:.7; } to { transform:scale(1.45); opacity:0; } }

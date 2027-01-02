@@ -208,7 +208,7 @@
       if (meta.dataset.label !== label) {
         meta.dataset.label = label;
         const name = el('span', 'call-name'); name.textContent = person.display_name || 'User'; name.dataset.i18nSkip = '';
-        meta.replaceChildren(...[person.muted && el('span', 'call-off', icon('mic-off')), name, person.screen && el('span', 'call-live', 'LIVE')].filter(Boolean));
+        meta.replaceChildren(...[person.muted && el('span', 'call-off', icon('mic-off')), name, person.screen && el('span', 'call-live', 'Live')].filter(Boolean));
         meta.firstChild.title = person.muted ? 'Muted' : ''; draw();
       }
     }
@@ -343,7 +343,7 @@
 
   /* ---------- Settings: Voice & Video ---------- */
   const page = $('#voicePage'); if (!page) return;
-  page.innerHTML = `<h3>Voice &amp; Video</h3><p class="help">Choose your devices and check that they work.</p>
+  page.innerHTML = `<h3>Voice and video</h3><p class="help">Choose your devices and check that they work.</p>
     <div class="voice-two"><div><label for="voiceInput">Microphone</label><select id="voiceInput" class="field" data-i18n-skip></select><div data-slot="in"></div></div>
     <div><label for="voiceOutput">Speaker</label><select id="voiceOutput" class="field" data-i18n-skip></select><div data-slot="out"></div></div></div>
     <div class="voice-test"><button type="button" class="btn" id="voiceMicTest">Test microphone</button><div class="voice-meter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100">${'<i></i>'.repeat(40)}</div></div>

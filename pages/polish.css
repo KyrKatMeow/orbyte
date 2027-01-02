@@ -1,0 +1,84 @@
+/* One type scale and one set of spacing rules for every page */
+html:not(#_#_#_) :is(h1,h2,h3,h4,h5,h6) { font-weight:600; }
+html:not(#_#_#_) :is(.settings-page,.modal,.settings-nav,.auth-screen,.orbyte-performance-mode,.r188-plus-body,.r198-plus-row) :is(strong,b,em) { font-weight:600; font-style:normal; }
+html:not(#_#_#_) .settings-page { font-variant-numeric:tabular-nums; }
+html:not(#_#_#_) .settings-page .help { font-size:13px; line-height:18px; }
+html:not(#_#_#_) :is(.settings-page,.modal) label:not(:has(input,select,textarea)) { font-size:13px; line-height:18px; color:var(--muted); }
+html:not(#_#_#_) :is(.settings-page,.modal) label:has(> input:is([type=checkbox],[type=radio])) { display:flex; align-items:center; gap:10px; font-size:14px; line-height:20px; color:var(--text); }
+html:not(#_#_#_) :is(.settings-page,.modal) label > input:is([type=checkbox],[type=radio]) { flex:none; width:18px; height:18px; margin:0; accent-color:var(--brand); }
+html:not(#_#_#_) .activity-toggle-row { align-items:flex-start !important; padding:0; } html:not(#_#_#_) .activity-toggle-row span { display:grid; gap:2px; } html:not(#_#_#_) .activity-toggle-row :is(strong,small) { font-size:14px; line-height:20px; } html:not(#_#_#_) .activity-toggle-row small { font-size:13px; line-height:18px; color:var(--muted); }
+/* A box with nothing in it is not shown */
+html:not(#_#_#_) :is(#emailStatus,#discoveryRequirement,#activityBridgeStatus,#supportThread,.settings-page .case-card,.modal .case-card,.modal .card,.report-context):empty { display:none; }
+html:not(#_#_#_) .settings-page .empty { border:0; background:none; padding:24px 0; text-align:left; font-size:14px; line-height:20px; color:var(--muted); }
+html:not(#_#_#_) .settings-page form > .btn:not(.full), html:not(#_#_#_) .server-tag-settings .btn { width:auto; justify-self:start; align-self:flex-start; }
+html:not(#_#_#_) .device-approval-card .btn { margin-top:12px; }
+html:not(#_#_#_) :is(.osp-new-pill,.diamonds-kicker:empty) { display:none; }
+
+/* Settings: the open page is marked */
+html[data-orbyte-client="desktop"]:not(#_#_#_) .settings-nav button[aria-current=page] { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_#_) .r195-settings-group-title { font-size:12px; line-height:16px; }
+html[data-orbyte-client="desktop"]:not(#_#_#_) .r195-settings-profile { align-items:center; } html[data-orbyte-client="desktop"]:not(#_#_#_) .r195-settings-profile > div:last-child { display:grid; gap:0; justify-items:start; }
+html[data-orbyte-client="desktop"]:not(#_#_#_) .r195-settings-profile button { width:auto !important; min-height:0 !important; height:auto; padding:0 !important; margin:0; font-size:13px; line-height:18px; color:var(--muted) !important; background:none !important; } html[data-orbyte-client="desktop"]:not(#_#_#_) .r195-settings-profile button:hover { color:var(--text) !important; }
+
+/* Performance */
+html:not(#_#_#_) :is(.orbyte-performance-status-card,.r409-performance-status) { display:none; }
+html:not(#_#_#_) :is(.orbyte-performance-mode-icon,.r409-performance-glyph) svg { width:20px; height:20px; }
+html:not(#_#_#_) .orbyte-performance-note { margin-top:12px; padding:0; border:0; background:none; font-size:13px; color:var(--muted); }
+html:not(#_#_#_) :is(.orbyte-performance-mode,.r409-performance-mode) em { padding:0; background:none; font-size:12px; color:var(--muted); margin-left:6px; }
+
+/* Plain surfaces where there were washes, glows and blobs */
+html:not(#_#_#_) .orbyte-support-moved-card { display:block; min-height:0; background:var(--bg-2); border:1px solid var(--line); box-shadow:none; border-radius:16px; padding:24px; } html:not(#_#_#_) :is(.orbyte-support-moved-icon,.orbyte-support-moved-kicker) { display:none; } html:not(#_#_#_) .orbyte-support-moved-copy h3 { margin:0; font-size:18px; line-height:24px; text-align:left; letter-spacing:0; } html:not(#_#_#_) .orbyte-support-moved-copy p { margin:4px 0 16px; font-size:14px; line-height:20px; }
+html:not(#_#_#_) .diamond-plus-card::before, html:not(#_#_#_) .diamond-plus-card::after, html:not(#_#_#_) .diamonds-hero::before, html:not(#_#_#_) .diamonds-hero::after { display:none; }
+html:not(#_#_#_) :is(.diamonds-hero-art,.diamond-plus-title img) { filter:none; } html:not(#_#_#_) .diamonds-hero { background:var(--bg-2); box-shadow:none; }
+html:not(#_#_#_) .policy-hero { background:none; } html:not(#_#_#_) :is(.policy-kicker,.r432-plus-eyebrow,.r188-plus-hero-content > :first-child:not(h1)) { display:none; } html:not(#_#_#_) .policy-brand-mark { box-shadow:none; }
+html:not(#_#_#_) :is(.restricted-notice,.r432-plus-purchase-hero) { background:var(--bg-2); box-shadow:none; }
+html:not(#_#_#_) #safetyPage { background:none !important; } html:not(#_#_#_) .r432-plus-art, html:not(#_#_#_) .r432-plus-purchase-hero::before, html:not(#_#_#_) .r432-plus-purchase-hero::after { display:none; }
+html:not(#_#_#_) :is(.r198-plus-plan-icon,.r432-plus-card-icon) { box-shadow:none; }
+
+/* Start page, log in and sign up */
+html:not(#_#_#_) .home-signup { background:var(--brand); border-color:transparent; box-shadow:none; } html:not(#_#_#_) .home-signup:hover { filter:brightness(1.08); } html:not(#_#_#_) .public-home-traits { display:none; }
+html:not(#_#_#_) .public-home-copy h1 { font-weight:600; letter-spacing:-.03em; line-height:1.06; text-wrap:balance; } html:not(#_#_#_) .public-home-footer { font-size:13px; } html:not(#_#_#_) .public-home-footer button { font-size:13px; min-height:32px; }
+html:not(#_#_#_) #authScreen #loginForm .btn.full { background:var(--brand); border-radius:12px; } html:not(#_#_#_) #authScreen .auth-text-link { color:var(--og-link,var(--brand)); font-weight:500; }
+html:not(#_#_#_) #signupForm { background:none; border:0; box-shadow:none; } html:not(#_#_#_) .signup-actions { background:none; }
+html:not(#_#_#_) .signup-progress { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; } html:not(#_#_#_) .signup-progress-step::after { background:var(--brand); box-shadow:none; }
+html:not(#_#_#_) .signup-step-kicker { color:var(--muted); font-size:13px; } html:not(#_#_#_) .signup-step-kicker::before { display:none; } html:not(#_#_#_) .signup-step h2 { font-size:28px; line-height:34px; letter-spacing:-.01em; }
+html:not(#_#_#_) :is(.auth-screen label) { font-size:13px; line-height:18px; }
+
+/* Members, message times */
+html:not(#_#_#_) .member-group { font-size:12px; line-height:16px; color:var(--muted); } html:not(#_#_#_) .message-time { font-size:11px; font-variant-numeric:tabular-nums; }
+
+/* First steps */
+html:not(#_#_#_) .pl-steps { display:grid !important; gap:8px; width:100%; max-width:480px; min-height:0; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; text-align:left; }
+html:not(#_#_#_) .pl-steps button { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:0 16px; border:0; border-radius:14px; background:var(--bg-2); color:var(--text); font-family:inherit; text-align:left; cursor:pointer; transition:background-color .15s; } html:not(#_#_#_) .pl-steps button:hover { background:var(--bg-3); }
+html:not(#_#_#_) .pl-steps svg { flex:none; width:20px; height:20px; color:var(--muted); } html:not(#_#_#_) .pl-steps svg:last-child { width:16px; height:16px; } html:not(#_#_#_) .pl-steps span { flex:1; display:grid; gap:2px; } html:not(#_#_#_) .pl-steps strong { font-size:15px; line-height:20px; font-weight:600; } html:not(#_#_#_) .pl-steps small { font-size:13px; line-height:18px; color:var(--muted); }
+html:not(#_#_#_) .pl-invite { display:inline-flex; align-items:center; gap:8px; margin-top:16px; }
+
+/* Phones: headings line up with their text, one title per page */
+html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-page :is(h2,h3,h4) { text-align:left !important; font-size:17px !important; line-height:22px !important; margin-inline:0; letter-spacing:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-page:not(#safetyPage):not(#voicePage) > h3:first-child, html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-page > .settings-toolbar:first-child h3 { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-page .settings-toolbar { display:flex; align-items:center; gap:12px; padding:0; } html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-toolbar > div:first-child:not(:last-child) { flex:1; min-width:0; } html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-toolbar .btn { flex:none; width:auto; height:40px; min-height:0; padding:0 14px; font-size:14px; white-space:nowrap; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-toolbar:has(> h3:first-child) { justify-content:flex-end; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .settings-page p { text-align:left; } html[data-orbyte-client="mobile"]:not(#_#_#_) .diamonds-balance { justify-content:flex-start; font-size:28px; line-height:34px; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .auth-card .signup-step-stage { padding:0; } html[data-orbyte-client="mobile"]:not(#_#_#_) .signup-actions .btn { white-space:nowrap; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) :is(#r82Devices > h3:first-child, #profileForm > h3:first-child, #profilePage h3:first-child, #giftInventoryPage h3, .r432-plus-section-eyebrow) { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #settingsOverlay .activity-toggle-row { display:flex !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .diamonds-hero > div { text-align:left; } html[data-orbyte-client="mobile"]:not(#_#_#_) :is(.r432-plus-copy h2,.r432-plus-section h2) { font-size:22px !important; line-height:28px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #settingsOverlay .case-card:empty, html[data-orbyte-client="mobile"]:not(#_#_#_) #profilePage :is(.card,.profile-preview,.orbyte-callout):empty { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) .device-approval-card, html[data-orbyte-client="mobile"]:not(#_#_#_) #r82Devices .security-card { display:grid; gap:12px; }
+html:not(#_#_#_) :is(.r409-support-moved-icon,.r409-support-moved .support-kicker,#r432PlusState,.r432-plus-logo) { display:none !important; } html:not(#_#_#_) .r409-support-moved { display:block !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) :is(.r432-plus-purchase-hero,.r432-plus-product-card) { background:var(--bg-3) !important; border-color:var(--line) !important; box-shadow:none !important; } html[data-orbyte-client="mobile"]:not(#_#_#_) .r432-plus-product-card { background:var(--bg-2) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) :is(.r432-plus-purchase-hero::before,.r432-plus-purchase-hero::after) { display:none !important; content:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_#_) #plusPage { background:var(--bg-2) !important; }
+
+/* Readable in the light theme too */
+html[data-theme="light"]:not(#_#_#_) :is(#deleteAccountCard h3) { color:#b3261e; } html[data-theme="light"]:not(#_#_#_) #serverTagAdminCard .help { color:var(--muted); }
+html[data-theme="light"]:not(#_#_#_) .account-bot-install { background:var(--bg-1); } html[data-theme="light"]:not(#_#_#_) .orbyte-feed-toolbar button.primary { background:var(--brand) !important; color:#fff !important; }
+html[data-theme="light"]:not(#_#_#_) #reportOverlay .modal { background:var(--bg-1); color:var(--text); } html[data-theme="light"]:not(#_#_#_) #legalOverlay .policy-hero { background:none; }
+html[data-theme="light"]:not(#_#_#_) #restrictedScreen { background:var(--bg-1) !important; color:var(--text); } html[data-theme="light"]:not(#_#_#_) #restrictedScreen :is(h1,h2,h3,h4,strong):not(.btn *) { color:var(--text) !important; } html[data-theme="light"]:not(#_#_#_) #restrictedScreen :is(p,.help,small,.restricted-top span):not(.btn *) { color:var(--muted) !important; }
+html[data-theme="light"]:not(#_#_#_) #restrictedScreen .discord-standing-help { background:var(--bg-2) !important; }
+/* Restricted account: plain panel, the app's own button color */
+html:not(#_#_#_) #restrictedScreen .restricted-notice { background:var(--bg-2) !important; box-shadow:none !important; } html:not(#_#_#_) #restrictedScreen .btn:not(.secondary):not(.danger) { background:var(--brand); }
+html[data-theme="light"]:not(#_#_#_) #restrictedScreen :is(.r193-mistake-card,[class*="mistake"]) { background:var(--bg-3) !important; }
+html:not(#_#_#_) :is(.orbyte-performance-check,.r409-performance-check,.ob-oauth-dev-kicker) { color:var(--og-link,var(--brand)); } html:not(#_#_#_) .ob-oauth-dev-kicker { display:none; }
+html:not(#_#_#_) #restrictedScreen #restrictedStandingCard { box-shadow:none !important; row-gap:16px; min-height:0 !important; height:auto !important; padding-bottom:20px; } html:not(#_#_#_) #restrictedScreen #restrictedStandingMeter { position:relative !important; inset:auto !important; grid-column:1 / -1 !important; width:100% !important; margin:0 !important; transform:none !important; } html:not(#_#_#_) #restrictedScreen #restrictedStandingCard .eyebrow { display:none; }
+html:not(#_#_#_) #restrictedScreen .restricted-actions { justify-content:flex-start !important; display:flex; flex-wrap:wrap; gap:8px; } html:not(#_#_#_) #restrictedScreen :is(.standing-icon,.restricted-notice-icon) { box-shadow:none !important; }
