@@ -40,49 +40,25 @@
   /* ---------- Backdrop ---------- */
   const KEY = 'orbyte_backdrop';
   const SOLIDS = { graphite:['Graphite','#17181c'], navy:['Navy','#111a2e'], forest:['Forest','#102019'], wine:['Wine','#26111a'], clay:['Clay','#2a1a12'], paper:['Paper','#e9e4da'] };
-  // Irregular smoke with film grain: displaced shapes, not smooth colour stops.
-  const smoke = (base, a, b, c, seed) => 'url("data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">` +
-    `<filter id="s" x="-40%" y="-40%" width="180%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".0022 .004" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="520" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="34"/></filter>` +
-    `<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>` +
-    `<rect width="1600" height="1000" fill="${base}"/><g filter="url(#s)"><ellipse cx="260" cy="820" rx="620" ry="190" fill="${a}" opacity=".9" transform="rotate(-24 260 820)"/>` +
-    `<ellipse cx="1330" cy="200" rx="470" ry="130" fill="${b}" opacity=".72" transform="rotate(31 1330 200)"/><ellipse cx="930" cy="640" rx="520" ry="90" fill="${c}" opacity=".85" transform="rotate(-38 930 640)"/></g>` +
-    `<rect width="1600" height="1000" filter="url(#g)" opacity=".13"/></svg>`) + '")';
-  const GRADIENTS = {
-    ember:['Ember', ['#17110f','#b4441b','#e0a050','#5c1d14',7]], lagoon:['Lagoon', ['#0b1315','#0f625b','#86bfa8','#143c50',12]],
-    moss:['Moss', ['#11140f','#44622c','#c2ae5c','#1f3828',3]], ink:['Ink', ['#0e1016','#25447f','#93aacb','#151d38',21]],
-    linen:['Linen', ['#ebe5da','#d5a985','#9fb09a','#f7f2e8',5]]
-  };
-  // The smoke filters are costly to redraw, so each gradient is rendered once to a bitmap.
-  const rasters = new Map();
-  const raster = (node, params) => {
-    const key = params.join();
-    if (!rasters.has(key)) rasters.set(key, new Promise(done => {
-      const url = smoke(...params).slice(5, -2), img = new Image();
-      img.onload = () => {
-        try {
-          const c = document.createElement('canvas'); c.width = 1280; c.height = 800;
-          c.getContext('2d').drawImage(img, 0, 0, 1280, 800);
-          done(`url("${c.toDataURL('image/jpeg', .9)}")`);
-        } catch { done(`url("${url}")`); }
-      };
-      img.onerror = () => done('none');
-      img.width = 1600; img.height = 1000; img.src = url;
-    }));
-    node.dataset.raster = key;
-    rasters.get(key).then(bg => { if (node.dataset.raster === key) node.style.backgroundImage = bg; });
-  };
+  // Settings cover the whole phone, so the app behind them is hidden while they are open.
+  const fullPages = ['settingsOverlay', 'serverSettingsOverlay'].map(id => document.getElementById(id)).filter(Boolean);
+  const coverApp = () => document.body.classList.toggle('ou-full-page', fullPages.some(page => !page.classList.contains('hidden')));
+  fullPages.forEach(page => new MutationObserver(coverApp).observe(page, { attributes: true, attributeFilter: ['class'] })); coverApp();
+
+  // Smoky gradients with film grain, drawn once and kept as pictures in /assets/backdrops.
+  const GRADIENTS = { ember:['Ember'], lagoon:['Lagoon'], moss:['Moss'], ink:['Ink'], linen:['Linen'] };
+  const gradient = id => `url("/assets/backdrops/${GRADIENTS[id] ? id : 'ember'}.webp")`;
   const read = () => { try { return JSON.parse(store(KEY) || 'null'); } catch { return null; } };
   const layer = el('div'); layer.id = 'ouBackdrop'; layer.innerHTML = '<i></i><b></b>'; document.body.prepend(layer);
   const paint = (v = read()) => {
     const on = !!v && v.type !== 'theme';
-    document.body.classList.toggle('ou-backdrop', on);
+    document.body.classList.toggle('ou-backdrop', on); document.documentElement.classList.toggle('ou-backdrop-on', on);
     const [img, dim] = [layer.firstChild, layer.lastChild];
     layer.style.display = on ? '' : 'none';
-    delete img.dataset.raster; img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = ''; dim.style.opacity = 0;
+    img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = ''; dim.style.opacity = 0;
     if (!on) return;
     if (v.type === 'solid') img.style.backgroundColor = (SOLIDS[v.id] || SOLIDS.graphite)[1];
-    if (v.type === 'gradient') raster(img, (GRADIENTS[v.id] || GRADIENTS.ember)[1]);
+    if (v.type === 'gradient') img.style.backgroundImage = gradient(v.id);
     if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px)`; dim.style.opacity = (v.dim ?? 25) / 100; }
   };
   const save = v => {
@@ -121,7 +97,7 @@
         for (const [id, item] of Object.entries(tab === 'solid' ? SOLIDS : GRADIENTS)) {
           const b = el('button', '', `<i></i><span>${item[0]}</span>`); b.type = 'button';
           b.setAttribute('aria-pressed', v.type === tab && v.id === id);
-          if (tab === 'solid') b.firstChild.style.backgroundColor = item[1]; else raster(b.firstChild, item[1]);
+          if (tab === 'solid') b.firstChild.style.backgroundColor = item[1]; else b.firstChild.style.backgroundImage = gradient(id);
           b.onclick = () => save({ type:tab, id });
           grid.append(b);
         }

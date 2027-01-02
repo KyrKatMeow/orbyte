@@ -146,7 +146,6 @@ html[data-orbyte-client="desktop"] #appearancePage > :is(.wallpaper-card:not(#ou
 
 /* ---------- Flat surfaces (no decorative gradients) ---------- */
 html:root[data-orbyte-client] :is(.btn,.modal-head,.diamonds-hero,.web-plus-hero,.web-plus-plan,.web-plus-redeem,.settings-nav,.server-head) { background-image:none !important; }
-html:root[data-orbyte-client] :is(.web-plus-hero-art) { display:none !important; }
 
 /* ---------- Icons ---------- */
 .ou-i { width:17px; height:17px; flex:0 0 17px; }
@@ -378,39 +377,12 @@ body.ou-collapsed #app .composer, body.ou-mcollapsed #app .composer { max-width:
 .ou-jump button:is(.on,:hover) small { color:#fff; }
 
 /* ---------- Profiles ---------- */
-html:root[data-orbyte-client] .profile-card.ou-profile { width:min(460px,calc(100vw - 32px)); max-width:none; border:0; border-radius:22px; overflow:auto; max-height:calc(100vh - 40px); background:var(--og-sheet,var(--panel,#1f2024)) !important; box-shadow:0 30px 80px rgb(0 0 0 / .45), inset 0 0 0 1px var(--og-hairline); }
-html:root[data-orbyte-client] .ou-profile .profile-banner { height:132px !important; margin:6px 6px 0; border-radius:17px; background:linear-gradient(var(--ou-angle),var(--ou-p1),var(--ou-p2)) !important; }
-html:root[data-orbyte-client] .ou-profile .profile-banner.has-image { background-size:cover !important; background-position:center !important; }
-html:root[data-orbyte-client] .ou-profile .profile-banner.has-image { background-image:var(--ou-banner) !important; }
-html:root[data-orbyte-client] .ou-profile .profile-banner::after { display:none; }
-html:root[data-orbyte-client] .ou-profile .profile-gradient-body { background:none !important; padding:0 20px 20px !important; color:var(--text); }
-html:root[data-orbyte-client] .ou-profile .profile-head-row { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin:0 !important; padding:0 !important; }
-html:root[data-orbyte-client] .ou-profile .profile-avatar { width:96px !important; height:96px !important; font-size:30px; margin:-52px 0 0 !important; border:6px solid var(--og-sheet,var(--panel,#1f2024)) !important; box-shadow:none !important; position:relative; }
-html:root[data-orbyte-client] .ou-profile .profile-title { margin:0 !important; padding:0 !important; text-shadow:none; }
-html:root[data-orbyte-client] .ou-profile .profile-title h2 { margin:0; font-size:24px; color:var(--text) !important; letter-spacing:-.02em; }
-html:root[data-orbyte-client] .ou-profile .profile-title .tag { color:var(--muted) !important; }
 .ou-actions { display:flex; gap:8px; margin-top:14px; }
 html:root[data-orbyte-client] .ou-actions > .btn { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:38px; border-radius:11px; }
 .ou-actions svg { width:16px; height:16px; }
-html:root[data-orbyte-client] .ou-profile .profile-section { margin:0 !important; padding:14px 16px !important; border:0 !important; border-radius:0 !important; background:var(--og-hover) !important; box-shadow:none !important; color:var(--text); }
-html:root[data-orbyte-client] .ou-profile .profile-section h4 { color:var(--muted) !important; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600; margin:0 0 6px; }
-html:root[data-orbyte-client] .ou-profile .profile-section p { color:var(--text) !important; margin:0; }
-html:root[data-orbyte-client] .ou-profile .profile-section:first-of-type { margin-top:14px !important; border-radius:14px 14px 0 0 !important; }
-html:root[data-orbyte-client] .ou-profile .profile-section:last-of-type { border-radius:0 0 14px 14px !important; }
-html:root[data-orbyte-client] .ou-profile .profile-section + .profile-section { border-top:1px solid var(--og-hairline) !important; }
-html:root[data-orbyte-client] .ou-profile .profile-gradient-body::before, html:root[data-orbyte-client] .ou-profile .profile-gradient-body::after { display:none !important; }
-
-html:root[data-orbyte-client] .profile-card.ou-profile.ou-themed { background:linear-gradient(var(--ou-angle), color-mix(in srgb,var(--ou-p1) 42%,var(--og-sheet,#1f2024)), color-mix(in srgb,var(--ou-p2) 42%,var(--og-sheet,#1f2024))) !important; }
-html:root[data-orbyte-client] .ou-themed .profile-avatar { border-color:color-mix(in srgb,var(--ou-p1) 55%,var(--og-sheet,#1f2024)) !important; }
 .ou-status { display:flex; align-items:center; gap:6px; margin-top:4px; font-size:13px; color:var(--muted); }
 .ou-status::before { content:''; width:9px; height:9px; border-radius:50%; background:#80848e; }
 .ou-status.online::before { background:#23a55a; } .ou-status.idle::before { background:#f0b232; } .ou-status.dnd::before { background:#f23f43; }
-html:root[data-orbyte-client] .ou-profile .profile-badges { margin:0; gap:8px; }
-html:root[data-orbyte-client] .ou-profile .profile-badge { display:inline-flex; align-items:center; gap:7px; width:auto; height:32px; padding:0 11px 0 8px; border-radius:16px; background:var(--og-hover); font-size:12px; filter:none; }
-html:root[data-orbyte-client] .ou-profile .profile-badge img { width:20px; height:20px; }
-.ou-faces { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
-.ou-faces .avatar { width:32px !important; height:32px !important; font-size:12px; }
-html:root[data-orbyte-client] .ou-profile .profile-badge img.badge-missing { display:none !important; }
 
 /* ---------- Status dot, picker, badges by the name ---------- */
 .ou-dot { display:inline-block; box-sizing:border-box; width:12px; height:12px; flex:0 0 auto; border-radius:50%; background:#80848e; position:relative; }
@@ -419,7 +391,6 @@ html:root[data-orbyte-client] .ou-profile .profile-badge img.badge-missing { dis
 .ou-dot.dnd { background:#f23f43; }
 .ou-dot.dnd::after { content:''; position:absolute; left:20%; right:20%; top:42%; height:16%; border-radius:2px; background:#fff; }
 .ou-dot.invisible, .ou-dot.offline { background:var(--og-sheet,#1f2024); box-shadow:inset 0 0 0 3px #80848e; }
-html:root[data-orbyte-client] .ou-profile .profile-avatar > .ou-dot { position:absolute; right:-1px; bottom:1px; width:24px; height:24px; z-index:4; outline:4px solid var(--og-sheet,#1f2024); }
 #ouMe { position:relative; overflow:visible !important; }
 #ouMe > .ou-dot { position:absolute; right:-1px; bottom:-1px; width:13px; height:13px; outline:3px solid var(--og-sheet,#1f2024); }
 .ou-status-pick { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
@@ -428,9 +399,6 @@ html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-
 .me-bar.ou-me-card .ou-status-pick { display:none; }
 .me-bar.ou-me-card.ou-open .ou-status-pick { display:grid; flex:1 0 100%; margin-top:8px; }
 .me-bar.ou-me-card.ou-open { flex-wrap:wrap; height:auto !important; }
-.ou-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badges { margin:0; gap:4px; }
-html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:inline-grid; width:24px; height:24px; padding:0; background:none; }
 
 /* ---------- Morphs ---------- */
 .ou-slot { display:inline-grid; place-items:center; width:16px; height:16px; }
@@ -468,13 +436,6 @@ html:root[data-orbyte-client] .ou-badge:has(.ou-morph.no) { background:#d93a3e !
 .ou-skel b { height:11px; width:min(62%,420px); }
 .ou-skel b:first-child { width:110px; }
 .ou-skel > div:nth-child(3n) b:last-child { width:min(40%,280px); }
-.ou-skel-list { gap:10px; padding:12px 10px; }
-.ou-skel-list i { width:26px; height:26px; flex-basis:26px; }
-.ou-skel-list b:first-child { display:none; }
-.ou-skel-list b { width:70%; }
-.ou-skel-profile { padding:16px 0 0; gap:12px; }
-.ou-skel-profile i { display:none; }
-.ou-skel-profile b { width:80%; }
 @keyframes ou-shimmer { from { background-position:100% 0 } to { background-position:0 0 } }
 @media (prefers-reduced-motion:reduce) { .ou-skel i, .ou-skel b { animation:none; } }
 
@@ -690,7 +651,6 @@ html[data-orbyte-client="desktop"]:not(#_#_) #app #messages [data-mail-alias] .r
 /* Plus, in the same plain style */
 html[data-orbyte-client="desktop"]:not(#_#_) .r188-plus-hero { min-height:0 !important; padding:36px 24px !important; border:0 !important; border-radius:18px !important; background:color-mix(in srgb,var(--bg-2) 82%,transparent) !important; box-shadow:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) .r188-plus-hero::after, html[data-orbyte-client="desktop"]:not(#_#_) :is(.r188-plus-page .btn,[data-r167-plus-buy],#r1863RedeemPlus)::after { content:none !important; }
-html[data-orbyte-client="desktop"]:not(#_#_) .r188-float.plus { position:static !important; width:52px !important; height:52px !important; margin:0 auto 12px; transform:none !important; filter:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) .r188-plus-status { padding:5px 11px !important; background:var(--og-hover) !important; color:var(--text) !important; font-size:12px !important; font-weight:600 !important; letter-spacing:0 !important; box-shadow:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) .r188-plus-title { margin:12px 0 0 !important; font-size:28px !important; font-weight:700 !important; font-style:normal !important; line-height:1.2 !important; letter-spacing:-.02em !important; text-transform:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) .r188-plus-subtitle { margin-top:8px !important; color:var(--muted) !important; }
@@ -729,3 +689,14 @@ html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member { display:fle
 html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > * { flex:0 0 auto; }
 html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-name { flex:0 1 auto; min-width:0; }
 html[data-orbyte-client="desktop"]:not(#_#_) #memberList > .member > .member-name ~ * { margin:0 0 0 -4px !important; }
+
+/* ---------- Calls: whole pictures, and a shared screen gets the room ---------- */
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.call-grid { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)) !important; grid-auto-rows:auto !important; align-content:center !important; gap:12px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile { position:relative; width:100% !important; height:auto !important; min-height:0 !important; aspect-ratio:16 / 9 !important; border-radius:16px !important; overflow:hidden; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile > video { position:absolute; inset:0; width:100% !important; height:100% !important; object-fit:cover !important; background:#000; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-self-camera > video { transform:scaleX(-1); }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.has-video > .call-avatar { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen { display:flex !important; flex-wrap:wrap; justify-content:center !important; align-content:center !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile { flex:0 0 200px; width:auto !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants.has-screen > .call-tile.is-screen { order:-1; flex-basis:100%; height:calc(100% - 126px) !important; min-height:180px !important; aspect-ratio:auto !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #callOverlay #callParticipants > .call-tile.is-screen > video { object-fit:contain !important; }
