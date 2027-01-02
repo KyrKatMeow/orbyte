@@ -381,14 +381,12 @@
   const saveStatus = async status => {
     const before = ownStatus(), turn = ++statusTurn;
     store(PREF, status); showOwnStatus();
-    try { await api('/api/me/status', { method: 'PUT', body: { status } }); }
+    try { await api('/api/presence/status', { method: 'PUT', body: { status } }); }
     catch (error) { if (turn === statusTurn) { store(PREF, before); showOwnStatus(); } toast('Could not change your status, so it was put back.'); console.warn(error); }
   };
-  let statusLoaded = false;
-  const loadStatus = () => {
-    if (statusLoaded) return; statusLoaded = true;
-    api('/api/me/status').then(data => { if (STATUS[data?.status]) { store(PREF, data.status); showOwnStatus(); } }).catch(() => {});
-  };
+  // The client reads the saved status itself and stores it under PREF; only the dots need to follow.
+  let statusShown = '';
+  const loadStatus = () => { const now = ownStatus(); if (now !== statusShown) { statusShown = now; showOwnStatus(); } };
   const statusPicker = () => {
     const box = el('div', 'ou-status-pick'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Status');
     for (const key of ['online', 'idle', 'dnd', 'invisible']) {
@@ -442,7 +440,13 @@
     $$('.r1863-plus-nav-icon').forEach(n => { if (!n.childElementCount) n.innerHTML = icon('star'); });
     const me = $('#ouMe');
     const source = $('#meAvatar');
-    if (me && source && me.dataset.src !== source.innerHTML) { me.dataset.src = source.innerHTML; me.innerHTML = source.innerHTML; }
+    // Drawn by the client itself, so photos, initials and decorations all land in the right place.
+    const faceKey = [s.me.avatar_url, s.me.display_name || s.me.username, s.me.equipped_decoration, s.me.equipped_avatar_decoration].join('|');
+    if (me && me.dataset.src !== faceKey) {
+      me.dataset.src = faceKey;
+      let face = $(':scope > .avatar', me); if (!face) { face = el('span', 'avatar'); me.prepend(face); }
+      setAvatar(face, s.me);
+    }
     if (me && !$('.ou-own-dot', me)) { const d = dot(ownStatus()); d.classList.add('ou-own-dot'); me.append(d); loadStatus(); }
     const meCard = $('.me-bar.ou-me-card');
     if (meCard && !$('.ou-status-pick', meCard)) meCard.append(statusPicker());
@@ -546,7 +550,7 @@
   api = async function (path, options) {
     const method = String(options?.method || 'GET').toUpperCase();
     const now = armed;
-    if (method === 'GET' || !now || Date.now() - now.at > 1500 || path === '/api/sync' || path === '/api/me/status') return request.apply(this, arguments);
+    if (method === 'GET' || !now || Date.now() - now.at > 1500 || path === '/api/sync' || path === '/api/presence/status') return request.apply(this, arguments);
     armed = null;
     const { holder, sheet } = now, before = [...holder.childNodes], started = Date.now();
     const mark = el('span', 'ou-morph loading', MARK); mark.setAttribute('role', 'status'); mark.setAttribute('aria-label', 'Working');
@@ -650,7 +654,7 @@
   /* ---------- One observer keeps all of the above applied ---------- */
   let queued = false, lastView = '', landed = false, opened = false, promptQueued = false;
   function tick() {
-    queued = false;
+    queued = false; loadStatus();
     navIcons(); buttonIcons(); chrome();
     const s = appState(), app = $('#app');
     if (s?.me && !app.classList.contains('hidden')) {

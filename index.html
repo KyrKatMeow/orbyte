@@ -2,6 +2,7 @@
 
 <html data-orbyte-client="desktop" lang="en">
 <head>
+<script src="/request-saver.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 if (window.matchMedia('(max-width: 820px)').matches && new URLSearchParams(location.search).get('desktop') !== '1') {
@@ -15305,6 +15306,7 @@ void 0;
     </section>
 
     <section id="authScreen" class="auth-screen public-home-mode">
+        <script>try { if (localStorage.getItem('orbyte_auth_token')) document.getElementById('authScreen').classList.add('hidden'); } catch {}</script>
         <main id="publicHome" class="public-home" aria-labelledby="publicHomeTitle">
             <header class="public-home-nav">
                 <a class="public-home-brand" href="/" aria-label="Orbyte home"><img src="/assets/icon.png" alt=""><strong>Orbyte</strong></a>
@@ -15318,16 +15320,9 @@ void 0;
                     <div class="public-home-cta"><button id="publicHomeSignupBtn" class="home-signup" type="button">Create your account <i data-lucide="arrow-up-right" class="lucide-ui-icon" aria-hidden="true"></i></button><button id="publicHomeLoginBtn" class="home-login" type="button">I already have an account</button></div>
                     <div class="public-home-traits"><span><i data-lucide="messages-square" class="lucide-ui-icon" aria-hidden="true"></i> Conversations</span><span><i data-lucide="users-round" class="lucide-ui-icon" aria-hidden="true"></i> Communities</span><span><i data-lucide="sparkles" class="lucide-ui-icon" aria-hidden="true"></i> Your space</span></div>
                 </div>
-                <div class="public-home-art" aria-label="Illustration of the Orbyte app">
-                    <div class="home-window">
-                        <div class="home-window-top"><span class="home-dots"><i></i><i></i><i></i></span><span>Orbyte</span><span class="home-window-status"><i></i> your space</span></div>
-                        <div class="home-window-body">
-                            <aside class="home-server-rail" aria-hidden="true"><b>O</b><i></i><i></i><i></i></aside>
-                            <section class="home-channel-list"><strong>Your communities</strong><span class="home-server selected"><b>✳</b><span>Little corners</span></span><span class="home-server"><b>♫</b><span>Music friends</span></span><span class="home-server"><b>⌂</b><span>Weekend plans</span></span><div class="home-channel-rule"></div><small>CHANNELS</small><span class="home-channel"># general</span><span class="home-channel"># share-a-song</span><span class="home-channel"># photos</span></section>
-                            <section class="home-chat-preview"><div class="home-chat-head"><span><b>#</b> general</span><i>•••</i></div><div class="home-chat-messages"><div class="home-day">TODAY</div><div class="home-message"><b class="home-avatar lavender">M</b><span><strong>Morgan <small>10:42</small></strong><em>Found a little place for all of us ✨</em></span></div><div class="home-message"><b class="home-avatar green">J</b><span><strong>Jamie <small>10:44</small></strong><em>Already feels like home.</em></span></div><div class="home-message"><b class="home-avatar blue">A</b><span><strong>Alex <small>10:45</small></strong><em>Welcome in, everyone 🌙</em></span></div></div><div class="home-compose"><span>Message #general</span><b>↑</b></div></section>
-                        </div>
-                    </div>
-                    <div class="home-float-card"><span class="home-float-mark"><i data-lucide="heart" class="lucide-ui-icon" aria-hidden="true"></i></span><span><strong>Made for your people</strong><small>Friends · chats · communities</small></span></div>
+                <div class="public-home-art">
+                    <img class="home-shot" src="/assets/home/desktop.webp" width="1760" height="1100" loading="lazy" decoding="async" alt="Orbyte on a computer: a server with its channels, a group planning a day out in chat, and the member list">
+                    <img class="home-shot-phone" src="/assets/home/phone.webp" width="520" height="1125" loading="lazy" decoding="async" alt="Orbyte on a phone: a direct message conversation">
                 </div>
             </section>
             <footer class="public-home-footer"><span>Orbyte</span><span>Make a little room for connection.</span><nav aria-label="Policies"><button type="button" data-open-legal="tos">Terms</button><button type="button" data-open-legal="privacy">Privacy</button></nav></footer>
@@ -29856,7 +29851,8 @@ else {
         }
     };
     function nextSyncDelay() { if (document.visibilityState !== 'visible')
-        return 60000; const active = Date.now() - lastUserActivity < 30000; if (state.mode === 'server' || state.mode === 'dm')
+        return 60000; const active = Date.now() - lastUserActivity < 30000; if (window.__orbyteLive)
+        return active ? 15000 : 25000; if (state.mode === 'server' || state.mode === 'dm')
         return active ? 8000 : 15000; return 30000; }
     runLeaderSync = async function () { if (!isSyncLeader || state.syncing || !localStorage.getItem(TOKEN_KEY))
         return; state.syncing = true; try {
@@ -29887,7 +29883,7 @@ else {
         localStorage.setItem(SYNC_PING_KEY, JSON.stringify(message));
     }
     catch { } if (isSyncLeader)
-        scheduleLeaderSync(recent ? 2000 : 350); }, reason === 'typing' ? 1200 : 300); };
+        scheduleLeaderSync(recent ? 3000 : 350); }, reason === 'typing' ? 1200 : 300); };
     sendTyping = async function () { const selectedChannel = state.channels?.find(c => String(c.id) === String(state.channelId)); const selectedKind = String(selectedChannel?.channel_kind || selectedChannel?.type || 'text').toLowerCase(); if (state.mode === 'server' && (selectedKind === 'forum' || selectedKind === 'calendar' || String(state.viewKey || '').startsWith('forum:') || String(state.viewKey || '').startsWith('calendar:')))
         return; const kind = state.mode === 'dm' ? 'dm' : 'channel', targetId = state.mode === 'dm' ? state.dmId : state.channelId; if (!targetId || !document.querySelector('#messageInput')?.value.trim() || hasLimit(LIMIT_SEND_MESSAGES))
         return; const now = Date.now(); if (now - lastTypingSent < 8000)
@@ -35955,12 +35951,12 @@ body::before {
         const wsBase = API_BASE.replace(/^http/i, 'ws');
         const socket = new WebSocket(`${wsBase}/api/realtime?ticket=${encodeURIComponent(ticket.ticket)}`);
         perfRealtime = socket;
-        socket.onopen = () => { perfRealtimeRetry = 0; showPerfPill('Live', 900); };
+        socket.onopen = () => { perfRealtimeRetry = 0; window.__orbyteLive = true; showPerfPill('Live', 900); };
         socket.onmessage = message => { try {
             handleRealtime(JSON.parse(message.data));
         }
         catch { } };
-        socket.onclose = () => { perfRealtime = null; const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(5, perfRealtimeRetry++))); setTimeout(connectPerfRealtime, delay); };
+        socket.onclose = () => { perfRealtime = null; window.__orbyteLive = false; const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(5, perfRealtimeRetry++))); setTimeout(connectPerfRealtime, delay); };
         socket.onerror = () => socket.close();
     }
     catch (error) {
@@ -48367,16 +48363,17 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
     }
     function finishSession(data) { if (!data?.token)
         return; localStorage.setItem('orbyte_auth_token', data.token); localStorage.setItem('orbyte_token', data.token); location.reload(); }
-    function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(async () => { if (!pair)
+    function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(async () => { if (!pair || document.hidden || !q('#loginForm')?.offsetParent)
         return; try {
         const d = await publicApi('/api/auth/device-login/status', { method: 'POST', body: { token: pair.token } });
+        window.__orbytePairStatus = { token: pair.token, data: d };
         if (d.status === 'email_approved' && d.completion_token) {
             clearInterval(pollTimer);
             const done = await publicApi('/api/auth/device-login/complete', { method: 'POST', body: { token: pair.token, completion_token: d.completion_token } });
             finishSession(done);
         }
     }
-    catch { } }, 2500); }
+    catch { } }, 4000); }
     qa('[data-login-method]').forEach(b => b.onclick = async () => { qa('[data-login-method]').forEach(x => x.classList.toggle('active', x === b)); qa('[data-login-panel]').forEach(x => x.classList.toggle('hidden', x.dataset.loginPanel !== b.dataset.loginMethod)); if (b.dataset.loginMethod === 'qr')
         await ensurePair(); });
     q('#sendDeviceLoginDm')?.addEventListener('click', async () => { try {
@@ -48473,12 +48470,17 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
     } };
     document.addEventListener('click', e => { if (e.target.closest('[data-server-page="serverVerificationPage"]'))
         setTimeout(() => window.renderServerVerificationCard(), 0); });
-    setTimeout(() => {
-        const auth = q('#authScreen'), qrPanel = q('[data-login-panel="qr"]');
-        if (auth && !auth.classList.contains('hidden') && qrPanel && !qrPanel.classList.contains('hidden')) {
-            ensurePair().catch(error => console.warn('[Orbyte] Device-login QR initialization failed', error));
-        }
-    }, 80);
+    // Visitors on the landing page do not need a login code until they open the login form.
+    let pairing = false;
+    const pairWhenShown = () => {
+        if (pair || pairing || !q('#loginForm')?.offsetParent || q('[data-login-panel="qr"]')?.classList.contains('hidden'))
+            return;
+        pairing = true;
+        ensurePair().catch(error => console.warn('[Orbyte] Device-login QR initialization failed', error)).finally(() => { pairing = false; });
+    };
+    setTimeout(pairWhenShown, 80);
+    const authCard = q('#authScreen .auth-card');
+    if (authCard) new MutationObserver(pairWhenShown).observe(authCard, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 <style id="orbyte-r80-login-design">
@@ -50486,8 +50488,8 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
             return;
         statusBusy = true;
         try {
-            const data = await publicApi('/api/auth/device-login/status', { method: 'POST', body: { token: pair.token } });
-            if (statusNeedsSecondCode(data) && lastPromptedToken !== pair.token) {
+            const data = window.__orbytePairStatus?.token === pair.token ? window.__orbytePairStatus.data : null;
+            if (data && statusNeedsSecondCode(data) && lastPromptedToken !== pair.token) {
                 lastPromptedToken = pair.token;
                 openApprovalModal(pair.token);
             }
@@ -52563,6 +52565,8 @@ body.orbyte-fast-typing .settings-page {
 })();
 </script>
 <style id="orbyte-public-home-v1">
+  /* Once signed in, the landing page must give way to the app. */
+  #authScreen.public-home-mode.hidden { display:none !important; }
   #authScreen.public-home-mode {
     display:flex !important;
     align-items:stretch;
@@ -52625,6 +52629,12 @@ body.orbyte-fast-typing .settings-page {
   @media(max-width:760px){#authScreen.public-home-mode{padding:0 18px}.public-home{padding:17px 0 12px!important}.public-home-hero{grid-template-columns:1fr;gap:27px;padding:38px 0 26px}.public-home-copy{max-width:600px}.public-home-copy h1{max-width:540px;font-size:clamp(45px,11vw,70px)}.public-home-lede{font-size:17px;margin:18px 0 23px}.public-home-traits{margin-top:24px}.public-home-art{max-width:620px;width:100%;margin:0 auto;padding:0 0 23px 10px}.home-window{transform:none}.home-window-body{height:clamp(280px,72vw,390px);grid-template-columns:39px minmax(120px,.65fr) minmax(0,1.35fr)}.home-window-top{height:42px;padding:0 12px}.home-channel-list{padding:13px 7px}.home-channel{font-size:9px}.home-chat-messages{padding:15px 9px}.home-float-card{right:-2px}.public-home-footer{gap:10px;flex-wrap:wrap}.public-home-footer>span:nth-child(2){flex:1}.public-home-footer nav{margin-left:0}}
   @media(max-width:420px){#authScreen.public-home-mode{padding-inline:14px}.public-home-actions{gap:6px}.public-home-actions button{min-height:38px;padding-inline:12px;font-size:12px}.public-home-copy h1{font-size:46px}.public-home-cta{align-items:stretch;flex-direction:column}.public-home-cta button{width:100%}.home-window-body{height:270px;grid-template-columns:34px 116px minmax(0,1fr)}.home-channel-list{padding-inline:6px}.home-channel{font-size:8px}.home-chat-messages{padding:13px 7px}.home-message{gap:6px}.home-message em{font-size:9px}.home-float-card{padding:8px 10px 8px 8px}}
   @media(prefers-reduced-motion:reduce){.public-home-actions button,.public-home-cta button{transition:none}}
+  .public-home-art {padding:0 0 40px 0}
+  .home-shot,.home-shot-phone {display:block;height:auto;border:1px solid #ffffff24;background:#17181d}
+  .home-shot {width:100%;border-radius:16px;box-shadow:0 30px 80px #0008}
+  .home-shot-phone {position:absolute;right:-14px;bottom:0;width:24%;border-radius:clamp(12px,1.7vw,24px);border-width:3px;border-color:#2c2f3a;box-shadow:0 22px 50px #000b}
+  @media(min-width:981px){.public-home-hero{grid-template-columns:minmax(300px,.72fr) minmax(520px,1.28fr);gap:clamp(34px,4.5vw,72px)}.public-home-copy h1{font-size:clamp(46px,5.4vw,80px)}}
+  @media(max-width:760px){.home-shot-phone{right:0;width:30%}}
 </style>
 <script>
 (() => {
@@ -76949,8 +76959,18 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
     }
     Feature.frameDataUrl = frameDataUrl;
     async function loadCatalog(force = false) {
-        if (!force && Feature.catalog.size && now() - Feature.catalogLoadedAt < 120000)
+        if (!force && Feature.catalogLoadedAt && now() - Feature.catalogLoadedAt < 120000)
             return Feature.catalog;
+        // The catalog needs an account. Asking while signed out, or again right after a failure,
+        // used to repeat this request several times a second.
+        if (!currentUser() || (!force && Feature.catalogFailedAt && now() - Feature.catalogFailedAt < 30000))
+            return Feature.catalog;
+        if (Feature.catalogRequest)
+            return Feature.catalogRequest;
+        Feature.catalogRequest = fetchCatalog().finally(() => { Feature.catalogRequest = null; });
+        return Feature.catalogRequest;
+    }
+    async function fetchCatalog() {
         try {
             const data = await apiCall('/api/cosmetics/catalog', { orbyteNoCache: true, timeoutMs: 10000 });
             Feature.catalog.clear();
@@ -76961,7 +76981,7 @@ html[data-orbyte-client="desktop"][data-theme="light"] #safetyPage .safety-histo
             Feature.catalogLoadedAt = now();
         }
         catch (error) {
-            void 0;
+            Feature.catalogFailedAt = now();
         }
         return Feature.catalog;
     }
@@ -82500,14 +82520,17 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
   document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
   window.addEventListener('resize',close);
   async function syncFromServer(){
-    if (!hasToken() || typeof api !== 'function') return;
+    if (!hasToken()) return;
+    // On mobile the client's code arrives after this script, so the saved status was never read.
+    if (typeof api !== 'function') { window.addEventListener('orbyte:assets-ready', () => void syncFromServer(), { once:true }); return; }
     try { const result=await api('/api/presence/status',{timeoutMs:12000,orbyteNoCache:true});
       if (valid(result?.status)) setLocal(result.status);
     } catch (error) { console.warn('Could not fetch Orbyte presence',error); }
   }
   function init(){mount();void syncFromServer();
     [450,1400,3500].forEach(delay=>setTimeout(mount,delay));
-    window.addEventListener('focus',()=>{mount();if(hasToken()) void syncFromServer();});
+    let checkedAt = Date.now();
+    window.addEventListener('focus',()=>{mount();if(hasToken() && Date.now() - checkedAt > 300000){checkedAt = Date.now();void syncFromServer();}});
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
@@ -82930,8 +82953,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
-<link rel="stylesheet" href="/desktop-ui.css?v=1">
+<link rel="stylesheet" href="/desktop-ui.css?v=2">
 <script src="/desktop-accent.js?v=1" defer></script>
-<script src="/desktop-ui.js?v=1" defer></script>
+<script src="/desktop-ui.js?v=2" defer></script>
 </body>
 </html>
