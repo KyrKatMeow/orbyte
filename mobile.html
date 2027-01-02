@@ -44637,7 +44637,7 @@ ${targetUserId}`;
             unseenWhileScrolled = 0;
             messageWindow = MESSAGE_WINDOW_INITIAL;
         }
-        const atBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 110;
+        const atBottom = !window.__orbyteHoldScroll && wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 110;
         const anchor = !atBottom && !scroll ? firstVisibleAnchor(wrap) : null;
         const existingRows = new Map([...wrap.querySelectorAll('.message[data-message-id]')]
             .map(row => [String(row.dataset.messageId), row]));
@@ -44705,20 +44705,18 @@ ${targetUserId}`;
             cursor.remove();
             cursor = next;
         }
+        // Corrected before the browser paints: waiting a frame would undo scrolling done in between.
         if (scroll || atBottom) {
-            requestAnimationFrame(() => {
-                wrap.scrollTop = wrap.scrollHeight;
-                unseenWhileScrolled = 0;
-                updateJumpButton();
-            });
+            wrap.scrollTop = wrap.scrollHeight;
+            unseenWhileScrolled = 0;
+            requestAnimationFrame(updateJumpButton);
         }
         else if (anchor) {
-            requestAnimationFrame(() => {
-                const row = wrap.querySelector(`[data-message-id="${CSS.escape(anchor.id)}"]`);
-                if (row)
-                    wrap.scrollTop += row.getBoundingClientRect().top - anchor.top;
-                updateJumpButton();
-            });
+            const row = wrap.querySelector(`[data-message-id="${CSS.escape(anchor.id)}"]`);
+            const shift = row ? row.getBoundingClientRect().top - anchor.top : 0;
+            if (Math.abs(shift) > 0.5)
+                wrap.scrollTop += shift;
+            requestAnimationFrame(updateJumpButton);
         }
         else {
             updateJumpButton();
@@ -54539,13 +54537,14 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
             view.state.messages = [...unique.values()].sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0));
             if (currentView()?.key !== view.key)
                 return;
-            renderMessages(false);
-            requestAnimationFrame(() => {
-                q('.orbyte-load-older', wrap)?.click?.();
-                requestAnimationFrame(() => {
-                    wrap.scrollTop = oldTop + Math.max(0, wrap.scrollHeight - oldHeight);
-                });
-            });
+            // renderMessages keeps the first visible message where it is.
+            window.__orbyteHoldScroll = true;
+            try {
+                renderMessages(false);
+            }
+            finally {
+                window.__orbyteHoldScroll = false;
+            }
         }
         catch (error) {
             if (error?.status === 400 || error?.status === 404)
@@ -68107,7 +68106,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
   html[data-orbyte-client="mobile"] *, html[data-orbyte-client="mobile"] *::before, html[data-orbyte-client="mobile"] *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 </style>
-<link rel="stylesheet" href="/mobile-ui.css?v=2">
+<link rel="stylesheet" href="/mobile-ui.css?v=3">
 <script src="/mobile-ui.js?v=3" defer></script>
 </body>
 </html>
