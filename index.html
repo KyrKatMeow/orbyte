@@ -23792,6 +23792,8 @@ document.querySelector('#chatBackgroundMenuItem').addEventListener('click', even
 const chatBackgrounds = [['aurora', 'Aurora'], ['dusk', 'Dusk'], ['tide', 'Tide'], [null, 'Default']];
 const backgroundPath = (kind, id) => `/api/${kind === 'dm' ? 'dms' : 'channels'}/${encodeURIComponent(id)}/background`;
 let backgroundViewKey = '';
+// The last known choice per chat, so switching back shows it at once instead of flashing.
+const knownBackgrounds = new Map();
 let backgroundRead = 0;
 let backgroundPending = false;
 let backgroundRefreshAt = 0;
@@ -23808,13 +23810,14 @@ function syncChatBackground(view) {
         backgroundRead++;
         backgroundPending = false;
         backgroundRefreshAt = 0;
-        applyChatBackground(null);
+        applyChatBackground(knownBackgrounds.get(key) || null);
     }
     if (!key || document.hidden || backgroundPending || Date.now() < backgroundRefreshAt) return;
     backgroundPending = true;
     backgroundRefreshAt = Date.now() + 20000;
     const read = ++backgroundRead;
     api(backgroundPath(view.kind, view.id)).then(settings => {
+        knownBackgrounds.set(key, settings);
         if (read === backgroundRead) applyChatBackground(settings);
     }).catch(() => {}).finally(() => {
         if (read === backgroundRead) backgroundPending = false;
@@ -23856,6 +23859,7 @@ async function openChatBackground(kind, id) {
                 backgroundRead++;
                 backgroundPending = false;
                 backgroundRefreshAt = Date.now() + 20000;
+                knownBackgrounds.set(backgroundViewKey, result);
                 applyChatBackground(result);
             }
             dialog.close();
@@ -37269,7 +37273,7 @@ body::before {
             unseenWhileScrolled = 0;
             messageWindow = MESSAGE_WINDOW_INITIAL;
         }
-        const atBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 110;
+        const atBottom = !window.__orbyteHoldScroll && wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 110;
         const anchor = !atBottom && !scroll ? firstVisibleAnchor(wrap) : null;
         const existingRows = new Map([...wrap.querySelectorAll('.message[data-message-id]')]
             .map(row => [String(row.dataset.messageId), row]));
@@ -37337,20 +37341,18 @@ body::before {
             cursor.remove();
             cursor = next;
         }
+        // Corrected before the browser paints: waiting a frame would undo scrolling done in between.
         if (scroll || atBottom) {
-            requestAnimationFrame(() => {
-                wrap.scrollTop = wrap.scrollHeight;
-                unseenWhileScrolled = 0;
-                updateJumpButton();
-            });
+            wrap.scrollTop = wrap.scrollHeight;
+            unseenWhileScrolled = 0;
+            requestAnimationFrame(updateJumpButton);
         }
         else if (anchor) {
-            requestAnimationFrame(() => {
-                const row = wrap.querySelector(`[data-message-id="${CSS.escape(anchor.id)}"]`);
-                if (row)
-                    wrap.scrollTop += row.getBoundingClientRect().top - anchor.top;
-                updateJumpButton();
-            });
+            const row = wrap.querySelector(`[data-message-id="${CSS.escape(anchor.id)}"]`);
+            const shift = row ? row.getBoundingClientRect().top - anchor.top : 0;
+            if (Math.abs(shift) > 0.5)
+                wrap.scrollTop += shift;
+            requestAnimationFrame(updateJumpButton);
         }
         else {
             updateJumpButton();
@@ -51354,10 +51356,14 @@ html[data-orbyte-client="mobile"] .r97-device-code-input {
                 window.__orbyteMessagePager?.onPrepend?.(added.length);
             }
             catch { }
-            renderMessages(false);
-            requestAnimationFrame(() => {
-                wrap.scrollTop = oldTop + Math.max(0, wrap.scrollHeight - oldHeight);
-            });
+            // renderMessages keeps the first visible message where it is.
+            window.__orbyteHoldScroll = true;
+            try {
+                renderMessages(false);
+            }
+            finally {
+                window.__orbyteHoldScroll = false;
+            }
         }
         catch (error) {
             if (error?.status === 400 || error?.status === 404)
@@ -64392,8 +64398,9 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
     window.__orbyteR200MessageWindowStable = true;
     const q = (s, r = document) => r?.querySelector?.(s) || null;
     const PAGE = 40;
-    const EVICT = 18;
-    const MAX_DOM = 120;
+    // Rows stay in the page while scrolling; removing them mid-scroll is what moved the view.
+    const EVICT = 0;
+    const MAX_DOM = 400;
     let key = '', start = 0, end = 0, busy = false, frame = 0, lastSwap = 0;
     const baseRender = window.renderMessages;
     if (typeof baseRender !== 'function')
@@ -64468,9 +64475,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
     function restoreAnchor(wrap, anchor) {
         if (!wrap || !anchor)
             return;
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (!wrap.isConnected)
-                return;
+        {
             let row = null;
             if (anchor.id) {
                 try {
@@ -64487,7 +64492,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
                 const heightDelta = wrap.scrollHeight - anchor.height;
                 wrap.scrollTop = Math.max(0, anchor.top + Math.max(0, heightDelta));
             }
-        }));
+        }
     }
     function render(scroll = false, preserve = false) {
         const list = full(), next = viewKey();
@@ -64513,9 +64518,12 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         let result;
         try {
             state.messages = slice;
+            if (!scroll && end < list.length)
+                window.__orbyteHoldScroll = true;
             result = baseRender(Boolean(scroll));
         }
         finally {
+            window.__orbyteHoldScroll = false;
             state.messages = list;
         }
         if (anchor)
@@ -64557,9 +64565,11 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
         const list = full(), slice = list.slice(start, end);
         try {
             state.messages = slice;
+            window.__orbyteHoldScroll = true;
             baseRender(false);
         }
         finally {
+            window.__orbyteHoldScroll = false;
             state.messages = list;
         }
         restoreAnchor(wrap, anchor);
@@ -64571,14 +64581,16 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
             return false;
         const anchor = captureAnchor(wrap);
         end = Math.min(n, end + PAGE);
-        start = Math.min(end, Math.max(0, start + EVICT));
+        start = Math.max(start, end - MAX_DOM);
         clamp();
         const list = full(), slice = list.slice(start, end);
         try {
             state.messages = slice;
+            window.__orbyteHoldScroll = true;
             baseRender(false);
         }
         finally {
+            window.__orbyteHoldScroll = false;
             state.messages = list;
         }
         restoreAnchor(wrap, anchor);
@@ -70581,7 +70593,8 @@ body.r193-account-limited .layout-resize-handle {
         });
         return root;
     }
-    function closeMiniProfile() { const root = ensureMiniRoot(); root.classList.remove('open'); root.style.left = ''; root.style.top = ''; root.innerHTML = ''; }
+    let miniOpen = 0;
+    function closeMiniProfile() { miniOpen++; const root = ensureMiniRoot(); root.classList.remove('open'); root.style.left = ''; root.style.top = ''; root.innerHTML = ''; }
     function paintMiniProfile(user, anchor) {
         if (!user || mobile())
             return;
@@ -70632,13 +70645,16 @@ body.r193-account-limited .layout-resize-handle {
         root.style.top = `${top}px`;
     }
     async function openMiniProfileFromId(id, anchor) {
-        const seed = findUser(id);
+        const seed = findUser(id), mine = ++miniOpen, box = anchor.getBoundingClientRect();
+        anchor = { getBoundingClientRect: () => box };
         paintMiniProfile(seed, anchor);
         try {
             const serverId = window.state?.mode === 'server' && window.state?.serverId ? window.state.serverId : '';
             const query = serverId ? `?server_id=${encodeURIComponent(serverId)}` : '';
             const data = await api(`/api/users/${encodeURIComponent(id)}/profile${query}`);
-            paintMiniProfile({ ...seed, ...(data?.user || {}), id }, anchor);
+            // A late answer must not bring back a card that was closed or replaced meanwhile.
+            if (mine === miniOpen)
+                paintMiniProfile({ ...seed, ...(data?.user || {}), id }, anchor);
         }
         catch { }
     }
@@ -82953,8 +82969,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
-<link rel="stylesheet" href="/desktop-ui.css?v=2">
+<link rel="stylesheet" href="/desktop-ui.css?v=3">
 <script src="/desktop-accent.js?v=1" defer></script>
-<script src="/desktop-ui.js?v=2" defer></script>
+<script src="/desktop-ui.js?v=3" defer></script>
 </body>
 </html>

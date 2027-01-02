@@ -71,13 +71,19 @@
   };
   const read = () => { try { return JSON.parse(store(KEY) || 'null'); } catch { return null; } };
   const layer = el('div'); layer.id = 'ouBackdrop'; layer.innerHTML = '<i></i><b></b>'; document.body.prepend(layer);
+  const chatPanel = $('#app .chat-panel');
   const paint = (v = read()) => {
+    // A chat's own colours win over the personal backdrop and cover the whole window.
+    const chat = chatPanel?.dataset.chatBackground;
+    document.body.classList.toggle('ou-chat-colour', !!chat);
+    if (chat) v = { type:'chat' };
     const on = !!v && v.type !== 'theme';
     document.body.classList.toggle('ou-backdrop', on);
     const [img, dim] = [layer.firstChild, layer.lastChild];
     layer.style.display = on ? '' : 'none';
     delete img.dataset.raster; img.style.backgroundImage = ''; img.style.backgroundColor = ''; img.style.filter = ''; dim.style.opacity = 0;
     if (!on) return;
+    if (v.type === 'chat') { img.style.backgroundImage = getComputedStyle(chatPanel).getPropertyValue('--chat-wallpaper'); return; }
     if (v.type === 'solid') img.style.backgroundColor = (SOLIDS[v.id] || SOLIDS.graphite)[1];
     if (v.type === 'gradient') raster(img, (GRADIENTS[v.id] || GRADIENTS.ember)[1]);
     if (v.type === 'image') { img.style.backgroundImage = `url("${v.data}")`; img.style.filter = `blur(${v.blur || 0}px)`; dim.style.opacity = (v.dim ?? 25) / 100; }
@@ -132,6 +138,7 @@
     return box;
   }
   paint();
+  if (chatPanel) new MutationObserver(() => paint()).observe(chatPanel, { attributes:true, attributeFilter:['data-chat-background'] });
   const appearance = $('#themeGrid');
   if (appearance) {
     const card = el('div', 'wallpaper-card', '<h3 style="margin-top:0">Background</h3>'); card.id = 'ouBackgroundCard';
@@ -528,6 +535,31 @@
     new MutationObserver(() => { $('strong', mine).textContent = tag(); $('#friendTag').focus(); }).observe($('#addFriendOverlay'), { attributes:true, attributeFilter:['class'] });
     $('button', mine).onclick = () => navigator.clipboard?.writeText(tag()).then(() => window.toast?.('Tag copied'), () => window.toast?.('Could not copy the tag'));
   }
+
+  /* ---------- Chat: pictures that load above the view must not push it down ---------- */
+  const feed = $('#messages');
+  if (feed && 'ResizeObserver' in window) {
+    const heights = new WeakMap();
+    const sizes = new ResizeObserver(entries => {
+      const top = feed.getBoundingClientRect().top; let shift = 0;
+      for (const { target } of entries) {
+        if (!target.isConnected) continue;
+        const now = target.offsetHeight, was = heights.get(target); heights.set(target, now);
+        if (was === undefined || was === now) continue;
+        if (target.getBoundingClientRect().top + was <= top) shift += now - was;
+      }
+      if (shift) feed.scrollTop += shift;
+    });
+    const watchRow = row => { if (row.matches?.('.message')) sizes.observe(row); };
+    [...feed.children].forEach(watchRow);
+    new MutationObserver(records => records.forEach(r => { r.addedNodes.forEach(watchRow); r.removedNodes.forEach(n => { if (n.nodeType === 1 && !n.isConnected) { sizes.unobserve(n); heights.delete(n); } }); })).observe(feed, { childList: true });
+  }
+
+  /* ---------- Profile editor: every section is on one page, so let each prepare itself ---------- */
+  document.addEventListener('click', e => {
+    if (!e.target.closest?.('[data-settings-page="profilePage"], #settingsBtn')) return;
+    setTimeout(() => { $('#r125EditorNav [data-r125-panel="background"]')?.click(); $('#r125EditorNav [data-r125-panel="identity"]')?.click(); }, 120);
+  });
 
   /* ---------- Morphing feedback: icon to spinner to check or cross ---------- */
   const still = matchMedia('(prefers-reduced-motion: reduce)');

@@ -444,10 +444,10 @@ html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:
 .ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
 .ou-morph.ok svg { stroke:#2fbf71; }
 .ou-morph.no svg { stroke:#f23f43; }
-.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; animation:ou-draw .36s .18s ease-out forwards; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; animation:ou-draw .36s ease-out; }
 @keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
 @keyframes ou-spin { to { transform:rotate(360deg) } }
-@keyframes ou-draw { to { stroke-dashoffset:0 } }
+@keyframes ou-draw { from { stroke-dashoffset:100 } }
 @keyframes ou-pop { 50% { transform:scale(1.22) } }
 @keyframes ou-grow { from { opacity:0; transform:scale(.6) } }
 .server-context-menu, .channel-context-menu { transform-origin:top left; animation:ou-grow .22s var(--ou-ease); }
@@ -591,3 +591,74 @@ html[data-orbyte-client="desktop"]:not(#_#_) #app .avatar { color:#fff; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-sidebar > :not(.orbyte-r40-hero) :is(span,div,svg):not(.avatar,.avatar *,.profile-badge,.profile-badge *,[style*="color"]) { color:var(--text) !important; opacity:1; }
 html[data-orbyte-client="desktop"]:not(#_#_) #ouMe { display:block !important; position:relative; width:40px !important; height:40px !important; overflow:visible !important; background:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) #ouMe > .avatar { position:relative; display:grid; place-items:center; width:40px !important; height:40px !important; margin:0 !important; border-radius:50% !important; background-color:var(--brand); color:#fff; font-weight:800; }
+
+/* Fill the window: the client measures its height in pixels, and Safari can report it before its tab bar settles */
+html[data-orbyte-client="desktop"]:not(#_#_) body:not(.r193-account-limited) #app.app-shell:not(.hidden) { height:100% !important; min-height:0 !important; max-height:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel { display:grid !important; grid-template-rows:54px minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel > #serverName { grid-row:1; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel > .channel-scroll { grid-row:2; min-height:0; }
+/* Long server lists scroll on their own, so home and your avatar stay put */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .guild-rail { display:flex !important; flex-direction:column; min-height:0; overflow:hidden !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail > * { flex-shrink:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail > #guildList { flex:0 1 auto !important; min-height:50px; width:100%; box-sizing:border-box; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail > #guildList::-webkit-scrollbar { display:none; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail > #dmRailList { flex:0 0 auto !important; max-height:min(34%,220px); width:100%; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail > #dmRailList::-webkit-scrollbar { display:none; }
+/* Labelled header buttons stay on one line */
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head .head-btn.icon-btn-label:not(.hidden) { display:inline-flex !important; flex-direction:row; align-items:center; gap:7px; width:auto !important; height:34px !important; padding:0 10px !important; white-space:nowrap; font-size:14px; }
+/* Only chats have a latest message */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell[data-view-mode="home"] #orbyteJumpLatest { display:none !important; }
+/* Group chats showed their member count twice, the second one on its own line */
+html[data-orbyte-client="desktop"]:not(#_#_) #app .channel.dm-channel .group-dm-chip ~ .group-dm-chip { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .channel.dm-channel { flex-wrap:nowrap !important; }
+
+/* No date lines between messages; every message already shows its date */
+html[data-orbyte-client="desktop"]:not(#_#_) #messages > .message-day-separator { display:none !important; }
+
+/* Profile editor: one page of fields beside a live preview */
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-editor-desktop { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(270px,340px) !important; gap:28px !important; align-items:start !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-editor-nav { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-controls { grid-column:1 !important; grid-row:1 !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; overflow:visible !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-column { grid-column:2 !important; grid-row:1 !important; position:sticky !important; top:20px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-column::before { content:"Preview"; display:block; margin:0 0 10px; color:var(--muted); font-size:13px; font-weight:600; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-panel { display:block !important; padding:22px 0 !important; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important; background:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-panel:first-child { padding-top:0 !important; border-top:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-panel h4 { font-size:16px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-live-preview { min-height:0 !important; border-radius:22px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-banner { height:120px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-body { min-height:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-avatar { display:grid !important; place-items:center; width:92px !important; height:92px !important; margin-top:-46px !important; box-sizing:border-box; font-size:30px; font-weight:800; color:#fff; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-avatar:has(> .avatar-base-image) { font-size:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-avatar > .avatar-base-image { position:absolute !important; inset:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-savebar { position:sticky; bottom:0; z-index:30; margin:0 !important; padding:12px 0 !important; background:var(--ou-page,var(--bg-2)) !important; }
+@media (max-width:1000px) {
+  html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-editor-desktop { grid-template-columns:minmax(0,1fr) !important; }
+  html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-preview-column { grid-column:1 !important; grid-row:1 !important; position:static !important; max-width:360px !important; }
+  html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-controls { grid-row:2 !important; }
+}
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-upload-tile { display:flex !important; align-items:center; gap:12px; text-transform:none !important; letter-spacing:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-upload-tile .r125-upload-copy { flex:1; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-upload-tile :is(strong,small,.btn) { text-transform:none !important; letter-spacing:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-upload-tile strong { display:block; font-size:14px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage .r125-upload-tile small { display:block; margin-top:2px; font-size:12px !important; font-weight:400 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage [data-r125-panel-view="name-style"] .r125-control-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage #obR125CosmeticGroups { display:flex; flex-wrap:wrap; gap:18px; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage:not(.hidden) { display:flex !important; flex-direction:column; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #settingsOverlay #profilePage > #activeServerTagCard { order:2; margin-top:22px !important; }
+
+/* A plain name style has no gradient, so the client's see-through text fill would hide the name */
+html[data-orbyte-client="desktop"]:not(#_#_) :is(#profileCard .orbyte-r40-name-row h2,#orbyteProfileMiniPopout .orbyte-r197-mini-name,.message-author).orbyte-name-style:not([style*="background-image"]) { -webkit-text-fill-color:currentColor !important; }
+
+/* A chat's own colours fill the whole window */
+html[data-orbyte-client="desktop"]:not(#_#_) body.ou-chat-colour #app.app-shell .chat-panel[data-chat-background] { background:transparent !important; }
+
+/* Chat colours are always dark, so the light theme needs light text on them */
+html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] body.ou-chat-colour #app.app-shell .chat-panel[data-chat-background] #messages > .message :is(.message-content,.message-author:not([style*="color"]):not([style*="gradient"])) { color:#f5f5f7 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] body.ou-chat-colour #app.app-shell .chat-panel[data-chat-background] #messages > .message .message-time { color:#d3d6e2 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] body.ou-chat-colour #app.app-shell .chat-panel[data-chat-background] > :is(.chat-head,.composer-wrap) { color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] body.ou-chat-colour #app.app-shell .chat-panel[data-chat-background] > .chat-head :is(h1,h2,h3,strong,#chatTitle) { color:var(--text) !important; }
+
+/* Between 1181 and 1260 pixels the client hid the member list but kept its empty column */
+@media (min-width:1181px) and (max-width:1260px) {
+  html[data-orbyte-client="desktop"] #app.app-shell[data-view-mode="server"] > .member-panel:not(.hidden) { display:block !important; }
+}

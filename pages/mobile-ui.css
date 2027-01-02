@@ -40,10 +40,10 @@ html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-
 .ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
 .ou-morph.ok svg { stroke:#2fbf71; }
 .ou-morph.no svg { stroke:#f23f43; }
-.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; animation:ou-draw .36s .18s ease-out forwards; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; animation:ou-draw .36s ease-out; }
 @keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
 @keyframes ou-spin { to { transform:rotate(360deg) } }
-@keyframes ou-draw { to { stroke-dashoffset:0 } }
+@keyframes ou-draw { from { stroke-dashoffset:100 } }
 @keyframes ou-pop { 50% { transform:scale(1.22) } }
 .ou-badge { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--brand); color:#fff; }
 .ou-badge .ou-i { width:26px; height:26px; }
@@ -441,3 +441,6 @@ html[data-orbyte-client="mobile"]:not(#_#_) body .overlay .empty { border:0 !imp
 html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-dm) #closeCurrentDmBtn { display:none !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-badges { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .ou-dot { position:absolute !important; right:-3px; bottom:-3px; width:20px; height:20px; outline:4px solid color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)); }
+
+/* No date lines between messages; every message already shows its date */
+html[data-orbyte-client="mobile"]:not(#_#_) #messages > .message-day-separator { display:none !important; }
