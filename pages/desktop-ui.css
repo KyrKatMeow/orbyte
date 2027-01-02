@@ -252,7 +252,7 @@ html:root[data-theme="light"][data-orbyte-client] body.ou-backdrop #app.app-shel
 html:root[data-theme="light"] #app:not([data-chat-background]):not([data-chat-background-image]) .channel-panel .channel:not(.active) { color:var(--text) !important; opacity:1 !important; }
 
 /* The beta banner takes 30px, which pushed the bottom of the app off screen. */
-body:has(> #orbyte-beta-banner) #app.app-shell { height:calc(100% - 30px) !important; min-height:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body:has(> #orbyte-beta-banner) #app.app-shell:not(.hidden) { bottom:30px !important; }
 
 /* ---------- Pop-ups ---------- */
 html[data-orbyte-client] .overlay:not(#settingsOverlay):not(#serverSettingsOverlay) { background:rgb(8 9 12 / .42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
@@ -434,17 +434,15 @@ html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:
 
 /* ---------- Morphs ---------- */
 .ou-slot { display:inline-grid; place-items:center; width:16px; height:16px; }
-.ou-morph { display:grid; place-items:center; width:100%; height:100%; animation:ou-morph-in .28s var(--ou-ease); }
+.ou-morph { display:grid; place-items:center; width:100%; height:100%; }
 .ou-badge .ou-morph { width:26px; height:26px; }
 .ou-morph svg { width:100% !important; height:100% !important; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
-.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:stroke-dasharray .35s var(--ou-ease), stroke .2s; }
+.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:none; }
 .ou-morph path { stroke-dashoffset:100; opacity:0; }
-.ou-morph.loading svg { animation:ou-spin .8s linear infinite; }
 .ou-morph.loading circle { stroke-dasharray:28 72; }
-.ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
 .ou-morph.ok svg { stroke:#2fbf71; }
 .ou-morph.no svg { stroke:#f23f43; }
-.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; animation:ou-draw .36s ease-out; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; }
 @keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
 @keyframes ou-spin { to { transform:rotate(360deg) } }
 @keyframes ou-draw { from { stroke-dashoffset:100 } }
@@ -592,8 +590,11 @@ html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-sideb
 html[data-orbyte-client="desktop"]:not(#_#_) #ouMe { display:block !important; position:relative; width:40px !important; height:40px !important; overflow:visible !important; background:none !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) #ouMe > .avatar { position:relative; display:grid; place-items:center; width:40px !important; height:40px !important; margin:0 !important; border-radius:50% !important; background-color:var(--brand); color:#fff; font-weight:800; }
 
-/* Fill the window: the client measures its height in pixels, and Safari can report it before its tab bar settles */
-html[data-orbyte-client="desktop"]:not(#_#_) body:not(.r193-account-limited) #app.app-shell:not(.hidden) { height:100% !important; min-height:0 !important; max-height:none !important; }
+/* Fill the window whatever the page or the client's own height measurement says. Only the first row holds
+   the panels, so anything extra the client drops into the app cannot push them up. */
+html[data-orbyte-client="desktop"]:not(#_#_) body #app.app-shell:not(.hidden) { position:fixed !important; inset:0 !important; width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important; grid-auto-rows:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body:not(.r193-account-limited) #app.app-shell:not(.hidden) { grid-template-rows:minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body:not(.r193-account-limited) #app.app-shell:not(.hidden) > :is(.guild-rail,.channel-panel,.chat-panel,.member-panel) { grid-row:1 !important; min-height:0 !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel { display:grid !important; grid-template-rows:54px minmax(0,1fr) !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel > #serverName { grid-row:1; }
 html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .channel-panel > .channel-scroll { grid-row:2; min-height:0; }

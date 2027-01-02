@@ -30,17 +30,15 @@ html:root[data-orbyte-client] .ou-status-pick button { display:flex; align-items
 html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--brand); }
 /* ---------- Morphs ---------- */
 .ou-slot { display:inline-grid; place-items:center; width:16px; height:16px; }
-.ou-morph { display:grid; place-items:center; width:100%; height:100%; animation:ou-morph-in .28s var(--ou-ease); }
+.ou-morph { display:grid; place-items:center; width:100%; height:100%; }
 .ou-badge .ou-morph { width:26px; height:26px; }
 .ou-morph svg { width:100% !important; height:100% !important; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
-.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:stroke-dasharray .35s var(--ou-ease), stroke .2s; }
+.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:none; }
 .ou-morph path { stroke-dashoffset:100; opacity:0; }
-.ou-morph.loading svg { animation:ou-spin .8s linear infinite; }
 .ou-morph.loading circle { stroke-dasharray:28 72; }
-.ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
 .ou-morph.ok svg { stroke:#2fbf71; }
 .ou-morph.no svg { stroke:#f23f43; }
-.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; animation:ou-draw .36s ease-out; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; stroke-dashoffset:0; }
 @keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
 @keyframes ou-spin { to { transform:rotate(360deg) } }
 @keyframes ou-draw { from { stroke-dashoffset:100 } }

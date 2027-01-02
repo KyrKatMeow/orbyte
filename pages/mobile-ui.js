@@ -264,12 +264,23 @@
     const { holder, sheet } = now, before = [...holder.childNodes], started = Date.now();
     const mark = el('span', 'ou-morph loading', MARK); mark.setAttribute('role', 'status'); mark.setAttribute('aria-label', 'Working');
     holder.replaceChildren(mark);
+    // Played from script: the client's performance and motion rules switch CSS animations off.
+    const art = $('svg', mark), ring = $('circle', mark);
+    const turn = art.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 750, iterations: Infinity });
+    mark.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
     const restore = () => { if (mark.isConnected) holder.replaceChildren(...before); };
     const finish = async ok => {
       // A very fast answer would otherwise make the spinner flash.
-      await wait(Math.max(0, 450 - (Date.now() - started)));
+      await wait(Math.max(0, 750 - (Date.now() - started)));
       mark.className = 'ou-morph ' + (ok ? 'ok' : 'no'); mark.setAttribute('aria-label', ok ? 'Done' : 'Failed');
-      await wait(ok ? 800 : 600);
+      // Let the circle close while it comes to rest, then draw the mark inside it.
+      turn.cancel();
+      art.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 420, easing: 'ease-out' });
+      ring.animate([{ strokeDasharray: '28 72' }, { strokeDasharray: '100 0' }], { duration: 420, easing: 'ease-out' });
+      const line = $(ok ? 'path.ok' : 'path.no', mark);
+      line.animate([{ strokeDashoffset: 100, opacity: 0 }, { strokeDashoffset: 99, opacity: 1, offset: .01 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 380, delay: 300, easing: 'ease-in-out', fill: 'backwards' });
+      mark.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 300, delay: 560, easing: 'ease-out' });
+      await wait(ok ? 1150 : 950);
     };
     try {
       const result = await request.apply(this, arguments);

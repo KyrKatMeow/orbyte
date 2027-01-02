@@ -53163,7 +53163,7 @@ body:has(.orbyte-desktop-feed-page) #homeBtn.guild.home {
         return; const feed = q('[data-orbyte-desktop-feed]', list); const requests = q('.message-requests-entry', list); const friends = qa('button.channel', list).find(b => /^\s*friends\s*$/i.test((b.textContent || '').trim())); const feedPage = !!q('.orbyte-desktop-feed-page'); const feedMode = window.state?.mode === 'home' && (window.state?.homeView === 'feed' || feedPage); if (feedPage && window.state?.mode === 'home')
         window.state.homeView = 'feed'; if (feed)
         feed.classList.toggle('active', feedMode); if (friends)
-        friends.classList.toggle('active', window.state?.mode === 'home' && !feedMode && window.state?.homeView !== 'requests'); if (requests)
+        friends.classList.toggle('active', window.state?.mode === 'home' && !feedMode && !['requests', 'plus', 'mailbox', 'blank'].includes(window.state?.homeView)); if (requests)
         requests.classList.toggle('active', window.state?.mode === 'home' && window.state?.homeView === 'requests'); if (feedMode) {
         q('#homeBtn')?.classList.add('active');
         if (feed) {
@@ -82969,8 +82969,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
-<link rel="stylesheet" href="/desktop-ui.css?v=3">
+<link rel="stylesheet" href="/desktop-ui.css?v=4">
 <script src="/desktop-accent.js?v=1" defer></script>
-<script src="/desktop-ui.js?v=3" defer></script>
+<script src="/desktop-ui.js?v=4" defer></script>
 </body>
 </html>
