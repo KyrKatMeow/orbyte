@@ -3,6 +3,7 @@
 
 <html data-orbyte-client="mobile" lang="en">
 <head>
+<script src="/request-saver.js?v=1"></script>
 <script>window.ORBYTE_API_BASE = location.hostname.toLowerCase().startsWith('beta.') ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';</script>
 <script>
 (() => {
@@ -40391,8 +40392,9 @@ beginAccountGate();
         }
     };
     function nextSyncDelay() { if (document.visibilityState !== 'visible')
-        return 60000; const active = Date.now() - lastUserActivity < 30000; if (state.mode === 'server' || state.mode === 'dm')
-        return active ? 3500 : 9000; return 20000; }
+        return 60000; const active = Date.now() - lastUserActivity < 30000; if (window.__orbyteLive)
+        return active ? 15000 : 25000; if (state.mode === 'server' || state.mode === 'dm')
+        return active ? 5000 : 12000; return 20000; }
     runLeaderSync = async function () { if (!isSyncLeader || state.syncing || !localStorage.getItem(TOKEN_KEY))
         return; state.syncing = true; try {
         const includeSocial = (compactCycle++ % 6) === 0;
@@ -40422,7 +40424,7 @@ beginAccountGate();
         localStorage.setItem(SYNC_PING_KEY, JSON.stringify(message));
     }
     catch { } if (isSyncLeader)
-        scheduleLeaderSync(recent ? 2000 : 350); }, reason === 'typing' ? 1200 : 300); };
+        scheduleLeaderSync(recent ? 3000 : 350); }, reason === 'typing' ? 1200 : 300); };
     sendTyping = async function () { const selectedChannel = state.channels?.find(c => String(c.id) === String(state.channelId)); const selectedKind = String(selectedChannel?.channel_kind || selectedChannel?.type || 'text').toLowerCase(); if (state.mode === 'server' && (selectedKind === 'forum' || selectedKind === 'calendar' || String(state.viewKey || '').startsWith('forum:') || String(state.viewKey || '').startsWith('calendar:')))
         return; const kind = state.mode === 'dm' ? 'dm' : 'channel', targetId = state.mode === 'dm' ? state.dmId : state.channelId; if (!targetId || !document.querySelector('#messageInput')?.value.trim() || hasLimit(LIMIT_SEND_MESSAGES))
         return; const now = Date.now(); if (now - lastTypingSent < 8000)
@@ -43793,12 +43795,12 @@ ${targetUserId}`;
         const wsBase = API_BASE.replace(/^http/i, 'ws');
         const socket = new WebSocket(`${wsBase}/api/realtime?ticket=${encodeURIComponent(ticket.ticket)}`);
         perfRealtime = socket;
-        socket.onopen = () => { perfRealtimeRetry = 0; showPerfPill('Live', 900); };
+        socket.onopen = () => { perfRealtimeRetry = 0; window.__orbyteLive = true; showPerfPill('Live', 900); };
         socket.onmessage = message => { try {
             handleRealtime(JSON.parse(message.data));
         }
         catch { } };
-        socket.onclose = () => { perfRealtime = null; const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(5, perfRealtimeRetry++))); setTimeout(connectPerfRealtime, delay); };
+        socket.onclose = () => { perfRealtime = null; window.__orbyteLive = false; const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(5, perfRealtimeRetry++))); setTimeout(connectPerfRealtime, delay); };
         socket.onerror = () => socket.close();
     }
     catch (error) {
@@ -51513,16 +51515,17 @@ catch (e) {
     } startPoll(); return pair; }
     function finishSession(data) { if (!data?.token)
         return; localStorage.setItem('orbyte_auth_token', data.token); localStorage.setItem('orbyte_token', data.token); location.reload(); }
-    function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(async () => { if (!pair)
+    function startPoll() { clearInterval(pollTimer); pollTimer = setInterval(async () => { if (!pair || document.hidden || !q('#loginForm')?.offsetParent)
         return; try {
         const d = await publicApi('/api/auth/device-login/status', { method: 'POST', body: { token: pair.token } });
+        window.__orbytePairStatus = { token: pair.token, data: d };
         if (d.status === 'email_approved' && d.completion_token) {
             clearInterval(pollTimer);
             const done = await publicApi('/api/auth/device-login/complete', { method: 'POST', body: { token: pair.token, completion_token: d.completion_token } });
             finishSession(done);
         }
     }
-    catch { } }, 2500); }
+    catch { } }, 4000); }
     qa('[data-login-method]').forEach(b => b.onclick = async () => { qa('[data-login-method]').forEach(x => x.classList.toggle('active', x === b)); qa('[data-login-panel]').forEach(x => x.classList.toggle('hidden', x.dataset.loginPanel !== b.dataset.loginMethod)); if (b.dataset.loginMethod === 'qr')
         await ensurePair(); });
     q('#sendDeviceLoginDm')?.addEventListener('click', async () => { try {
@@ -53821,8 +53824,8 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
             return;
         statusBusy = true;
         try {
-            const data = await publicApi('/api/auth/device-login/status', { method: 'POST', body: { token: pair.token } });
-            if (statusNeedsSecondCode(data) && lastPromptedToken !== pair.token) {
+            const data = window.__orbytePairStatus?.token === pair.token ? window.__orbytePairStatus.data : null;
+            if (data && statusNeedsSecondCode(data) && lastPromptedToken !== pair.token) {
                 lastPromptedToken = pair.token;
                 openApprovalModal(pair.token);
             }
@@ -57359,11 +57362,16 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
                     byId.get(id).push(item);
             }
             for (const [id, items] of byId) {
-                cache.set(id, { items, expires: now + (items.length ? 30000 : 750) });
+                // Buttons can arrive just after a new message, so look twice more, then leave it alone.
+                // History that loads in one go is already complete.
+                const tries = need.length > 3 ? 3 : (cache.get(id)?.tries || 0) + 1;
+                cache.set(id, { items, tries, expires: now + (items.length ? 60000 : tries === 1 ? 2000 : tries === 2 ? 6000 : 600000) });
                 render(id, items);
             }
             clearTimeout(retryTimer);
-            retryTimer = setTimeout(() => hydrate(true), 950);
+            const waiting = [...byId.keys()].map(id => cache.get(id)).filter(hit => !hit.items.length && hit.tries < 3);
+            if (waiting.length)
+                retryTimer = setTimeout(() => hydrate(false), Math.max(500, Math.min(...waiting.map(hit => hit.expires)) - Date.now() + 50));
         }
         catch { }
     }
@@ -67571,14 +67579,17 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
   document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
   window.addEventListener('resize',close);
   async function syncFromServer(){
-    if (!hasToken() || typeof api !== 'function') return;
+    if (!hasToken()) return;
+    // On mobile the client's code arrives after this script, so the saved status was never read.
+    if (typeof api !== 'function') { window.addEventListener('orbyte:assets-ready', () => void syncFromServer(), { once:true }); return; }
     try { const result=await api('/api/presence/status',{timeoutMs:12000,orbyteNoCache:true});
       if (valid(result?.status)) setLocal(result.status);
     } catch (error) { console.warn('Could not fetch Orbyte presence',error); }
   }
   function init(){mount();void syncFromServer();
     [450,1400,3500].forEach(delay=>setTimeout(mount,delay));
-    window.addEventListener('focus',()=>{mount();if(hasToken()) void syncFromServer();});
+    let checkedAt = Date.now();
+    window.addEventListener('focus',()=>{mount();if(hasToken() && Date.now() - checkedAt > 300000){checkedAt = Date.now();void syncFromServer();}});
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
@@ -68097,6 +68108,6 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
 }
 </style>
 <link rel="stylesheet" href="/mobile-ui.css?v=2">
-<script src="/mobile-ui.js?v=2" defer></script>
+<script src="/mobile-ui.js?v=3" defer></script>
 </body>
 </html>

@@ -168,14 +168,12 @@
   const saveStatus = async status => {
     const before = ownStatus(), turn = ++statusTurn;
     store(PREF, status); showOwnStatus();
-    try { await api('/api/me/status', { method: 'PUT', body: { status } }); }
+    try { await api('/api/presence/status', { method: 'PUT', body: { status } }); }
     catch (error) { if (turn === statusTurn) { store(PREF, before); showOwnStatus(); } toast('Could not change your status, so it was put back.'); console.warn(error); }
   };
-  let statusLoaded = false;
-  const loadStatus = () => {
-    if (statusLoaded) return; statusLoaded = true;
-    api('/api/me/status').then(data => { if (STATUS[data?.status]) { store(PREF, data.status); showOwnStatus(); } }).catch(() => {});
-  };
+  // The client reads the saved status itself and stores it under PREF; only the dots need to follow.
+  let statusShown = '';
+  const loadStatus = () => { const now = ownStatus(); if (now !== statusShown) { statusShown = now; showOwnStatus(); } };
   const statusPicker = () => {
     const box = el('div', 'ou-status-pick'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', 'Status');
     for (const key of ['online', 'idle', 'dnd', 'invisible']) {
@@ -261,7 +259,7 @@
   api = async function (path, options) {
     const method = String(options?.method || 'GET').toUpperCase();
     const now = armed;
-    if (method === 'GET' || !now || Date.now() - now.at > 1500 || path === '/api/sync' || path === '/api/me/status') return request.apply(this, arguments);
+    if (method === 'GET' || !now || Date.now() - now.at > 1500 || path === '/api/sync' || path === '/api/presence/status') return request.apply(this, arguments);
     armed = null;
     const { holder, sheet } = now, before = [...holder.childNodes], started = Date.now();
     const mark = el('span', 'ou-morph loading', MARK); mark.setAttribute('role', 'status'); mark.setAttribute('aria-label', 'Working');
@@ -521,7 +519,7 @@
 
   let queued = false, asked = false;
   const tick = () => {
-    queued = false;
+    queued = false; loadStatus();
     safely('refresh', parity);
     const s = appState(), app = $('#app');
     if (s?.me && app && !app.classList.contains('hidden') && !asked) { asked = true; setTimeout(() => { asked = false; prompt(); }, 900); }

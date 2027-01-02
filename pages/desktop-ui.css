@@ -589,3 +589,5 @@ html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] #app.app-shell 
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-name-row h2:not([style*="color"]),.orbyte-r40-sidebar > * p,.orbyte-r40-sidebar > *,.orbyte-r40-topline h3,.orbyte-r40-empty) { color:var(--text) !important; }
 html[data-orbyte-client="desktop"]:not(#_#_) #app .avatar { color:#fff; }
 html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-sidebar > :not(.orbyte-r40-hero) :is(span,div,svg):not(.avatar,.avatar *,.profile-badge,.profile-badge *,[style*="color"]) { color:var(--text) !important; opacity:1; }
+html[data-orbyte-client="desktop"]:not(#_#_) #ouMe { display:block !important; position:relative; width:40px !important; height:40px !important; overflow:visible !important; background:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #ouMe > .avatar { position:relative; display:grid; place-items:center; width:40px !important; height:40px !important; margin:0 !important; border-radius:50% !important; background-color:var(--brand); color:#fff; font-weight:800; }
