@@ -39618,7 +39618,7 @@ html[data-orbyte-client="mobile"] #legalOverlay .policy-scroll {
         if (typeof api === 'function')
             return api(path, options);
         const token = localStorage.getItem('orbyte_auth_token');
-        const response = await fetch(`https://api.orbyte.fun${path}`, {
+        const response = await fetch(`${window.ORBYTE_API_BASE || 'https://api.orbyte.fun'}${path}`, {
             method: options.method || 'GET',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: options.body ? JSON.stringify(options.body) : undefined
@@ -48244,7 +48244,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
 })();
 </script>
 
-\n<script>
+<script>
 (() => {
     const q = (s, r = document) => r.querySelector(s);
     const qa = (s, r = document) => [...r.querySelectorAll(s)];
@@ -48480,7 +48480,7 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
         }
     }, 80);
 })();
-</script>\n
+</script>
 <style id="orbyte-r80-login-design">
 #authScreen {
   min-height: 100vh;
@@ -48840,9 +48840,6 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
         tabs.forEach(t => t.classList.toggle('active', t.dataset.loginMethod === method));
         closeMenu();
     }
-    panels.forEach(p => p.classList.remove('r79-active-panel'));
-    showPanel('qr');
-    tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.loginMethod)));
     const more = document.createElement('button');
     more.type = 'button';
     more.className = 'r79-more-login';
@@ -48892,6 +48889,9 @@ button:hover, .btn:hover, [role="button"]:hover, .channel:hover, .server-icon:ho
     document.addEventListener('keydown', e => { if (e.key === 'Escape')
         closeMenu(); });
     window.addEventListener('resize', closeMenu, { passive: true });
+    panels.forEach(p => p.classList.remove('r79-active-panel'));
+    showPanel('qr');
+    tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.loginMethod)));
     window.addEventListener('scroll', closeMenu, { passive: true, capture: true });
 })();
 </script>
@@ -51861,7 +51861,7 @@ html[data-orbyte-client="mobile"] .orbyte-magic-spark {
                 return API_BASE;
         }
         catch { }
-        return 'https://api.orbyte.fun';
+        return window.ORBYTE_API_BASE || 'https://api.orbyte.fun';
     }
     async function publicApi(path, options = {}) {
         const controller = new AbortController();
@@ -62692,7 +62692,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
     window.orbyteShowPlusActivation = wrapped;
 })();
 </script>
-\n<style>
+<style>
 #r174PlusActivatedOverlay {
   background: color-mix(in srgb,var(--bg-0,#111214) 66%,transparent) !important;
 }
@@ -62764,7 +62764,7 @@ html.orbyte-perf-severe .app-shell::before,html.orbyte-perf-lite .app-shell::bef
   background: color-mix(in srgb,var(--bg-2,#2b2d31) 92%,transparent) !important;
   box-shadow: 0 22px 64px color-mix(in srgb,var(--brand,#5865f2) 28%,transparent),0 0 0 1px color-mix(in srgb,var(--text,#fff) 18%,transparent) inset !important;
 }
-</style>\n
+</style>
 <style>
 .r179-device-card {
   margin-top: 14px;
@@ -74468,7 +74468,7 @@ body.r193-account-limited .layout-resize-handle {
 })();
 </script>
 
-\n<style>
+<style>
 .r199-plus-diamond-plan {
   background: linear-gradient(135deg,color-mix(in srgb,#35d6e7 11%,var(--bg-3)),color-mix(in srgb,#6171ff 12%,var(--bg-3))) !important;
   border-color: color-mix(in srgb,#58d7e5 34%,var(--line)) !important;
@@ -74514,7 +74514,7 @@ body.r193-account-limited .layout-resize-handle {
     box-shadow: 0 10px 26px rgba(43,166,190,.2) !important;
   }
 }
-</style>\n
+</style>
 <style>
 .r1993-trial-nav-badge {
   margin-left: auto;
@@ -82743,25 +82743,6 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 </style>
 
 <style id="orbyte-2027-friends-refresh">
-@media (min-width:1000px) {
-  #app.app-shell[data-view-mode="home"] {
-    grid-template-columns:72px 272px minmax(0,1fr)!important;
-    background:var(--bg-3);
-  }
-  #app[data-view-mode="home"] .member-panel,
-  #app[data-view-mode="home"] .member-resize-handle {display:none!important}
-  #app .guild-rail {background:color-mix(in srgb,var(--bg-0) 96%,var(--brand) 4%);border-right:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
-  #app .channel-panel {background:color-mix(in srgb,var(--bg-2) 96%,var(--brand) 4%);border-right:1px solid var(--line)}
-  #app .server-head,#app .chat-head {background:color-mix(in srgb,var(--bg-2) 92%,var(--brand) 8%);border-bottom:1px solid var(--line)}
-  #app .chat-panel {background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--brand) 7%,transparent),transparent 42%),var(--bg-3)}
-  #app .channel {border-radius:11px;min-height:39px;margin:3px 5px;width:calc(100% - 10px);padding-inline:11px}
-  #app .channel.active {box-shadow:inset 3px 0 color-mix(in srgb,var(--brand) 76%,white 24%)}
-  #app .chat-head {min-height:60px!important;padding-inline:24px}
-  #app .head-btn {border-radius:11px}
-  #app .composer {border-radius:17px}
-  #app .home-card {padding:15px 16px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--bg-2) 92%,transparent);margin:10px 0}
-  #app .home-card:hover {border-color:color-mix(in srgb,var(--brand) 45%,var(--line));background:var(--bg-4)}
-}
 .friends-home {max-width:980px!important;padding:clamp(24px,4vh,48px) clamp(18px,3vw,34px) 48px!important;margin:0 auto!important}
 .friends-home-header {display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 27px}
 .friends-home-header h2 {margin:8px 0 5px!important;font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.045em;line-height:1.08}
@@ -82845,106 +82826,10 @@ html[data-orbyte-client="mobile"] body.orbyte-composer-focused :is(.chat-head,.c
 }
 </style>
 
-<script id="orbyte-ios-layout-controls">
-(() => {
-  const app = document.querySelector('#app');
-  const head = document.querySelector('.chat-head');
-  const members = document.querySelector('.member-panel');
-  if (!app || !head || !members || head.querySelector('#orbyteMembersToggle')) return;
-  const button = document.createElement('button');
-  button.id = 'orbyteMembersToggle';
-  button.type = 'button';
-  button.className = 'head-btn';
-  button.setAttribute('aria-label', 'Show members');
-  button.setAttribute('aria-controls', 'memberList');
-  button.setAttribute('aria-expanded', 'false');
-  button.title = 'Members';
-  button.innerHTML = '<i data-lucide="users-round" class="lucide-ui-icon" aria-hidden="true"></i>';
-  const spacer = head.querySelector('.spacer');
-  head.insertBefore(button, spacer || null);
-  const setOpen = open => {
-    app.classList.toggle('orbyte-members-open', open);
-    button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? 'Hide members' : 'Show members');
-  };
-  button.addEventListener('click', event => { event.stopPropagation(); setOpen(!app.classList.contains('orbyte-members-open')); });
-  document.addEventListener('pointerdown', event => {
-    if (app.classList.contains('orbyte-members-open') && !event.target.closest('.member-panel') && !event.target.closest('#orbyteMembersToggle')) setOpen(false);
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
-  const observer = new MutationObserver(() => { if (app.dataset.viewMode === 'home') setOpen(false); });
-  observer.observe(app, { attributes: true, attributeFilter: ['data-view-mode'] });
-  window.lucide?.createIcons?.();
-})();
-</script>
-<style id="orbyte-ios-chat-layout-2027">
-@media (min-width: 1000px) {
-  #app.app-shell[data-view-mode="server"] {
-    position: relative !important;
-    grid-template-columns: 72px minmax(270px, 320px) minmax(0, 1fr) !important;
-    gap: 0 !important;
-    padding: 10px !important;
-    overflow: hidden;
-    background: radial-gradient(ellipse at 68% 0%, color-mix(in srgb,var(--brand) 13%,transparent), transparent 52%), var(--bg-0) !important;
-  }
-  #app.app-shell[data-view-mode="server"] > .guild-rail { grid-column: 1; grid-row: 1; margin: 0 8px 0 0; border: 1px solid var(--line); border-radius: 24px; background: color-mix(in srgb,var(--bg-1) 76%,transparent); backdrop-filter: blur(26px) saturate(145%); }
-  #app.app-shell[data-view-mode="server"] > .channel-panel { grid-column: 2; grid-row: 1; min-width: 0; margin: 0 8px 0 0; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: color-mix(in srgb,var(--bg-1) 72%,transparent); backdrop-filter: blur(28px) saturate(145%); }
-  #app.app-shell[data-view-mode="server"] > .chat-panel { grid-column: 3; grid-row: 1; min-width: 0; border: 1px solid color-mix(in srgb,var(--line) 86%,transparent); border-radius: 26px; overflow: hidden; background: color-mix(in srgb,var(--bg-2) 70%,transparent); box-shadow: 0 24px 80px #0002; backdrop-filter: blur(28px) saturate(145%); }
-  #app.app-shell[data-view-mode="server"] > .layout-resize-handle { display: none !important; }
-  #app.app-shell[data-view-mode="server"] > .member-panel { position: absolute !important; z-index: 40; inset: 20px 20px 20px auto; display: none; width: min(310px, calc(100vw - 120px)); border: 1px solid color-mix(in srgb,var(--line) 90%,transparent); border-radius: 24px; overflow: auto; background: color-mix(in srgb,var(--bg-1) 82%,transparent); box-shadow: 0 24px 80px #0007; backdrop-filter: blur(36px) saturate(155%); animation: orbyteMemberDrawerIn 180ms cubic-bezier(.2,.8,.2,1) both; }
-  #app.app-shell[data-view-mode="server"].orbyte-members-open > .member-panel { display: block; }
-  #app.app-shell[data-view-mode="server"] > .member-resize-handle { display: none !important; }
-  #app.app-shell[data-view-mode="server"] .server-head { min-height: 72px; padding-inline: 18px; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 720; letter-spacing: -.025em; }
-  #app.app-shell[data-view-mode="server"] .chat-head { min-height: 70px !important; padding: 0 22px; background: color-mix(in srgb,var(--bg-1) 70%,transparent); border-bottom: 1px solid color-mix(in srgb,var(--line) 76%,transparent); }
-  #app.app-shell[data-view-mode="server"] .messages { padding: 26px clamp(24px, 5vw, 88px) 20px; }
-  #app.app-shell[data-view-mode="server"] .composer-wrap { padding: 14px clamp(20px, 4vw, 70px) 18px; background: linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg-1) 74%,transparent) 25%); }
-  #app.app-shell[data-view-mode="server"] .composer { border-radius: 24px; background: color-mix(in srgb,var(--bg-1) 75%,transparent); backdrop-filter: blur(24px) saturate(150%); }
-}
-@keyframes orbyteMemberDrawerIn { from { opacity:0; transform:translateX(10px) scale(.98); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce) { #app .member-panel { animation:none !important; } }
-</style>
 
-<style id="orbyte-figma-flat-layout-2027">
-/* Flat, compact Figma reference treatment for the desktop shell. */
-@media (min-width: 1000px) {
-  #app.app-shell:not(.hidden) {
-    --bg-0:#111213; --bg-1:#171819; --bg-2:#1d1e20; --bg-3:#191a1b; --bg-4:#28292b;
-    --line:#303234; --text:#f2f2f3; --muted:#a5a6a8; --faint:#77797b; --brand:#4385f5;
-    position:relative !important; isolation:isolate; display:grid !important;
-    grid-template-columns:72px 276px minmax(0,1fr) !important;
-    gap:0 !important; padding:0 !important; overflow:hidden; background:#191a1b !important; color:#f2f2f3;
-  }
-  #app.app-shell:not(.hidden) > .guild-rail {grid-column:1;grid-row:1;margin:0;padding:12px 8px;background:#121314 !important;border:0;border-right:1px solid #2c2d2f !important;border-radius:0 !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) > .channel-panel {grid-column:2;grid-row:1;min-width:0;margin:0;background:#171819 !important;border:0;border-right:1px solid #2c2d2f !important;border-radius:0 !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) > .chat-panel {grid-column:3;grid-row:1;min-width:0;margin:0;background:#1a1b1c !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) > .layout-resize-handle {display:none !important}
-  #app.app-shell:not(.hidden) > .member-panel {position:absolute !important;z-index:45;inset:12px 12px 12px auto;width:min(290px,calc(100vw - 380px));min-width:245px;display:none !important;padding:14px 10px;background:#191a1b !important;border:1px solid #3a3b3d !important;border-radius:8px !important;box-shadow:0 12px 50px #0009 !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden).orbyte-members-open > .member-panel {display:block !important}
-  #app.app-shell:not(.hidden) .channel-panel .server-head {height:58px;min-height:58px;padding:0 16px !important;background:#171819 !important;border:0;border-bottom:1px solid #292a2c !important;border-radius:0 !important;font-size:16px;font-weight:650}
-  #app.app-shell:not(.hidden) .channel-panel .me-bar {min-height:60px;background:#171819 !important;border:0;border-top:1px solid #292a2c !important;border-radius:0 !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) .chat-head {height:58px;min-height:58px !important;padding:0 18px;background:#171819 !important;border:0;border-bottom:1px solid #292a2c !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) .chat-head .head-btn {width:34px;height:34px;border:0;border-radius:5px;background:transparent !important}
-  #app.app-shell:not(.hidden) .chat-head .head-btn:hover {background:#292a2c !important;transform:none}
-  #app.app-shell:not(.hidden) .chat-head strong {font-size:15px;font-weight:650;letter-spacing:0}
-  #app.app-shell:not(.hidden) .messages {display:flex;flex-direction:column;align-items:stretch;gap:0;padding:20px 22px 18px;background:#1a1b1c !important;scrollbar-color:#555 transparent}
-  #app.app-shell:not(.hidden) #messages > .message {display:grid;grid-template-columns:34px minmax(0,1fr) !important;align-self:stretch;width:100%;max-width:none;margin:5px 0;padding:0;border:0;border-radius:0;background:transparent !important;box-shadow:none !important}
-  #app.app-shell:not(.hidden) #messages > .message[data-chat-own="true"] {grid-template-columns:34px minmax(0,1fr) !important;margin-left:0}
-  #app.app-shell:not(.hidden) #messages > .message > .avatar,#app.app-shell:not(.hidden) #messages > .message > .message-hover-time {grid-column:1 !important;grid-row:1;width:30px;height:30px;margin:1px 5px 0 0;border-radius:50% !important}
-  #app.app-shell:not(.hidden) #messages > .message > .message-body,#app.app-shell:not(.hidden) #messages > .message[data-chat-own="true"] > .message-body {grid-column:2 !important;grid-row:1;min-width:0;max-width:none;padding:0 4px 5px 0;border:0;border-radius:0;background:transparent !important;box-shadow:none !important;color:#f2f2f3;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) #messages .message-meta {display:flex;align-items:center;gap:8px;margin:0 0 2px}
-  #app.app-shell:not(.hidden) #messages .message-author {font-size:12px;font-weight:700;color:#f2f2f3}
-  #app.app-shell:not(.hidden) #messages .message-time {font-size:10px;color:#8b8d8f}
-  #app.app-shell:not(.hidden) #messages .message-content {margin:0;color:#d4d5d6;line-height:1.42}
-  #app.app-shell:not(.hidden) #messages .message-day-separator {align-self:center;margin:15px auto 10px;padding:4px 9px;border:0;border-radius:0;background:transparent;color:#929496;font-size:11px}
-  #app.app-shell:not(.hidden) .composer-wrap {padding:8px 14px 10px;background:#171819 !important;border-top:1px solid #292a2c;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) .composer {min-height:42px;padding:4px 6px;border:0;border-radius:4px;background:#292a2c !important;box-shadow:none !important;backdrop-filter:none !important}
-  #app.app-shell:not(.hidden) .composer textarea {font-size:13px}
-  #app.app-shell:not(.hidden) .composer-send {width:30px;height:30px;border-radius:5px}
-  #app.app-shell:not(.hidden) .channel {min-height:36px;margin:1px 5px;width:calc(100% - 10px);padding:6px 9px;border:0;border-radius:4px;background:transparent}
-  #app.app-shell:not(.hidden) .channel.active {background:#262729 !important;box-shadow:inset 2px 0 #4385f5}
-  #app.app-shell:not(.hidden) .member {min-height:38px;border-radius:4px}
-}
 
+
+<style id="orbyte-account-standing-2027">
 /* Figma reference account standing: flat charcoal surface with a compact red/orange status strip. */
 #restrictedScreen.restricted-screen {padding:0 !important;background:#303030 !important;color:#f4f4f4 !important}
 #restrictedScreen .restricted-shell {width:min(980px,100%) !important;padding:0 16px 28px !important;background:#171819}
@@ -83045,5 +82930,8 @@ body.r193-account-limited #restrictedScreen .restricted-top::before {content:"Uh
 })();
 </script>
 
+<link rel="stylesheet" href="/desktop-ui.css?v=1">
+<script src="/desktop-accent.js?v=1" defer></script>
+<script src="/desktop-ui.js?v=1" defer></script>
 </body>
 </html>

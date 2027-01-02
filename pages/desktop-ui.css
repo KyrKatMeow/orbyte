@@ -1,0 +1,591 @@
+/* Orbyte glass: the Orbyte design system applied to the web app.
+   Loaded last. To undo, remove its <link> and the orbyte-glass.js <script> from index.html. */
+
+/* ---------- Tokens ---------- */
+/* Default (dark) and Light use the design system palette. No !important, so a
+   custom theme (inline styles) and Midnight / OLED / Rose keep their own colours. */
+html:root:not([data-theme]), html:root[data-theme=""] {
+  --bg-0:#121318; --bg-1:#1c1c1e; --bg-2:#242428; --bg-3:#2c2c31; --bg-4:#3a3a3f;
+  --line:#3a3a40; --text:#f5f5f7; --muted:#aeaeb4; --faint:#8e8e96;
+  --brand:#0068d6; --brand-hover:#1a7ae0;
+  --og-link:#5aa9ff; --og-bubble:#3a3a3c; --og-canvas:#0d0e12;
+}
+html:root[data-theme="light"] {
+  --bg-0:#e9ecf1; --bg-1:#ffffff; --bg-2:#f6f6f8; --bg-3:#ffffff; --bg-4:#e9e9eb;
+  --line:#d9d9de; --text:#1d1d1f; --muted:#5e5e66; --faint:#6e6e76;
+  --brand:#0068d6; --brand-hover:#0058b8;
+  --og-link:#0062c9; --og-bubble:#e9e9eb; --og-canvas:#e9ecf1;
+}
+html:root {
+  --og-radius-xs:6px; --og-radius-sm:8px; --og-radius-md:12px; --og-radius-lg:18px; --og-radius-xl:24px;
+  --og-blur-md:24px; --og-blur-lg:40px; --og-sat:180%;
+  --og-window:color-mix(in srgb, var(--bg-1) 76%, transparent);
+  --og-sidebar:color-mix(in srgb, var(--bg-2) 66%, transparent);
+  --og-bar:color-mix(in srgb, var(--bg-1) 62%, transparent);
+  --og-popover:color-mix(in srgb, var(--bg-2) 86%, transparent);
+  --og-hairline:color-mix(in srgb, var(--text) 10%, transparent);
+  --og-hover:color-mix(in srgb, var(--text) 7%, transparent);
+  --og-popover-shadow:0 0 0 .5px var(--og-hairline), 0 16px 40px rgb(0 0 0 / .3);
+}
+html:root:is([data-theme="midnight"],[data-theme="oled"],[data-theme="rose"]) {
+  --og-link:color-mix(in srgb, var(--brand) 55%, white); --og-bubble:var(--bg-4); --og-canvas:var(--bg-0);
+}
+
+/* Accent choice (overrides the theme's accent; default leaves it alone) */
+html:root[data-accent="blue"]     { --brand:#0068d6 !important; --brand-hover:#0058b8 !important; --og-link:#5aa9ff; }
+html:root[data-accent="violet"]   { --brand:#7a3fd1 !important; --brand-hover:#6832b8 !important; --og-link:#b794ff; }
+html:root[data-accent="pink"]     { --brand:#c2185b !important; --brand-hover:#a5134c !important; --og-link:#ff7eb6; }
+html:root[data-accent="orange"]   { --brand:#b85000 !important; --brand-hover:#9c4400 !important; --og-link:#ffa552; }
+html:root[data-accent="green"]    { --brand:#1f7a3a !important; --brand-hover:#196630 !important; --og-link:#5fd07a; }
+html:root[data-accent="graphite"] { --brand:#5b5b63 !important; --brand-hover:#4b4b52 !important; --og-link:#b0b0b8; }
+html:root[data-theme="light"][data-accent="blue"]     { --og-link:#0062c9; }
+html:root[data-theme="light"][data-accent="violet"]   { --og-link:#7a3fd1; }
+html:root[data-theme="light"][data-accent="pink"]     { --og-link:#c2185b; }
+html:root[data-theme="light"][data-accent="orange"]   { --og-link:#b85000; }
+html:root[data-theme="light"][data-accent="green"]    { --og-link:#1f7a3a; }
+html:root[data-theme="light"][data-accent="graphite"] { --og-link:#5b5b63; }
+
+/* ---------- Accent picker (Appearance settings) ---------- */
+.og-accents { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0; }
+.og-accents > span { font-size:13px; color:var(--muted); margin-right:4px; }
+html:root .og-accents button { width:24px; height:24px; min-height:0; padding:0; border:0; border-radius:50%; background:var(--dot); cursor:pointer; }
+html:root .og-accents button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--bg-1), 0 0 0 4px var(--dot); }
+
+/* ---------- Materials (all widths) ---------- */
+html:root[data-orbyte-client] :is(.modal,.profile-card,.ui-dialog-modal,.context-menu,.server-context-menu,.channel-context-menu,.message-more-menu,.channel-more-menu,.popover,.dropdown-menu) {
+  background:var(--og-popover) !important; border:0 !important; border-radius:var(--og-radius-md) !important;
+  box-shadow:var(--og-popover-shadow) !important;
+  -webkit-backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+  backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+}
+html:root[data-orbyte-client] :is(.modal,.profile-card,.ui-dialog-modal) { border-radius:var(--og-radius-xl) !important; }
+
+/* Soft wallpaper so the glass has something to blur */
+html:root[data-orbyte-client] .auth-screen,
+html:root[data-orbyte-client] body:not(.has-wallpaper) #app.app-shell:not([data-chat-background]):not([data-chat-background-image]) {
+  background:var(--og-canvas) !important;
+}
+html:root[data-orbyte-client] .auth-card {
+  background:var(--og-popover) !important; border:0 !important; border-radius:var(--og-radius-xl) !important;
+  box-shadow:var(--og-popover-shadow) !important;
+  -webkit-backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+  backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+}
+
+/* ---------- Desktop / wide web layout ---------- */
+@media (min-width:821px) {
+  html:root[data-orbyte-client="desktop"] #app.app-shell:not([data-chat-background]):not([data-chat-background-image]) :is(.guild-rail,.channel-panel,.member-panel) {
+    background:var(--og-sidebar) !important; border-color:var(--og-hairline) !important;
+    -webkit-backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+    backdrop-filter:blur(var(--og-blur-lg)) saturate(var(--og-sat)) !important;
+  }
+  html:root[data-orbyte-client="desktop"] #app.app-shell:not([data-chat-background]):not([data-chat-background-image]) .chat-panel:not([data-chat-background]):not([data-chat-background-image]) { background:var(--og-window) !important; }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel:not([data-chat-background]):not([data-chat-background-image]) :is(.chat-head,.composer-wrap) {
+    background:transparent !important; border-color:var(--og-hairline) !important;
+  }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel .messages { background:transparent !important; }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel .composer {
+    background:var(--og-bar) !important; border:0 !important; box-shadow:inset 0 0 0 1px var(--og-hairline) !important;
+    border-radius:var(--og-radius-xl) !important;
+  }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel .composer:focus-within { box-shadow:0 0 0 2px var(--og-link) !important; }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel .composer textarea { background:transparent !important; border:0 !important; }
+  html:root[data-orbyte-client="desktop"] #app .chat-panel .composer .composer-send { border-radius:50% !important; }
+  html:root[data-orbyte-client="desktop"] #app .chat-head strong { font-size:17px !important; font-weight:600 !important; letter-spacing:-.01em; }
+
+  /* Sidebar rows: accent fill for the selection, as in a macOS source list */
+  html:root[data-orbyte-client="desktop"] #app .channel-panel :is(.channel,.dm-channel) { border:0 !important; border-radius:var(--og-radius-sm) !important; }
+  html:root[data-orbyte-client="desktop"] #app .channel-panel :is(.channel,.dm-channel):hover { background:var(--og-hover) !important; }
+  html:root[data-orbyte-client="desktop"] #app .channel-panel :is(.channel,.dm-channel).active { background:var(--brand) !important; color:#fff !important; }
+  html:root[data-orbyte-client="desktop"] #app .channel-panel :is(.channel,.dm-channel).active :not(.badge):not(.avatar) { color:#fff !important; }
+  html:root[data-orbyte-client="desktop"] #app :is(.section-title,.channel-category-head,.member-group) { font-weight:600 !important; }
+  html:root[data-orbyte-client="desktop"] #app .guild { border-radius:var(--og-radius-md) !important; }
+
+  /* Bubbles */
+  html:root[data-orbyte-client] #app .chat-panel .message:not(:has(.system-message-card)) > .message-body > .message-content:not(:empty) {
+    width:fit-content; max-width:min(72%,640px); padding:7px 12px; border:0 !important; border-radius:var(--og-radius-lg);
+    background:var(--og-bubble) !important; color:var(--text) !important;
+  }
+  html:root[data-orbyte-client] #app .chat-panel .message-content a { color:var(--og-link) !important; }
+
+  /* Your own messages sit on the right in the accent colour */
+  /* Tighten the corners where one person's bubbles stack */
+  html:root[data-orbyte-client] #app .chat-panel .message.grouped { padding-top:0 !important; padding-bottom:0 !important; min-height:0 !important; margin-bottom:0 !important; }
+  html:root[data-orbyte-client] #app .chat-panel .message:has(+ .message.grouped) { padding-bottom:0 !important; margin-bottom:0 !important; }
+  html:root[data-orbyte-client] #app .chat-panel .message.grouped > .message-hover-time { height:0; overflow:visible; }
+  html:root[data-orbyte-client] #app .chat-panel .message > .avatar { color:#fff !important; }
+  html:root[data-orbyte-client] #app .chat-panel .reaction-chip { border-radius:999px !important; }
+}
+
+html:root[data-orbyte-client] #app :is(.member,.me-bar) .avatar { color:#fff !important; }
+
+/* ---------- Accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  html:root { --og-window:var(--bg-1); --og-sidebar:var(--bg-2); --og-bar:var(--bg-1); --og-popover:var(--bg-2); }
+  html:root[data-orbyte-client] #app :is(.guild-rail,.channel-panel,.member-panel,.chat-head,.composer),
+  html:root[data-orbyte-client] :is(.modal,.auth-card,.profile-card) { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+
+/* Accent used as text needs the lighter shade on dark surfaces */
+html:root[data-orbyte-client] .auth-card :is(a,.auth-text-link) { color:var(--og-link) !important; }
+
+/* Orbyte UI rework: backdrop, layout, settings, sign-in, moderation, motion.
+   Loaded after orbyte-glass.css. Remove the two orbyte-ui tags in index.html to undo. */
+:root { --ou-ease:cubic-bezier(.2,.8,.2,1); }
+
+/* ---------- Backdrop ---------- */
+#ouBackdrop { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:var(--og-canvas,#0d0e12); }
+#ouBackdrop > i { position:absolute; inset:-40px; background:center/cover no-repeat; transition:opacity .45s var(--ou-ease); }
+#ouBackdrop > b { position:absolute; inset:0; background:#000; opacity:0; }
+html:root[data-orbyte-client] body.ou-backdrop { background:transparent !important; }
+html:root[data-orbyte-client] body.ou-backdrop { --og-window:color-mix(in srgb,var(--bg-1) 58%,transparent); --og-sidebar:color-mix(in srgb,var(--bg-2) 48%,transparent); --og-bar:color-mix(in srgb,var(--bg-1) 40%,transparent); }
+html:root[data-orbyte-client] body.ou-backdrop :is(#app.app-shell:not([data-chat-background]):not([data-chat-background-image]), .auth-screen) { background:transparent !important; }
+body.ou-backdrop #app::before, body.ou-backdrop #app::after { content:none !important; }
+/* The old wallpaper and custom-gradient cards are replaced by the Background picker. */
+html[data-orbyte-client="desktop"] #appearancePage > :is(.wallpaper-card:not(#ouBackgroundCard), #customThemeCard) { display:none !important; }
+
+/* ---------- Flat surfaces (no decorative gradients) ---------- */
+html:root[data-orbyte-client] :is(.btn,.modal-head,.diamonds-hero,.web-plus-hero,.web-plus-plan,.web-plus-redeem,.settings-nav,.server-head) { background-image:none !important; }
+html:root[data-orbyte-client] :is(.web-plus-hero-art) { display:none !important; }
+
+/* ---------- Icons ---------- */
+.ou-i { width:17px; height:17px; flex:0 0 17px; }
+.ou-with-icon { display:inline-flex !important; align-items:center; gap:8px; }
+.ou-with-icon.full, .btn.full.ou-with-icon { display:flex !important; justify-content:center; }
+
+/* ---------- Segmented tabs, fields ---------- */
+.friend-tabs, .server-search-tabs { display:flex; gap:4px; }
+.friend-tabs button { display:inline-flex !important; align-items:center; gap:7px; }
+
+/* ---------- Background picker ---------- */
+.ou-picker { display:grid; gap:14px; }
+.ou-seg { display:inline-flex; justify-self:start; padding:3px; gap:2px; border-radius:10px; background:var(--bg-4); }
+html:root .ou-seg button { display:inline-flex; align-items:center; gap:7px; min-height:32px; padding:0 14px; border:0; border-radius:8px; background:transparent; color:var(--text); font:600 13px/1 inherit; cursor:pointer; }
+html:root .ou-seg button[aria-selected="true"] { background:var(--bg-1); box-shadow:0 1px 3px #0004; }
+.ou-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+html:root .ou-swatches button { display:grid; gap:6px; padding:5px; border:0; border-radius:14px; background:transparent; color:var(--text); font:600 12px/1.2 inherit; text-align:left; cursor:pointer; }
+.ou-swatches button i { display:block; height:68px; border-radius:10px; background:center/cover; box-shadow:inset 0 0 0 1px #8884; }
+.ou-swatches button span { padding-left:3px; }
+html:root .ou-swatches button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--brand); }
+.ou-drop { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.ou-range { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+.ou-prompt { z-index:3000 !important; background:rgb(0 0 0 / .45) !important; }
+.ou-prompt .modal { width:min(580px,100%); padding:22px; }
+.ou-prompt h2 { margin:0 0 4px; }
+.ou-prompt p { margin:0 0 16px; color:var(--muted); }
+.ou-prompt footer { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+
+/* ---------- Motion ---------- */
+@keyframes ou-fade { from { opacity:0 } }
+@keyframes ou-rise { from { opacity:0; transform:translateY(12px) scale(.985) } }
+@keyframes ou-in { from { opacity:0; transform:translateY(7px) } }
+html[data-orbyte-client] :is(button,.btn,.field,input,select,textarea,.channel,.member,.guild,.me-bar,.theme-card,summary) {
+  transition:background-color .18s var(--ou-ease), color .18s var(--ou-ease), box-shadow .18s var(--ou-ease), border-color .18s var(--ou-ease), border-radius .22s var(--ou-ease), transform .18s var(--ou-ease), opacity .18s var(--ou-ease); }
+html[data-orbyte-client] :is(.btn,.guild):active { transform:scale(.96); }
+html[data-orbyte-client] .overlay:not(.hidden) { animation:ou-fade .2s var(--ou-ease); }
+html[data-orbyte-client] .overlay:not(.hidden) > :is(.modal,.profile-card) { animation:ou-rise .3s var(--ou-ease); }
+html[data-orbyte-client] :is(.settings-page:not(.hidden), .auth-card, #restrictedScreen:not(.hidden)) { animation:ou-in .3s var(--ou-ease); }
+html[data-orbyte-client] :is(.context-menu,.server-context-menu,.channel-context-menu,.message-more-menu,.channel-more-menu) { animation:ou-rise .16s var(--ou-ease); }
+html[data-orbyte-client] #messages.ou-enter, html[data-orbyte-client] #channelList.ou-enter { animation:ou-in .26s var(--ou-ease); }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+@media (min-width:821px) {
+  /* ---------- Rail and sidebar, after the mockups ---------- */
+  html[data-orbyte-client="desktop"] #app .guild-rail { padding:10px 0; gap:10px; }
+  html[data-orbyte-client="desktop"] #app .guild { width:44px; height:44px; min-width:44px; min-height:44px; flex-basis:44px; }
+  html[data-orbyte-client="desktop"] #app :is(.create-guild,.discovery-guild) { background:color-mix(in srgb,var(--brand) 18%,var(--bg-0)) !important; color:var(--og-link) !important; }
+  html[data-orbyte-client="desktop"] #app :is(.create-guild,.discovery-guild) .ou-i { width:21px; height:21px; }
+  #ouRailFoot { margin-top:auto; display:grid; justify-items:center; gap:6px; flex:0 0 auto; }
+  html:root #ouRailFoot button { display:grid; place-items:center; border:0; cursor:pointer; color:var(--muted); background:transparent; padding:0; }
+  html:root #ouRailFoot #ouMe { width:40px; height:40px; border-radius:50%; overflow:hidden; background:var(--brand); color:#fff; font-weight:800; }
+  #ouMe .avatar { width:40px !important; height:40px !important; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed #app.app-shell { --channel-sidebar-width:0px; grid-template-columns:72px 0 minmax(360px,1fr) var(--member-sidebar-width,240px); }
+  body.ou-collapsed:not(.ou-peek) #app .channel-panel { visibility:hidden; overflow:hidden; min-width:0; }
+  html[data-orbyte-client="desktop"] #app .server-head { height:54px; padding:0 18px; font-size:16px; font-weight:700; display:flex; align-items:center; white-space:nowrap; overflow:hidden; }
+  html[data-orbyte-client="desktop"] #app #channelList .channel { display:flex; align-items:center; gap:10px; min-height:34px; padding:0 10px; }
+  .ou-empty { height:100%; display:grid; place-content:center; justify-items:center; gap:12px; text-align:center; padding:24px; font-size:21px; color:var(--text); }
+  .ou-empty .ou-i { width:34px; height:34px; color:var(--muted); }
+
+  /* ---------- Settings (user and server) ---------- */
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .modal.wide { width:min(1120px,100%); height:min(780px,92vh); max-height:92vh; display:flex; flex-direction:column; overflow:hidden; }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .modal-head { padding:14px 20px; background:transparent !important; border-bottom:1px solid var(--og-hairline); }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .modal-head h2 { margin:0; font-size:17px; }
+  html[data-orbyte-client="desktop"] :is(.settings-grid,.server-settings-grid) { flex:1; min-height:0; display:grid; grid-template-columns:260px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  html[data-orbyte-client="desktop"] :is(.settings-grid,.server-settings-grid) > * { min-height:0; overflow-y:auto; }
+  html[data-orbyte-client="desktop"] :is(.settings-grid,.server-settings-grid) > .settings-nav { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:14px 12px; background:color-mix(in srgb,var(--bg-2) 55%,transparent) !important; border:0; border-right:1px solid var(--og-hairline); }
+  html[data-orbyte-client="desktop"] .settings-nav > * { flex:0 0 auto; }
+  html[data-orbyte-client="desktop"] .settings-nav button { display:flex !important; align-items:center; gap:10px; width:100%; min-height:36px; padding:0 8px; border:0; border-radius:9px; background:transparent; color:var(--text); font-weight:500; font-size:13.5px; text-align:left; white-space:nowrap; }
+  html[data-orbyte-client="desktop"] .settings-nav button:hover { background:var(--og-hover) !important; }
+  html[data-orbyte-client="desktop"] .settings-nav button.active { background:var(--brand) !important; color:#fff !important; }
+  .settings-nav .ou-tile { width:24px; height:24px; flex:0 0 24px; border-radius:7px; display:grid; place-items:center; background:var(--tile,#6e6e76); color:#fff; }
+  .settings-nav .ou-tile svg { width:14px !important; height:14px !important; }
+  .settings-nav .settings-nav-label { padding:14px 8px 4px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .ou-who { display:flex; align-items:center; gap:10px; padding:4px 6px 12px; min-width:0; }
+  .ou-who .avatar { width:40px; height:40px; flex:0 0 40px; }
+  .ou-who strong, .ou-who small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:170px; }
+  .ou-who small { color:var(--muted); font-size:12px; }
+  html[data-orbyte-client="desktop"] .settings-nav input.ou-search { margin:0 0 6px; width:100%; height:32px; padding:0 10px; box-sizing:border-box; }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .settings-page { padding:24px 30px 40px; max-width:820px; box-sizing:border-box; }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .settings-page > h3:first-child { margin:0 0 6px; font-size:22px; }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) :is(.wallpaper-card,.upload-box,.case-card,.security-card,.web-plus-plan,.web-plus-redeem,.profile-decoration-settings,.privacy-setting-row) {
+    margin:14px 0; padding:18px; border:1px solid var(--og-hairline); border-radius:14px; background:color-mix(in srgb,var(--bg-3) 70%,transparent); }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) :is(input.field,select.field,textarea.field) { border-radius:10px; min-height:38px; }
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) label { display:block; margin:14px 0 6px; font-size:12px; font-weight:600; }
+
+}
+@media (min-width:821px) {
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) :is(.settings-grid,.server-settings-grid) > div,
+  html[data-orbyte-client="desktop"] :is(#settingsOverlay,#serverSettingsOverlay) .settings-page:not(#safetyPage) { background:transparent !important; }
+}
+
+/* ---------- Per-chat backgrounds ----------
+   apple-platform.css painted the app canvas over them; these win over it. */
+html:root[data-orbyte-client] #app.app-shell[data-chat-background]:not(.hidden) { background:var(--chat-wallpaper) center/cover !important; background-color:#111827 !important; }
+html:root[data-orbyte-client] #app.app-shell[data-chat-background-image]:not(.hidden) { background:linear-gradient(180deg,rgba(8,12,24,.24),rgba(8,12,24,.52)), var(--chat-background-image) center/cover !important; background-color:#111827 !important; }
+
+/* ---------- Light theme: softer white, stronger text, steadier panels ---------- */
+html:root[data-theme="light"] { --bg-0:#d9dce3; --bg-1:#eceef2; --bg-2:#e3e6ec; --bg-3:#f4f5f7; --bg-4:#d6d9e0; --line:#c3c7d0; --text:#14151a; --muted:#3f424b; --faint:#555963; --og-canvas:#d9dce3; }
+html:root[data-theme="light"] body { background-color:var(--bg-1); }
+html:root[data-theme="light"][data-orbyte-client] body.ou-backdrop { background:transparent !important; --og-window:color-mix(in srgb,var(--bg-1) 74%,transparent); --og-sidebar:color-mix(in srgb,var(--bg-2) 78%,transparent); --og-bar:color-mix(in srgb,var(--bg-1) 64%,transparent); }
+html:root[data-theme="light"] :is(.app-shell,.chat-panel:not([data-chat-background]):not([data-chat-background-image])) { background-color:var(--bg-1); }
+html:root[data-theme="light"][data-orbyte-client] body.ou-backdrop #app.app-shell:not([data-chat-background]):not([data-chat-background-image]) { background:transparent !important; }
+html:root[data-theme="light"] #app:not([data-chat-background]):not([data-chat-background-image]) .channel-panel .channel:not(.active) { color:var(--text) !important; opacity:1 !important; }
+
+/* The beta banner takes 30px, which pushed the bottom of the app off screen. */
+body:has(> #orbyte-beta-banner) #app.app-shell { height:calc(100% - 30px) !important; min-height:0 !important; }
+
+/* ---------- Pop-ups ---------- */
+html[data-orbyte-client] .overlay:not(#settingsOverlay):not(#serverSettingsOverlay) { background:rgb(8 9 12 / .42); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+html[data-orbyte-client] .overlay .modal:not(.wide) > .modal-head { background:transparent !important; border-bottom:0; padding:18px 20px 6px; }
+html:root[data-orbyte-client] .overlay .modal .close { width:30px; height:30px; min-height:0; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:var(--og-hover); color:var(--muted); cursor:pointer; }
+html:root[data-orbyte-client] .overlay .modal .close:hover { background:var(--bg-4); color:var(--text); }
+html:root[data-orbyte-client] .overlay .modal.ou-sheet { width:min(420px,100%); border-radius:22px !important; }
+html:root[data-orbyte-client] .overlay .ou-sheet > .modal-head { position:relative; flex-direction:column; text-align:center; gap:12px; padding:26px 28px 0; }
+.ou-sheet > .modal-head .spacer { display:none; }
+.ou-sheet > .modal-head h2 { margin:0; font-size:20px; }
+html:root[data-orbyte-client] .overlay .ou-sheet > .modal-head .close { position:absolute; top:12px; right:12px; }
+.ou-badge { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--brand); color:#fff; }
+.ou-badge .ou-i { width:26px; height:26px; }
+html[data-orbyte-client] .ou-sheet .modal-body { padding:14px 24px 22px; }
+html[data-orbyte-client] .ou-sheet :is(.ui-dialog-message,#friendTag ~ .help) { text-align:center; }
+html[data-orbyte-client] .ou-sheet label { display:block; margin:12px 0 6px; font-size:12px; font-weight:600; }
+html:root[data-orbyte-client] .ou-sheet :is(input.field,select.field,textarea.field) { width:100%; min-height:42px; box-sizing:border-box; border-radius:12px; }
+html[data-orbyte-client] .ou-sheet .modal-actions { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin:18px 0 0; padding:0; border:0; background:none; }
+html:root[data-orbyte-client] .ou-sheet .modal-actions .btn { justify-content:center; min-height:42px; border-radius:12px; display:flex !important; align-items:center; }
+.ou-mytag { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--og-hover); }
+.ou-mytag small { display:block; color:var(--muted); font-size:11px; }
+
+/* ---------- Profile card on hover ---------- */
+@media (min-width:821px) {
+  html:root[data-orbyte-client="desktop"] #app .me-bar.ou-me-card { position:fixed; z-index:95; width:270px; height:auto; min-height:60px; margin:0; padding:10px; box-sizing:border-box; display:flex; align-items:center; gap:10px;
+    border:0; border-radius:20px; background:var(--bg-2) !important; box-shadow:var(--og-popover-shadow);
+    opacity:0; visibility:hidden; clip-path:inset(0 calc(100% - 60px) 0 0 round 30px);
+    transition:clip-path .26s var(--ou-ease), opacity .14s var(--ou-ease), visibility 0s .26s; }
+  html:root[data-orbyte-client="desktop"] #app .me-bar.ou-me-card.ou-open { opacity:1; visibility:visible; clip-path:inset(0 0 0 0 round 20px); transition:clip-path .26s var(--ou-ease), opacity .12s var(--ou-ease), visibility 0s; }
+  html:root[data-orbyte-client="desktop"] #app .me-bar.ou-me-card > .avatar { width:40px; height:40px; flex:0 0 40px; }
+  html:root[data-orbyte-client="desktop"] #app .me-bar.ou-me-card .me-main { flex:1; min-width:0; }
+}
+
+/* ---------- Messages: one left column, no bubbles ---------- */
+html:root[data-orbyte-client] #app.app-shell .chat-panel .message:not(:has(.system-message-card)) > .message-body > .message-content:not(:empty) {
+  display:block; max-width:100%; margin:1px 0 0; padding:0; border:0; border-radius:0; background:transparent !important; color:inherit; }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .message:not(:has(.system-message-card)):hover { background:var(--og-hover); }
+html:root[data-orbyte-client] #app.app-shell .chat-panel:is([data-chat-background],[data-chat-background-image]) .message-content { text-shadow:0 1px 3px rgb(0 0 0 / .6); }
+
+/* ---------- Opening animation ---------- */
+@keyframes ou-from-left { from { opacity:0; transform:translateX(-22px) } }
+@keyframes ou-open { from { opacity:0; transform:translateY(14px) scale(.99) } }
+#app.ou-boot .guild-rail { animation:ou-from-left .45s var(--ou-ease) backwards; }
+#app.ou-boot .channel-panel { animation:ou-from-left .5s var(--ou-ease) .08s backwards; }
+#app.ou-boot .chat-panel { animation:ou-open .55s var(--ou-ease) .14s backwards; }
+#app.ou-boot .member-panel { animation:ou-open .55s var(--ou-ease) .2s backwards; }
+
+/* Blurring a still backdrop behind the side panels costs frames and shows nothing. */
+@media (min-width:821px) {
+  html:root[data-orbyte-client="desktop"] body.ou-backdrop #app.app-shell :is(.guild-rail,.channel-panel,.member-panel,.server-head) { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+
+/* ---------- Composer: one aligned row ---------- */
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer { display:flex !important; align-items:flex-end !important; gap:6px !important; padding:6px !important; min-height:50px !important; }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer > :is(.ou-plus,#emojiButton,.composer-send) { flex:0 0 auto; margin:0 !important; }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer :is(.ou-plus-btn,#emojiButton,.composer-send) { width:36px !important; height:36px !important; min-height:36px !important; padding:0 !important; display:grid !important; place-items:center; border:0; border-radius:50% !important; cursor:pointer; }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer :is(.ou-plus-btn,#emojiButton) { background:transparent; color:var(--muted); }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer :is(.ou-plus-btn,#emojiButton):hover { background:var(--og-hover); color:var(--text); }
+html:root[data-orbyte-client] #app.app-shell .chat-panel .composer textarea#messageInput { flex:1 1 auto; min-width:0; min-height:36px !important; margin:0 !important; padding:7px 6px !important; line-height:22px !important; box-sizing:border-box; border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; }
+.ou-plus { position:relative; }
+.ou-plus-btn svg { transition:transform .2s var(--ou-ease); }
+.ou-plus.open .ou-plus-btn svg { transform:rotate(45deg); }
+.ou-plus::after { content:''; position:absolute; left:0; bottom:100%; width:190px; height:14px; display:none; }
+.ou-plus.open::after { display:block; }
+html:root[data-orbyte-client] #app .composer .ou-plus > .composer-actions-left { position:absolute; left:-4px; bottom:calc(100% + 12px); z-index:40; display:flex !important; flex-direction:column; align-items:stretch; gap:2px; width:190px; padding:6px; border-radius:16px; background:var(--og-sheet,var(--panel,#1f2024)); box-shadow:0 14px 40px rgb(0 0 0 / .4), inset 0 0 0 1px var(--og-hairline); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .16s, transform .2s var(--ou-ease), visibility .16s; }
+html:root[data-orbyte-client] #app .composer .ou-plus.open > .composer-actions-left { opacity:1; visibility:visible; transform:none; }
+html:root[data-orbyte-client] #app .composer .composer-actions-left > button { display:flex !important; align-items:center; justify-content:flex-start; gap:10px; width:100% !important; height:36px !important; padding:0 10px !important; border:0; border-radius:10px !important; font-size:14px; white-space:nowrap; cursor:pointer; }
+html:root[data-orbyte-client] #app .composer .composer-actions-left > button svg { width:18px; height:18px; flex:0 0 18px; }
+
+/* ---------- Server options ---------- */
+#app .channel-panel { position:relative; }
+html:root[data-orbyte-client] #app .channel-panel > .ou-server-btn { position:absolute; top:13px; right:10px; z-index:5; width:30px; height:30px; display:grid; place-items:center; padding:0; border:0; border-radius:9px; background:transparent; color:var(--muted); cursor:pointer; }
+html:root[data-orbyte-client] #app .channel-panel > .ou-server-btn:hover { background:var(--og-hover); color:var(--text); }
+html:root[data-orbyte-client] #app .channel-panel > .ou-server-btn.hidden { display:none; }
+#app .channel-panel > #serverName { padding-right:46px !important; }
+.server-context-menu.ou-from-head { max-height:calc(100vh - 80px); overflow-y:auto; }
+html:root[data-orbyte-client] #app .composer .composer-actions-left > button > span { font-size:14px; font-weight:500; letter-spacing:normal; }
+
+/* ---------- Hidden lists: the chat takes the room, a slim strip stays behind ---------- */
+.ou-strip { display:none; }
+@media (min-width:821px) {
+  html[data-orbyte-client="desktop"] body #app.app-shell { position:relative; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed #app.app-shell:not(.hidden) { --channel-sidebar-width:56px; grid-template-columns:72px 56px minmax(0,1fr) clamp(220px,var(--member-sidebar-width,248px),320px) !important; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed:not(.ou-peek) #app .channel-panel { visibility:hidden; min-width:0; overflow:hidden; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed .ou-strip-left { display:flex; grid-column:2 / 3; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed.ou-peek #app .channel-panel { width:260px; min-width:260px; position:relative; z-index:26; }
+  .ou-strip { position:absolute; grid-row:1; inset:0; z-index:24; flex-direction:column; align-items:center; gap:8px; padding:11px 0; overflow-y:auto; scrollbar-width:none; background:var(--og-bar); box-shadow:inset 0 0 0 1px var(--og-hairline); animation:ou-fade .25s; }
+  .ou-strip button { position:relative; flex:0 0 auto; width:38px; height:38px; display:grid; place-items:center; padding:0; border:0; border-radius:12px; background:var(--og-hover); color:var(--text); font-size:12px; font-weight:700; cursor:pointer; }
+  .ou-strip button:not(.ou-strip-open):hover { transform:translateY(-1px); }
+  .ou-strip button.active { background:var(--brand); color:#fff; }
+  .ou-strip button.unread::after { content:''; position:absolute; top:-2px; right:-2px; width:9px; height:9px; border-radius:50%; background:#f23f43; }
+  .ou-strip .ou-strip-open { background:transparent; color:var(--muted); }
+  .ou-strip .avatar { width:32px !important; height:32px !important; font-size:13px; }
+  html[data-orbyte-client="desktop"] body :is(.ou-peek #app .channel-panel, .ou-mpeek #app .member-panel) { visibility:visible; background:var(--og-sheet,var(--panel,#1f2024)) !important; box-shadow:0 0 40px rgb(0 0 0 / .4); animation:ou-fade .18s; }
+  html[data-orbyte-client="desktop"] body :is(.ou-collapsed #app #channelResizeHandle, .ou-mcollapsed #app #memberResizeHandle) { visibility:visible; width:8px; cursor:col-resize; }
+}
+@media (min-width:821px) and (max-width:1260px) {
+  html[data-orbyte-client="desktop"] body.ou-collapsed #app.app-shell:not(.hidden) { grid-template-columns:68px 56px minmax(0,1fr) !important; }
+}
+@media (min-width:1261px) {
+  html[data-orbyte-client="desktop"] body.ou-mcollapsed #app.app-shell:not(.hidden):not(:has(#memberList:empty)) { --member-sidebar-width:56px; grid-template-columns:72px clamp(224px,var(--channel-sidebar-width,256px),360px) minmax(0,1fr) 56px !important; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed.ou-mcollapsed #app.app-shell:not(.hidden):not(:has(#memberList:empty)) { grid-template-columns:72px 56px minmax(0,1fr) 56px !important; }
+  html[data-orbyte-client="desktop"] body.ou-collapsed #app.app-shell:not(.hidden):has(#memberList:empty) { grid-template-columns:72px 56px minmax(0,1fr) 0 !important; }
+  html[data-orbyte-client="desktop"] body.ou-mcollapsed:not(.ou-mpeek) #app .member-panel { visibility:hidden; min-width:0; overflow:hidden; }
+  html[data-orbyte-client="desktop"] body.ou-mcollapsed #app:not(:has(#memberList:empty)) > .ou-strip-right { display:flex; grid-column:4 / 5; }
+  html[data-orbyte-client="desktop"] body.ou-mcollapsed.ou-mpeek #app .member-panel { width:260px; min-width:260px; justify-self:end; position:relative; z-index:26; }
+}
+body.ou-collapsed #app .composer, body.ou-mcollapsed #app .composer { max-width:none !important; }
+
+/* ---------- Keyboard shortcut sheets ---------- */
+#ouKeys { position:fixed; inset:0; z-index:9999; display:flex; justify-content:center; align-items:flex-start; padding:14vh 16px 0; background:rgb(0 0 0 / .45); animation:ou-fade .15s; }
+.ou-keys { width:min(520px,100%); max-height:70vh; overflow:auto; box-sizing:border-box; padding:16px; border-radius:18px; background:var(--og-sheet,var(--panel,#1f2024)); color:var(--text); box-shadow:0 24px 70px rgb(0 0 0 / .45), inset 0 0 0 1px var(--og-hairline); animation:ou-open .22s var(--ou-ease); }
+.ou-keys h2 { margin:0 0 10px; font-size:18px; }
+.ou-key-row { display:flex; justify-content:space-between; gap:16px; padding:8px 0; font-size:14px; }
+.ou-keys kbd { display:inline-block; min-width:24px; margin-left:4px; padding:2px 7px; text-align:center; font:600 12px/18px inherit; border-radius:6px; background:var(--og-hover); box-shadow:inset 0 0 0 1px var(--og-hairline); }
+.ou-keys input.field { width:100%; box-sizing:border-box; margin-bottom:8px; }
+.ou-jump { color:var(--muted); font-size:14px; }
+.ou-jump button { display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border:0; border-radius:10px; background:transparent; color:var(--text); font-size:14px; text-align:left; cursor:pointer; }
+.ou-jump button svg { width:17px; height:17px; }
+.ou-jump button span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ou-jump button small { color:var(--muted); }
+.ou-jump button:is(.on,:hover) { background:var(--brand); color:#fff; }
+.ou-jump button:is(.on,:hover) small { color:#fff; }
+
+/* ---------- Profiles ---------- */
+html:root[data-orbyte-client] .profile-card.ou-profile { width:min(460px,calc(100vw - 32px)); max-width:none; border:0; border-radius:22px; overflow:auto; max-height:calc(100vh - 40px); background:var(--og-sheet,var(--panel,#1f2024)) !important; box-shadow:0 30px 80px rgb(0 0 0 / .45), inset 0 0 0 1px var(--og-hairline); }
+html:root[data-orbyte-client] .ou-profile .profile-banner { height:132px !important; margin:6px 6px 0; border-radius:17px; background:linear-gradient(var(--ou-angle),var(--ou-p1),var(--ou-p2)) !important; }
+html:root[data-orbyte-client] .ou-profile .profile-banner.has-image { background-size:cover !important; background-position:center !important; }
+html:root[data-orbyte-client] .ou-profile .profile-banner.has-image { background-image:var(--ou-banner) !important; }
+html:root[data-orbyte-client] .ou-profile .profile-banner::after { display:none; }
+html:root[data-orbyte-client] .ou-profile .profile-gradient-body { background:none !important; padding:0 20px 20px !important; color:var(--text); }
+html:root[data-orbyte-client] .ou-profile .profile-head-row { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin:0 !important; padding:0 !important; }
+html:root[data-orbyte-client] .ou-profile .profile-avatar { width:96px !important; height:96px !important; font-size:30px; margin:-52px 0 0 !important; border:6px solid var(--og-sheet,var(--panel,#1f2024)) !important; box-shadow:none !important; position:relative; }
+html:root[data-orbyte-client] .ou-profile .profile-title { margin:0 !important; padding:0 !important; text-shadow:none; }
+html:root[data-orbyte-client] .ou-profile .profile-title h2 { margin:0; font-size:24px; color:var(--text) !important; letter-spacing:-.02em; }
+html:root[data-orbyte-client] .ou-profile .profile-title .tag { color:var(--muted) !important; }
+.ou-actions { display:flex; gap:8px; margin-top:14px; }
+html:root[data-orbyte-client] .ou-actions > .btn { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:38px; border-radius:11px; }
+.ou-actions svg { width:16px; height:16px; }
+html:root[data-orbyte-client] .ou-profile .profile-section { margin:0 !important; padding:14px 16px !important; border:0 !important; border-radius:0 !important; background:var(--og-hover) !important; box-shadow:none !important; color:var(--text); }
+html:root[data-orbyte-client] .ou-profile .profile-section h4 { color:var(--muted) !important; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600; margin:0 0 6px; }
+html:root[data-orbyte-client] .ou-profile .profile-section p { color:var(--text) !important; margin:0; }
+html:root[data-orbyte-client] .ou-profile .profile-section:first-of-type { margin-top:14px !important; border-radius:14px 14px 0 0 !important; }
+html:root[data-orbyte-client] .ou-profile .profile-section:last-of-type { border-radius:0 0 14px 14px !important; }
+html:root[data-orbyte-client] .ou-profile .profile-section + .profile-section { border-top:1px solid var(--og-hairline) !important; }
+html:root[data-orbyte-client] .ou-profile .profile-gradient-body::before, html:root[data-orbyte-client] .ou-profile .profile-gradient-body::after { display:none !important; }
+
+html:root[data-orbyte-client] .profile-card.ou-profile.ou-themed { background:linear-gradient(var(--ou-angle), color-mix(in srgb,var(--ou-p1) 42%,var(--og-sheet,#1f2024)), color-mix(in srgb,var(--ou-p2) 42%,var(--og-sheet,#1f2024))) !important; }
+html:root[data-orbyte-client] .ou-themed .profile-avatar { border-color:color-mix(in srgb,var(--ou-p1) 55%,var(--og-sheet,#1f2024)) !important; }
+.ou-status { display:flex; align-items:center; gap:6px; margin-top:4px; font-size:13px; color:var(--muted); }
+.ou-status::before { content:''; width:9px; height:9px; border-radius:50%; background:#80848e; }
+.ou-status.online::before { background:#23a55a; } .ou-status.idle::before { background:#f0b232; } .ou-status.dnd::before { background:#f23f43; }
+html:root[data-orbyte-client] .ou-profile .profile-badges { margin:0; gap:8px; }
+html:root[data-orbyte-client] .ou-profile .profile-badge { display:inline-flex; align-items:center; gap:7px; width:auto; height:32px; padding:0 11px 0 8px; border-radius:16px; background:var(--og-hover); font-size:12px; filter:none; }
+html:root[data-orbyte-client] .ou-profile .profile-badge img { width:20px; height:20px; }
+.ou-faces { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
+.ou-faces .avatar { width:32px !important; height:32px !important; font-size:12px; }
+html:root[data-orbyte-client] .ou-profile .profile-badge img.badge-missing { display:none !important; }
+
+/* ---------- Status dot, picker, badges by the name ---------- */
+.ou-dot { display:inline-block; box-sizing:border-box; width:12px; height:12px; flex:0 0 auto; border-radius:50%; background:#80848e; position:relative; }
+.ou-dot.online { background:#23a55a; }
+.ou-dot.idle { background:#f0b232; }
+.ou-dot.dnd { background:#f23f43; }
+.ou-dot.dnd::after { content:''; position:absolute; left:20%; right:20%; top:42%; height:16%; border-radius:2px; background:#fff; }
+.ou-dot.invisible, .ou-dot.offline { background:var(--og-sheet,#1f2024); box-shadow:inset 0 0 0 3px #80848e; }
+html:root[data-orbyte-client] .ou-profile .profile-avatar > .ou-dot { position:absolute; right:-1px; bottom:1px; width:24px; height:24px; z-index:4; outline:4px solid var(--og-sheet,#1f2024); }
+#ouMe { position:relative; overflow:visible !important; }
+#ouMe > .ou-dot { position:absolute; right:-1px; bottom:-1px; width:13px; height:13px; outline:3px solid var(--og-sheet,#1f2024); }
+.ou-status-pick { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+html:root[data-orbyte-client] .ou-status-pick button { display:flex; align-items:center; gap:8px; width:auto; min-height:34px; padding:0 10px; border:0; border-radius:10px; background:var(--og-hover); color:var(--text); font-size:12px; text-align:left; cursor:pointer; }
+html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--brand); }
+.me-bar.ou-me-card .ou-status-pick { display:none; }
+.me-bar.ou-me-card.ou-open .ou-status-pick { display:grid; flex:1 0 100%; margin-top:8px; }
+.me-bar.ou-me-card.ou-open { flex-wrap:wrap; height:auto !important; }
+.ou-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badges { margin:0; gap:4px; }
+html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:inline-grid; width:24px; height:24px; padding:0; background:none; }
+
+/* ---------- Morphs ---------- */
+.ou-slot { display:inline-grid; place-items:center; width:16px; height:16px; }
+.ou-morph { display:grid; place-items:center; width:100%; height:100%; animation:ou-morph-in .28s var(--ou-ease); }
+.ou-badge .ou-morph { width:26px; height:26px; }
+.ou-morph svg { width:100% !important; height:100% !important; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:stroke-dasharray .35s var(--ou-ease), stroke .2s; }
+.ou-morph path { stroke-dashoffset:100; opacity:0; }
+.ou-morph.loading svg { animation:ou-spin .8s linear infinite; }
+.ou-morph.loading circle { stroke-dasharray:28 72; }
+.ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
+.ou-morph.ok svg { stroke:#2fbf71; }
+.ou-morph.no svg { stroke:#f23f43; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; animation:ou-draw .36s .18s ease-out forwards; }
+@keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
+@keyframes ou-spin { to { transform:rotate(360deg) } }
+@keyframes ou-draw { to { stroke-dashoffset:0 } }
+@keyframes ou-pop { 50% { transform:scale(1.22) } }
+@keyframes ou-grow { from { opacity:0; transform:scale(.6) } }
+.server-context-menu, .channel-context-menu { transform-origin:top left; animation:ou-grow .22s var(--ou-ease); }
+#channelMore[open] > :not(summary) { transform-origin:top right; animation:ou-grow .22s var(--ou-ease); }
+.btn, .head-btn, .icon-btn, .guild, .ou-strip button, .ou-status-pick button { transition:transform .16s var(--ou-ease), border-radius .22s var(--ou-ease), background-color .18s, box-shadow .18s, color .18s; }
+:is(.btn,.head-btn,.icon-btn,.ou-strip button,.ou-status-pick button):active:not(:disabled) { transform:scale(.93); }
+.ou-status-pick button .ou-dot, .ou-dot { transition:background-color .25s, box-shadow .25s; }
+@media (prefers-reduced-motion:reduce) { .ou-morph, .ou-morph *, .server-context-menu, .channel-context-menu, #channelMore[open] > * { animation-duration:.01s !important; animation-delay:0s !important; } .ou-morph.loading svg { animation-duration:1.6s !important; } }
+html:root .ou-badge { transition:background-color .25s; }
+html:root[data-orbyte-client] .ou-badge:has(.ou-morph.ok) { background:#1f8f57 !important; }
+html:root[data-orbyte-client] .ou-badge:has(.ou-morph.no) { background:#d93a3e !important; }
+.ou-badge .ou-morph svg { stroke:#fff; }
+
+/* ---------- Loading placeholders ---------- */
+.ou-skel { display:flex; flex-direction:column; gap:18px; padding:18px 16px; }
+.ou-skel > div { display:flex; gap:12px; align-items:center; }
+.ou-skel i, .ou-skel b { display:block; border-radius:8px; background:linear-gradient(100deg, var(--og-hover) 30%, color-mix(in srgb,var(--text) 16%,transparent) 50%, var(--og-hover) 70%) 0 0/300% 100%; animation:ou-shimmer 1.2s linear infinite; }
+.ou-skel i { width:40px; height:40px; flex:0 0 40px; border-radius:50%; }
+.ou-skel span { flex:1; display:flex; flex-direction:column; gap:8px; }
+.ou-skel b { height:11px; width:min(62%,420px); }
+.ou-skel b:first-child { width:110px; }
+.ou-skel > div:nth-child(3n) b:last-child { width:min(40%,280px); }
+.ou-skel-list { gap:10px; padding:12px 10px; }
+.ou-skel-list i { width:26px; height:26px; flex-basis:26px; }
+.ou-skel-list b:first-child { display:none; }
+.ou-skel-list b { width:70%; }
+.ou-skel-profile { padding:16px 0 0; gap:12px; }
+.ou-skel-profile i { display:none; }
+.ou-skel-profile b { width:80%; }
+@keyframes ou-shimmer { from { background-position:100% 0 } to { background-position:0 0 } }
+@media (prefers-reduced-motion:reduce) { .ou-skel i, .ou-skel b { animation:none; } }
+
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard.orbyte-r40-profile { position:relative !important; inset:auto !important; display:block !important; width:min(440px,100%) !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:100% !important; margin:0 !important; padding:6px !important; box-sizing:border-box; overflow-y:auto !important; border:0 !important; border-radius:22px !important; box-shadow:0 24px 70px rgb(0 0 0 / .45) !important; background:var(--bg-2) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard.orbyte-r40-profile[data-profile-theme-enabled="1"] { background:linear-gradient(135deg,color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)),color-mix(in srgb,var(--r40-c2) 42%,var(--bg-2))) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-banner { position:relative !important; inset:auto !important; height:120px !important; min-height:0 !important; margin:0 !important; border-radius:17px !important; overflow:hidden; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-close { position:absolute !important; left:auto !important; top:10px !important; right:10px !important; width:34px !important; height:34px !important; min-height:34px !important; padding:0 !important; border:0 !important; border-radius:50% !important; background:#0008 !important; color:#fff !important; display:grid; place-items:center; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-shell,.orbyte-r40-sidebar,.orbyte-r40-content,.orbyte-r40-hero) { position:static !important; display:block !important; width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; transform:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-shell { padding:0 10px 12px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-identity { display:block !important; margin:-46px 0 0 !important; padding:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-avatar { position:relative !important; z-index:3; width:88px !important; height:88px !important; margin:0 0 8px !important; box-sizing:border-box; border:6px solid color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)) !important; border-radius:50% !important; background-color:var(--brand) !important; color:#fff !important; font-size:28px; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .ou-dot { right:-3px; bottom:-3px; outline-color:color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)); }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-name-row { display:flex !important; align-items:center; gap:8px; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-name-row h2 { margin:0 !important; font-size:22px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body :is(#profileCard .orbyte-r40-badges,.mobile-you-badges) .profile-badge { width:24px !important; height:24px !important; min-width:0 !important; padding:0 !important; display:inline-grid !important; place-items:center; border:0 !important; background:none !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actions { display:flex !important; gap:8px; margin:12px 0 0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actions .orbyte-r40-btn { min-height:38px !important; border:0 !important; border-radius:11px !important; font-size:14px !important; box-shadow:none !important; background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actions > .orbyte-r40-btn { flex:1; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-actions .orbyte-r40-btn.primary { background:var(--brand) !important; color:#fff !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-section,.orbyte-r40-card,.orbyte-r40-post,.orbyte-r40-empty) { border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .ou-status-box { padding:12px; border-radius:14px; background:var(--og-hover); }
+html[data-orbyte-client="desktop"]:not(#_#_) body :is(.overlay .modal .close,.og-accents button,.ou-card .mobile-you-settings,#profileCard .orbyte-r40-close) { min-width:0 !important; flex:0 0 auto; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-content { margin-top:10px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-tabs,[data-profile-panel]) { border:0 !important; background:none !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tabs { display:flex; gap:3px; padding:3px !important; margin:0 0 10px !important; border-radius:11px !important; background:var(--og-hover) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tab { flex:1; min-height:34px !important; border:0 !important; border-radius:9px !important; background:none !important; color:var(--muted) !important; font-size:13px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tab::after { content:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tab.active { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .orbyte-r40-status, M .ou-card .mobile-you-avatar-wrap .mobile-you-status { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-avatar { display:grid !important; place-items:center; padding:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-callout { border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-dismiss { width:30px !important; min-width:0 !important; height:30px !important; min-height:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .ou-dot { position:absolute !important; right:-3px; bottom:-3px; width:20px; height:20px; outline:4px solid color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)); }
+html[data-orbyte-client="desktop"]:not(#_#_) .ou-status-box { margin:12px 0 0; }
+html[data-orbyte-client="desktop"]:not(#_#_) .ou-status-box h4 { margin:0 0 6px !important; font-size:12px !important; font-weight:600 !important; color:var(--muted) !important; text-transform:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-sidebar > :not(.orbyte-r40-hero) { margin:10px 0 0 !important; border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tag { padding:0 !important; background:none !important; border:0 !important; color:var(--muted) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-topline { display:flex; align-items:center; margin:0 0 10px !important; }
+
+/* =====================================================================
+   Fit to the live client: these win over its built-in layout skins.
+   ===================================================================== */
+/* Flat shell in every view */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell:not(.hidden) { gap:0 !important; padding:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > :is(.guild-rail,.channel-panel,.chat-panel,.member-panel) { margin:0 !important; border-radius:0 !important; border:0 !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > :is(.guild-rail,.channel-panel) { border-right:1px solid var(--og-hairline) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .member-panel { border-left:1px solid var(--og-hairline) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell > .guild-rail { padding:10px 0 !important; align-items:center; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .server-head { height:54px !important; min-height:54px !important; box-sizing:border-box; padding:0 46px 0 18px !important; font-size:16px !important; font-weight:700 !important; letter-spacing:0 !important; border:0 !important; border-bottom:1px solid var(--og-hairline) !important; border-radius:0 !important; background-color:transparent; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head { height:54px !important; min-height:54px !important; box-sizing:border-box; padding:0 14px 0 18px !important; border:0 !important; border-bottom:1px solid var(--og-hairline) !important; border-radius:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head #channelName { font-size:17px !important; font-weight:600 !important; letter-spacing:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head #channelKindIcon svg { width:18px; height:18px; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head .head-btn { border:0 !important; border-radius:9px !important; background:transparent !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .chat-head .head-btn:hover:not(:disabled) { background:var(--og-hover) !important; }
+/* Home has no member list, so the chat takes the room */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell[data-view-mode="home"]:not(.hidden) { grid-template-columns:72px clamp(224px,var(--channel-sidebar-width,256px),360px) minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body.ou-collapsed #app.app-shell[data-view-mode="home"]:not(.hidden) { grid-template-columns:72px 56px minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell[data-view-mode="home"] > :is(.member-panel,.member-resize-handle,.ou-strip-right) { display:none !important; }
+/* Rail */
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail .guild { border:0 !important; border-radius:12px !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail .guild.active:not(.home) { background:color-mix(in srgb,var(--brand) 22%,transparent) !important; color:var(--text) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 45%,transparent) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail .boss-fight-guild { background:color-mix(in srgb,var(--brand) 18%,var(--bg-0)) !important; color:var(--og-link) !important; }
+/* Lists */
+html[data-orbyte-client="desktop"]:not(#_#_) #app .channel-category-label { font-size:12px !important; font-weight:500 !important; letter-spacing:0 !important; text-transform:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app #channelList .channel { margin:1px 0 !important; width:100% !important; box-sizing:border-box; border:0 !important; border-radius:9px !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app #channelList .channel .hash { display:grid; place-items:center; width:18px; flex:0 0 18px; margin:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app #channelList .channel .hash svg { width:16px; height:16px; }
+html[data-orbyte-client="desktop"]:not(#_#_) body.ou-blank #app #channelList .channel.active { background:transparent !important; color:var(--muted) !important; }
+/* Messages: one left column, no bubbles */
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message:not(:has(.system-message-card)), html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message[data-chat-own] { display:grid !important; grid-template-columns:36px minmax(0,1fr) !important; column-gap:12px !important; width:100% !important; max-width:none !important; margin:0 !important; padding:6px 20px !important; box-sizing:border-box; align-self:stretch !important; justify-self:stretch !important; align-items:start !important; text-align:left !important; border:0 !important; border-radius:0 !important; background:transparent; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message:not(:has(.system-message-card)):hover { background:var(--og-hover) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message.grouped:not(:has(.system-message-card)) { padding-top:1px !important; padding-bottom:1px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message > :is(.avatar,.message-hover-time) { grid-column:1 !important; grid-row:1 !important; width:36px !important; align-self:start !important; margin:2px 0 0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message > .avatar { height:36px !important; border-radius:50% !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message > .message-body { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; max-width:none !important; width:auto !important; margin:0 !important; padding:0 !important; justify-self:stretch !important; align-items:flex-start !important; text-align:left !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message:not(:has(.system-message-card)) > .message-body > :is(.message-meta,.message-content) { align-self:flex-start !important; justify-content:flex-start !important; max-width:100% !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:var(--text) !important; text-align:left !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message .message-time { color:var(--muted) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .message > .message-actions { left:auto !important; right:20px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .messages { padding:18px 0 10px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .messages > :is(.welcome,.section-block,.empty) { margin-left:auto; margin-right:auto; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell .chat-panel .messages > .welcome { margin:0 !important; padding-left:20px !important; padding-right:20px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .composer-wrap { border:0 !important; background:transparent !important; }
+/* Settings: this client brings its own header and search, dressed the same */
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-setting-icon { width:24px !important; height:24px !important; min-width:24px !important; flex:0 0 24px !important; display:grid !important; place-items:center; border-radius:7px !important; background:var(--tile,#5b5b63) !important; color:#fff !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-setting-icon svg { width:14px !important; height:14px !important; color:#fff !important; stroke:currentColor !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-group-list button { display:flex !important; align-items:center; gap:10px !important; min-height:36px !important; padding:0 8px !important; border:0 !important; border-radius:9px !important; background:transparent !important; color:var(--text) !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-group-list button:hover { background:var(--og-hover) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-group-list button.active { background:var(--brand) !important; color:#fff !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-group-list button.active :is(.r195-setting-label,span) { color:#fff !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-avatar { background:var(--brand); color:#fff; }
+html[data-orbyte-client="desktop"]:not(#_#_) #settingsOverlay .r195-settings-search input { border-radius:10px !important; }
+/* Profile: one card */
+html[data-orbyte-client="desktop"]:not(#_#_) .overlay#profileOverlay:not(.hidden) { display:grid !important; place-items:center; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .guild-rail .guild.active::before { background:var(--brand) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .channel .r1863-plus-nav-icon, html[data-orbyte-client="desktop"]:not(#_#_) #app .channel .r1863-plus-nav-icon svg { width:18px; height:18px; flex:0 0 18px; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-tag { margin:2px 0 0 !important; min-height:0 !important; height:auto !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-namebox { min-height:0 !important; padding:0 !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .ob-profile-status-bubble { position:static !important; transform:none !important; display:block; width:auto !important; max-width:none !important; margin:10px 0 0 !important; padding:10px 12px !important; border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .ob-profile-status-bubble::before, html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .ob-profile-status-bubble::after { content:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-section,.orbyte-r40-card,.orbyte-r40-sidebar > *) :is(h3,h4) { font-size:12px !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important; color:var(--muted) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell[data-view-mode="dm"]:not(.hidden) { grid-template-columns:72px clamp(224px,var(--channel-sidebar-width,256px),360px) minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body.ou-collapsed #app.app-shell[data-view-mode="dm"]:not(.hidden) { grid-template-columns:72px 56px minmax(0,1fr) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell[data-view-mode="dm"] > :is(.member-panel,.member-resize-handle,.ou-strip-right) { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app.app-shell:not([data-view-mode="dm"]) #closeCurrentDmBtn { display:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) { --og-sheet:var(--bg-2); }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .channel .r1863-plus-nav-icon { display:grid !important; place-items:center; background:none !important; -webkit-mask:none !important; mask:none !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .composer .ou-plus > .composer-actions-left { width:226px !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .composer .ou-plus > .composer-actions-left > button { color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_)[data-theme="light"] #app.app-shell .chat-panel .message .message-author:not([style*="color"]):not([style*="gradient"]) { color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard :is(.orbyte-r40-name-row h2:not([style*="color"]),.orbyte-r40-sidebar > * p,.orbyte-r40-sidebar > *,.orbyte-r40-topline h3,.orbyte-r40-empty) { color:var(--text) !important; }
+html[data-orbyte-client="desktop"]:not(#_#_) #app .avatar { color:#fff; }
+html[data-orbyte-client="desktop"]:not(#_#_) body #profileCard .orbyte-r40-sidebar > :not(.orbyte-r40-hero) :is(span,div,svg):not(.avatar,.avatar *,.profile-badge,.profile-badge *,[style*="color"]) { color:var(--text) !important; opacity:1; }

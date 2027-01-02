@@ -1,0 +1,443 @@
+.ou-picker { display:grid; gap:14px; }
+.ou-seg { display:inline-flex; justify-self:start; padding:3px; gap:2px; border-radius:10px; background:var(--bg-4); }
+html:root .ou-seg button { display:inline-flex; align-items:center; gap:7px; min-height:32px; padding:0 14px; border:0; border-radius:8px; background:transparent; color:var(--text); font:600 13px/1 inherit; cursor:pointer; }
+html:root .ou-seg button[aria-selected="true"] { background:var(--bg-1); box-shadow:0 1px 3px #0004; }
+.ou-swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+html:root .ou-swatches button { display:grid; gap:6px; padding:5px; border:0; border-radius:14px; background:transparent; color:var(--text); font:600 12px/1.2 inherit; text-align:left; cursor:pointer; }
+.ou-swatches button i { display:block; height:68px; border-radius:10px; background:center/cover; box-shadow:inset 0 0 0 1px #8884; }
+.ou-swatches button span { padding-left:3px; }
+html:root .ou-swatches button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--brand); }
+.ou-drop { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.ou-range { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+.ou-prompt { z-index:3000 !important; background:rgb(0 0 0 / .45) !important; }
+.ou-prompt .modal { width:min(580px,100%); padding:22px; }
+.ou-prompt h2 { margin:0 0 4px; }
+.ou-prompt p { margin:0 0 16px; color:var(--muted); }
+.ou-prompt footer { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+.ou-actions { display:flex; gap:8px; margin-top:14px; }
+html:root[data-orbyte-client] .ou-actions > .btn { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; height:38px; border-radius:11px; }
+.ou-actions svg { width:16px; height:16px; }
+html:root[data-orbyte-client] .profile-card.ou-profile.ou-themed { background:linear-gradient(var(--ou-angle), color-mix(in srgb,var(--ou-p1) 42%,var(--og-sheet,#1f2024)), color-mix(in srgb,var(--ou-p2) 42%,var(--og-sheet,#1f2024))) !important; }
+html:root[data-orbyte-client] .ou-themed .profile-avatar { border-color:color-mix(in srgb,var(--ou-p1) 55%,var(--og-sheet,#1f2024)) !important; }
+.ou-faces { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; color:var(--muted); }
+.ou-faces .avatar { width:32px !important; height:32px !important; font-size:12px; }
+html:root[data-orbyte-client] .ou-profile .profile-badge img.badge-missing { display:none !important; }
+.ou-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badges { margin:0; gap:4px; }
+html:root[data-orbyte-client] .ou-profile .ou-name-row .profile-badge { display:inline-grid; width:24px; height:24px; padding:0; background:none; }
+.ou-status-pick { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+html:root[data-orbyte-client] .ou-status-pick button { display:flex; align-items:center; gap:8px; width:auto; min-height:34px; padding:0 10px; border:0; border-radius:10px; background:var(--og-hover); color:var(--text); font-size:12px; text-align:left; cursor:pointer; }
+html:root[data-orbyte-client] .ou-status-pick button[aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--brand); }
+/* ---------- Morphs ---------- */
+.ou-slot { display:inline-grid; place-items:center; width:16px; height:16px; }
+.ou-morph { display:grid; place-items:center; width:100%; height:100%; animation:ou-morph-in .28s var(--ou-ease); }
+.ou-badge .ou-morph { width:26px; height:26px; }
+.ou-morph svg { width:100% !important; height:100% !important; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.ou-morph circle, .ou-morph path { stroke-dasharray:100 100; transition:stroke-dasharray .35s var(--ou-ease), stroke .2s; }
+.ou-morph path { stroke-dashoffset:100; opacity:0; }
+.ou-morph.loading svg { animation:ou-spin .8s linear infinite; }
+.ou-morph.loading circle { stroke-dasharray:28 72; }
+.ou-morph.ok, .ou-morph.no { animation:ou-pop .34s var(--ou-ease); }
+.ou-morph.ok svg { stroke:#2fbf71; }
+.ou-morph.no svg { stroke:#f23f43; }
+.ou-morph.ok .ok, .ou-morph.no .no { opacity:1; animation:ou-draw .36s .18s ease-out forwards; }
+@keyframes ou-morph-in { from { opacity:0; transform:scale(.3) rotate(-90deg) } }
+@keyframes ou-spin { to { transform:rotate(360deg) } }
+@keyframes ou-draw { to { stroke-dashoffset:0 } }
+@keyframes ou-pop { 50% { transform:scale(1.22) } }
+.ou-badge { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--brand); color:#fff; }
+.ou-badge .ou-i { width:26px; height:26px; }
+html:root .ou-badge { transition:background-color .25s; }
+html:root[data-orbyte-client] .ou-badge:has(.ou-morph.ok) { background:#1f8f57 !important; }
+html:root[data-orbyte-client] .ou-badge:has(.ou-morph.no) { background:#d93a3e !important; }
+.ou-badge .ou-morph svg { stroke:#fff; }
+/* ---------- Loading placeholders ---------- */
+.ou-skel { display:flex; flex-direction:column; gap:18px; padding:18px 16px; }
+.ou-skel > div { display:flex; gap:12px; align-items:center; }
+.ou-skel i, .ou-skel b { display:block; border-radius:8px; background:linear-gradient(100deg, var(--og-hover) 30%, color-mix(in srgb,var(--text) 16%,transparent) 50%, var(--og-hover) 70%) 0 0/300% 100%; animation:ou-shimmer 1.2s linear infinite; }
+.ou-skel i { width:40px; height:40px; flex:0 0 40px; border-radius:50%; }
+.ou-skel span { flex:1; display:flex; flex-direction:column; gap:8px; }
+.ou-skel b { height:11px; width:min(62%,420px); }
+.ou-skel b:first-child { width:110px; }
+.ou-skel > div:nth-child(3n) b:last-child { width:min(40%,280px); }
+.ou-skel-list { gap:10px; padding:12px 10px; }
+.ou-skel-list i { width:26px; height:26px; flex-basis:26px; }
+.ou-skel-list b:first-child { display:none; }
+.ou-skel-list b { width:70%; }
+.ou-skel-profile { padding:16px 0 0; gap:12px; }
+.ou-skel-profile i { display:none; }
+.ou-skel-profile b { width:80%; }
+@keyframes ou-shimmer { from { background-position:100% 0 } to { background-position:0 0 } }
+@media (prefers-reduced-motion:reduce) { .ou-skel i, .ou-skel b { animation:none; } }
+
+
+/* ---------- Mobile: shared surfaces ---------- */
+html[data-orbyte-client="mobile"] { --og-sheet:var(--bg-2); --og-hover:color-mix(in srgb,var(--text) 8%,transparent); --og-hairline:color-mix(in srgb,var(--text) 10%,transparent); --ou-ease:cubic-bezier(.2,.8,.2,1); }
+.ou-i { width:18px; height:18px; flex:0 0 auto; }
+.ou-with-icon { display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+
+/* Everyone on the left, no bubbles */
+html[data-orbyte-client="mobile"] body .messages .message, html[data-orbyte-client="mobile"] body .messages .message.mine { flex-direction:row !important; justify-content:flex-start !important; text-align:left !important; }
+html[data-orbyte-client="mobile"] body .messages .message .message-body { align-items:flex-start !important; margin:0 !important; max-width:none !important; flex:1 1 auto; }
+html[data-orbyte-client="mobile"] body .messages .message :is(.message-body,.message-content,.message-meta) { background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; margin-left:0 !important; margin-right:0 !important; color:var(--mob-ink,var(--text)) !important; text-align:left !important; }
+html[data-orbyte-client="mobile"] body .messages .message .message-meta { justify-content:flex-start !important; }
+
+/* Background picker */
+html[data-orbyte-client="mobile"] .ou-prompt { position:fixed; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0; }
+html[data-orbyte-client="mobile"] .ou-prompt .modal { width:100%; max-width:560px; max-height:86dvh; overflow:auto; margin:0; border-radius:28px 28px 0 0; padding:20px 18px calc(20px + env(safe-area-inset-bottom)); background:var(--bg-2); animation:ou-sheet-up .32s var(--ou-ease); }
+.ou-swatches { grid-template-columns:repeat(auto-fill,minmax(88px,1fr)) !important; }
+@keyframes ou-sheet-up { from { transform:translateY(100%) } }
+#ouBackdrop { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+#ouBackdrop i, #ouBackdrop b { position:absolute; inset:0; background:center/cover; } #ouBackdrop b { background:#000; }
+html:has(body.ou-backdrop) { background:var(--bg-1) !important; }
+html[data-orbyte-client="mobile"] body.ou-backdrop { background:transparent !important; isolation:isolate; }
+html[data-orbyte-client="mobile"] body.ou-backdrop :is(#app,.app-shell,.main,.chat-panel,.messages,.channel-scroll,.mobile-page) { background:transparent !important; }
+
+/* Profile */
+html[data-orbyte-client="mobile"] .ou-name-row .profile-badges { display:flex; margin:0; }
+html[data-orbyte-client="mobile"] .profile-avatar { position:relative; overflow:visible !important; }
+html[data-orbyte-client="mobile"] .profile-avatar > .ou-dot { position:absolute; right:0; bottom:2px; width:22px; height:22px; z-index:4; outline:4px solid var(--bg-2); }
+html[data-orbyte-client="mobile"] .profile-card .profile-section { margin-top:12px; }
+html[data-orbyte-client="mobile"] .ou-status-pick button { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border:0; border-radius:12px; background:var(--og-hover); color:var(--text); font-size:13px; text-align:left; }
+html[data-orbyte-client="mobile"] .ou-status-pick button[aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--brand); }
+.ou-status-box { margin:12px 0 0; }
+.ou-status-box h4 { margin:0 0 8px; font-size:12px; font-weight:600; color:var(--muted); }
+html[data-orbyte-client="mobile"] .orbyte-r40-avatar { position:relative; overflow:visible !important; }
+html[data-orbyte-client="mobile"] .orbyte-r40-avatar > img { border-radius:50%; }
+html[data-orbyte-client="mobile"] .orbyte-r40-avatar > .ou-dot { position:absolute; right:0; bottom:2px; width:20px; height:20px; z-index:4; outline:4px solid var(--bg-2); }
+html[data-orbyte-client="mobile"] .orbyte-r40-name-row { flex-wrap:wrap; }
+html[data-orbyte-client="mobile"] .orbyte-r40-name-row .orbyte-r40-badges { margin:0; gap:4px; }
+
+html[data-orbyte-client="mobile"] .ou-status-pick button .ou-dot { display:inline-block !important; flex:0 0 12px; width:12px; height:12px; }
+.ou-cancel { min-height:34px; padding:0 12px; }
+.ou-mytag { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; padding:10px 12px; border-radius:12px; background:var(--og-hover); }
+.ou-mytag small { display:block; color:var(--muted); }
+
+/* =====================================================================
+   Desktop parity: same rail, lists, headers, surfaces and colours as the
+   desktop client, sized for touch. Tokens match orbyte-glass.css.
+   ===================================================================== */
+html[data-orbyte-client="mobile"]:not(#_#_) { --brand:#0068d6; --brand-hover:#1a7ae0; --og-link:#5aa9ff; --ou-rail:68px; --ou-head:54px; --mobile-header-h:54px;
+  --og-sheet:var(--bg-2); --og-hairline:color-mix(in srgb,var(--text) 10%,transparent); --og-hover:color-mix(in srgb,var(--text) 7%,transparent);
+  --og-sidebar:var(--bg-2); --og-bar:var(--bg-1); --og-panel:var(--bg-2);
+  --mob-canvas:var(--bg-1); --mob-grouped:var(--bg-2); --mob-raised:var(--bg-2); --mob-glass:var(--og-bar); --mob-ink:var(--text); --mob-secondary:var(--muted); --mob-separator:var(--og-hairline); --mob-hairline:var(--og-hairline);
+  --mobile-canvas:var(--bg-1); --mobile-surface:var(--bg-2); --mobile-card:var(--bg-2); --mobile-ink:var(--text); --mobile-muted:var(--muted); --mobile-divider:var(--og-hairline); --mobile-accent:var(--brand); }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-theme="midnight"] { --brand:#7c5cff; --brand-hover:#8f74ff; --og-link:#b3a1ff; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-theme="rose"] { --brand:#c2447f; --brand-hover:#d85ca7; --og-link:#ff9fcb; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-theme="light"] { --og-link:#0062c9; --bg-0:#d9dce3; --bg-1:#eceef2; --bg-2:#e3e6ec; --bg-3:#f4f5f7; --bg-4:#d6d9e0; --line:#c3c7d0; --text:#14151a; --muted:#3f424b; --faint:#555963; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="blue"] { --brand:#0068d6 !important; --brand-hover:#0058b8 !important; --og-link:#5aa9ff; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="violet"] { --brand:#7a3fd1 !important; --brand-hover:#6832b8 !important; --og-link:#b794ff; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="pink"] { --brand:#c2185b !important; --brand-hover:#a5134c !important; --og-link:#ff7eb6; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="orange"] { --brand:#b85000 !important; --brand-hover:#9c4400 !important; --og-link:#ffa552; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="green"] { --brand:#1f7a3a !important; --brand-hover:#196630 !important; --og-link:#5fd07a; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-accent="graphite"] { --brand:#5b5b63 !important; --brand-hover:#4b4b52 !important; --og-link:#b0b0b8; }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-theme="light"][data-accent] { --og-link:var(--brand); }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-backdrop { --og-sidebar:color-mix(in srgb,var(--bg-2) 48%,transparent); --og-bar:color-mix(in srgb,var(--bg-1) 40%,transparent); --og-panel:color-mix(in srgb,var(--bg-2) 92%,transparent); }
+html[data-orbyte-client="mobile"]:not(#_#_)[data-theme="light"] body.ou-backdrop { --og-sidebar:color-mix(in srgb,var(--bg-2) 78%,transparent); --og-bar:color-mix(in srgb,var(--bg-1) 64%,transparent); }
+
+/* One backdrop behind every screen */
+html[data-orbyte-client="mobile"]:not(#_#_) body:not(.ou-backdrop), html[data-orbyte-client="mobile"]:not(#_#_) body:not(.ou-backdrop) #app { background:var(--bg-1) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.chat-panel,.messages,.mobile-page-scroll,.channel-scroll,#channelList,.mobile-dm-list,.mobile-friends-page,.mobile-friends-toolbar,.mobile-notification-list,.mobile-search) { background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.guild-rail,.channel-panel,.mobile-root-page) { background:var(--og-sidebar) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important; color:var(--text) !important; }
+
+/* Rail: always there, like desktop */
+html[data-orbyte-client="mobile"]:not(#_#_) .mobile-bottom-nav { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-open) #app .guild-rail { display:flex !important; flex-direction:column; align-items:center; position:fixed !important; left:0; top:0; bottom:0; width:var(--ou-rail) !important; height:auto !important; box-sizing:border-box; z-index:790; margin:0 !important; gap:10px !important;
+  padding:calc(10px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom)) !important; border:0 !important; border-right:1px solid var(--og-hairline) !important; overflow:hidden !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > :is(#dmRailList,.rail-separator) { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > .ou-rail-line { flex:0 0 1px; width:28px; background:var(--og-hairline); }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #guildList { display:flex !important; flex-direction:column; align-items:center; gap:10px; flex:0 1 auto; min-height:0; width:100%; margin:0 !important; padding:0 !important; overflow-y:auto; scrollbar-width:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #guildList::-webkit-scrollbar { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild { position:relative; flex:0 0 44px !important; width:44px !important; height:44px !important; min-width:44px !important; min-height:44px !important; margin:0 !important; padding:0 !important; display:grid !important; place-items:center; border:0 !important; border-radius:12px !important; background:transparent !important; color:var(--muted) !important; box-shadow:none !important; font-weight:700; overflow:visible !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild:is(.discovery-guild,.boss-fight-guild,.create-guild) { background:color-mix(in srgb,var(--brand) 18%,var(--bg-0)) !important; color:var(--og-link) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild:is(.discovery-guild,.boss-fight-guild,.create-guild) svg { width:21px; height:21px; color:var(--og-link) !important; stroke:currentColor; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild img { width:100%; height:100%; object-fit:cover; border-radius:12px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-servers .guild-rail #guildList .guild.active, html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-messages .guild-rail #ouHome { background:color-mix(in srgb,var(--brand) 22%,transparent) !important; color:var(--text) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 45%,transparent) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild::before, html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail .guild::after { content:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-servers .guild-rail #guildList .guild.active::before, html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-messages .guild-rail #ouHome::before { content:'' !important; position:absolute; left:-12px; top:12px; width:4px; height:20px; border-radius:0 4px 4px 0; background:var(--brand) !important; opacity:1 !important; transform:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot { margin-top:auto; display:grid; justify-items:center; gap:10px; flex:0 0 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot button { position:relative; width:44px; height:44px; padding:0; display:grid; place-items:center; border:0 !important; border-radius:12px; background:transparent; color:var(--muted); }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot #ouBell svg { width:21px; height:21px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-notifications #ouBell { background:color-mix(in srgb,var(--brand) 22%,transparent) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot b { position:absolute; top:2px; right:1px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; background:#f23f43; color:#fff; font:700 10px/16px system-ui,sans-serif; text-align:center; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail #ouHome b { position:absolute; bottom:-3px; right:-3px; min-width:16px; height:16px; padding:0 4px; box-sizing:border-box; border-radius:8px; background:#f23f43; color:#fff; font:700 10px/16px system-ui,sans-serif; text-align:center; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot b:empty, html[data-orbyte-client="mobile"]:not(#_#_) #ouHome b:empty { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouRailFoot #ouMe { border-radius:50%; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouMe > .avatar { width:40px !important; height:40px !important; margin:0 !important; border-radius:50%; background-color:var(--brand); color:#fff; font-weight:800; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouMe > .ou-dot { position:absolute; right:0; bottom:0; width:13px; height:13px; outline:3px solid var(--bg-2); }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-you #ouMe > .avatar { box-shadow:0 0 0 2px var(--brand); }
+
+/* Everything beside the rail */
+html[data-orbyte-client="mobile"]:not(#_#_) body #app .mobile-root-page { left:var(--ou-rail) !important; right:0 !important; width:auto !important; top:0 !important; bottom:0 !important; height:auto !important; padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-tab-servers:not(.mobile-chat-open) #app .channel-panel { left:var(--ou-rail) !important; right:0 !important; top:0 !important; bottom:0 !important; width:auto !important; height:auto !important; max-width:none !important; padding:env(safe-area-inset-top) 0 0 !important; display:flex !important; flex-direction:column; }
+html[data-orbyte-client="mobile"]:not(#_#_) .mobile-page-scroll { padding:8px 10px calc(14px + env(safe-area-inset-bottom)) !important; }
+
+/* One header height, one title size */
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-page-header,.chat-head,#mobileServerHero) { box-sizing:border-box !important; min-height:var(--ou-head) !important; height:auto !important; margin:0 !important; border:0 !important; border-bottom:1px solid var(--og-hairline) !important; border-radius:0 !important; background-color:transparent !important; box-shadow:none !important; display:flex !important; align-items:center; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; flex:0 0 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-page-header { padding:env(safe-area-inset-top) 8px 0 18px !important; gap:2px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head { padding:env(safe-area-inset-top) 8px 0 6px !important; gap:4px !important; background-color:var(--og-bar) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero { position:relative !important; padding:0 52px 0 18px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero:not([style*="url("]) { background-image:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero[style*="url("] { height:112px !important; align-items:flex-end; padding-bottom:12px !important; background-size:cover !important; background-position:center !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #mobileServerHero::before, html[data-orbyte-client="mobile"]:not(#_#_) #mobileServerHero:not([style*="url("])::after { content:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-page-header h1,.mobile-server-title) { position:static !important; margin:0 !important; font-size:16px !important; font-weight:700 !important; letter-spacing:0 !important; line-height:1.3 !important; color:var(--text) !important; text-shadow:none !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero[style*="url("] .mobile-server-title { color:#fff !important; text-shadow:0 1px 6px #000a !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head #channelName { font-size:17px !important; font-weight:600 !important; letter-spacing:0 !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .hash { font-size:19px; color:var(--muted); margin:0 2px 0 4px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .spacer { display:block !important; flex:1 1 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-page-header :is(.mobile-circle-button,.mobile-pill-button,#mobileNewMessageBtn),.chat-head .head-btn,.mobile-server-more) { position:static !important; width:40px !important; height:40px !important; min-width:40px !important; min-height:40px !important; margin:0 !important; padding:0 !important; display:grid; place-items:center; border:0 !important; border-radius:10px !important; background:transparent !important; color:var(--muted) !important; box-shadow:none !important; transform:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .head-btn.hidden, html[data-orbyte-client="mobile"]:not(#_#_) body #r432QuickSwitcherBtn { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileChannelsBtn { color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-page-header button,.chat-head .head-btn,.mobile-server-more) svg { width:20px !important; height:20px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-page-header button > span { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero .mobile-server-more { position:absolute !important; right:8px; bottom:7px; top:auto !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerHero[style*="url("] .mobile-server-more { color:#fff !important; background:#0006 !important; }
+
+/* Home list: the same rows desktop shows */
+html[data-orbyte-client="mobile"]:not(#_#_) :is(#mobileFriendsBtn,#mobileFeedBtn,#mobileMessageRequestsBtn) { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouHomeNav { flex:0 0 auto; display:grid; gap:2px; padding:10px 10px 8px; margin:0 0 2px; border-bottom:1px solid var(--og-hairline); }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouHomeNav button, html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-dm-row { box-sizing:border-box; width:100% !important; display:flex !important; align-items:center; gap:12px !important; min-height:42px !important; height:auto !important; margin:0 !important; padding:0 12px !important; border:0 !important; border-radius:9px !important; background:transparent !important; color:var(--muted) !important; font-size:15px !important; font-weight:500 !important; text-align:left; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouHomeNav svg { width:20px; height:20px; }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouHomeNav button.active, html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel.active { background:var(--brand) !important; color:#fff !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel.active :is(.channel-name,.hash,svg) { color:#fff !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) :is(#ouHomeNav button,#channelList .channel,.mobile-dm-row,.mobile-notification-row,.mobile-friend-row):active { background:var(--og-hover) !important; transform:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-search { margin:10px 10px 0 !important; min-height:38px !important; height:38px !important; padding:0 12px !important; border-radius:10px !important; border:1px solid var(--og-hairline) !important; background:var(--og-hover) !important; box-sizing:border-box; width:auto !important; flex:0 0 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-search input { font-size:16px !important; background:transparent !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-search.hidden { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-dm-row { min-height:52px !important; padding:4px 10px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-dm-avatar,.mobile-notification-avatar) { width:38px !important; height:38px !important; flex:0 0 38px !important; font-size:15px !important; background-color:var(--brand); color:#fff; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-presence-dot { width:10px !important; height:10px !important; right:-1px !important; bottom:-1px !important; border:0 !important; outline:3px solid var(--bg-2); box-sizing:border-box; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-dm-copy,.mobile-friend-copy,.mobile-notification-copy) strong { font-size:15px !important; font-weight:600 !important; letter-spacing:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-dm-preview,.mobile-friend-copy span,.mobile-notification-copy p) { font-size:13px !important; margin:0 !important; }
+
+/* Channel list */
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileServerTools { position:static !important; display:flex !important; gap:8px; margin:0 !important; padding:10px 10px 0 !important; background:transparent !important; flex:0 0 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-server-search,.mobile-server-actions) { height:38px !important; min-height:38px !important; margin:0 !important; border:1px solid var(--og-hairline) !important; border-radius:10px !important; background:var(--og-hover) !important; color:var(--muted) !important; font-size:14px !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-server-search { flex:1; padding:0 12px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-server-actions { width:42px !important; min-width:42px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-server-search,.mobile-server-actions) svg { width:17px !important; height:17px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .channel-panel .channel-scroll { position:static !important; flex:1 1 auto; min-height:0; height:auto !important; margin:0 !important; padding:8px 10px calc(14px + env(safe-area-inset-bottom)) !important; overflow-y:auto !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList, html[data-orbyte-client="mobile"]:not(#_#_) body #channelList :is(.channel-category,.channel-category-items) { margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-items { display:grid; gap:2px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-items.hidden, html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .collapsed > .channel-category-items { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-head { min-height:32px !important; padding:0 12px !important; background:transparent !important; border:0 !important; color:var(--muted) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-arrow[style*="hidden"] { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-label { flex:1; text-align:left; font-size:12px !important; font-weight:500 !important; text-transform:none !important; letter-spacing:0 !important; color:var(--muted) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel-category-count { display:block !important; font-size:12px; color:var(--muted); }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel .hash { width:18px; flex:0 0 18px; display:grid; place-items:center; margin:0 !important; color:inherit !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel .hash svg { width:17px !important; height:17px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel .channel-name { flex:1; min-width:0; font-size:15px !important; font-weight:500 !important; color:inherit !important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList .channel:is(.unread,.has-unread):not(.active) { color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .channel-drag-grip, html[data-orbyte-client="mobile"]:not(#_#_) .channel-panel > .me-bar { display:none !important; }
+
+/* Friends, notifications */
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-toolbar { position:static !important; display:flex !important; flex-wrap:wrap; gap:8px; margin:0 0 8px !important; padding:0 !important; border:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-page { padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-tabs { display:flex; gap:4px; flex:1 1 100%; overflow-x:auto; scrollbar-width:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-tab { flex:1 0 auto; min-height:34px !important; padding:0 10px !important; border:0 !important; border-radius:9px !important; background:transparent !important; color:var(--muted) !important; font-size:13px !important; font-weight:600 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-tab.active { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-add { flex:1 1 100%; min-height:38px !important; justify-content:center; border-radius:10px !important; background:var(--brand) !important; color:#fff !important; font-size:14px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-friend-row,.mobile-notification-row) { min-height:56px !important; padding:8px 6px !important; gap:10px !important; border:0 !important; border-radius:9px !important; background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-friends-list { padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-empty-state { padding:48px 20px !important; color:var(--muted) !important; font-size:14px; }
+
+/* Chat */
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-chat-open #app .chat-panel { left:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.mobile-chat-open #mobileChannelsBtn { border:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message { padding:6px 14px !important; gap:12px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message .avatar { width:36px !important; height:36px !important; flex:0 0 36px !important; background-color:var(--brand); color:#fff; font-size:15px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message .message-author { font-size:14.5px !important; font-weight:600 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message .message-content { font-size:15px !important; line-height:1.42 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .welcome { padding:28px 14px 18px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .welcome-icon { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .composer-wrap { background:transparent !important; border:0 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; padding:6px 10px calc(10px + env(safe-area-inset-bottom)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer.composer { display:flex !important; align-items:flex-end !important; gap:4px !important; min-height:50px !important; padding:6px !important; border:1px solid var(--og-hairline) !important; border-radius:25px !important; background:var(--og-panel) !important; box-shadow:none !important; box-sizing:border-box; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-backdrop #composer.composer { background:color-mix(in srgb,var(--bg-1) 62%,transparent) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer .composer-actions-left { display:flex !important; flex:0 0 auto; width:auto !important; margin:0 !important; padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer :is(#mobileComposerPlusButton,#emojiButton,#sendMessageButton) { display:grid !important; place-items:center; flex:0 0 36px; width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:50% !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer :is(#mobileComposerPlusButton,#emojiButton) { background:transparent !important; color:var(--muted) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer #sendMessageButton { background:var(--brand) !important; color:#fff !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer :is(#mobileComposerPlusButton,#emojiButton) svg { width:21px !important; height:21px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer #sendMessageButton svg { width:17px !important; height:17px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #composer #messageInput { flex:1 1 auto; min-width:0; min-height:36px !important; margin:0 !important; padding:7px 6px !important; font-size:16px !important; line-height:22px !important; box-sizing:border-box; border:0 !important; background:transparent !important; color:var(--text) !important; }
+
+/* Member list: slides in on the right, where desktop keeps it */
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-members #app .member-panel { display:block !important; position:fixed !important; z-index:1300; top:0; right:0; bottom:0; left:auto !important; width:min(280px,80vw) !important; height:auto !important; margin:0; padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) !important; box-sizing:border-box; overflow-y:auto; visibility:visible !important; opacity:1 !important; transform:none !important; border:0 !important; border-left:1px solid var(--og-hairline); background:var(--bg-2) !important; animation:ou-slide .26s var(--ou-ease); }
+html[data-orbyte-client="mobile"]:not(#_#_) #ouScrim { position:fixed; inset:0; z-index:1299; background:rgb(0 0 0 / .45); animation:ou-fade-in .2s; }
+@keyframes ou-slide { from { transform:translateX(100%) } }
+@keyframes ou-fade-in { from { opacity:0 } }
+
+/* Profiles: the desktop card on both the You page and the pop-up */
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-seat { --p1:var(--ou-p1,#4e65f6); --p2:var(--ou-p2,#3b3f8f); }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileYouScroll { padding:10px 10px calc(14px + env(safe-area-inset-bottom)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #orbyteMobilePresenceButton { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card { display:block; border-radius:22px; overflow:hidden; background:linear-gradient(var(--ou-angle,135deg),color-mix(in srgb,var(--ou-p1,#4e65f6) 42%,var(--bg-2)),color-mix(in srgb,var(--ou-p2,#3b3f8f) 42%,var(--bg-2))); padding:6px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouHero { height:112px !important; min-height:0 !important; margin:0 0 46px !important; border:0 !important; border-radius:17px !important; overflow:visible !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouHero::before, html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouHero::after { content:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-avatar-wrap { left:12px !important; bottom:-42px !important; top:auto !important; width:88px !important; height:88px !important; margin:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-avatar { width:88px !important; height:88px !important; box-sizing:border-box; border:6px solid color-mix(in srgb,var(--ou-p1,#4e65f6) 42%,var(--bg-2)) !important; border-radius:50%; background-color:var(--brand); color:#fff; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-status { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-avatar-wrap > .ou-dot { position:absolute; right:3px; bottom:3px; width:20px; height:20px; z-index:4; outline:4px solid color-mix(in srgb,var(--ou-p1,#4e65f6) 42%,var(--bg-2)); }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-settings { top:10px !important; right:10px !important; width:36px !important; height:36px !important; min-height:36px !important; padding:0 !important; border:0 !important; border-radius:50% !important; background:#0008 !important; color:#fff !important; display:grid; place-items:center; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-settings svg { width:18px !important; height:18px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-badges { position:static !important; display:inline-flex !important; flex-wrap:wrap; gap:4px; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; width:auto !important; max-width:none !important; min-height:0 !important; height:auto !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .ou-name-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card :is(.mobile-you-card,#mobileYouTabs) { margin:10px 6px 0 !important; border:0 !important; box-shadow:none !important; box-sizing:border-box; width:auto !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-card { padding:14px !important; border-radius:14px !important; background:var(--og-hover) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-card.ou-id { margin-top:0 !important; padding:0 6px !important; background:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .ou-id h2 { margin:0 !important; font-size:22px !important; letter-spacing:-.02em; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-label, html[data-orbyte-client="mobile"]:not(#_#_) .ou-status-box h4 { margin:0 0 5px !important; font-size:12px !important; font-weight:600 !important; text-transform:none !important; letter-spacing:0 !important; color:var(--muted) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-about { margin:0 0 14px !important; font-size:15px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-about + .mobile-you-label { padding-top:12px; border-top:1px solid var(--og-hairline); }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .ou-status-box { margin:12px 6px 0; padding:12px; border-radius:14px; background:var(--og-hover); }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouTabs { padding:3px !important; border-radius:11px !important; background:var(--og-hover) !important; height:auto !important; min-height:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouTabs button { min-height:34px !important; height:34px !important; border:0 !important; border-radius:9px !important; font-size:13px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouTabs button.active { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card :is(#mobileEditProfile,.mobile-you-actions button) { min-height:40px !important; border-radius:11px !important; background:var(--brand) !important; color:#fff !important; font-size:14px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card #mobileYouInfoPanel { padding-bottom:6px; }
+
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileOverlay:not(.hidden) { display:flex !important; align-items:center; justify-content:center; padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important; box-sizing:border-box; background:rgb(8 9 12 / .5) !important; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard.orbyte-r40-profile { position:relative !important; inset:auto !important; display:block !important; width:min(440px,100%) !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:100% !important; margin:0 !important; padding:6px !important; box-sizing:border-box; overflow-y:auto !important; border:0 !important; border-radius:22px !important; box-shadow:0 24px 70px rgb(0 0 0 / .45) !important; background:var(--bg-2) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard.orbyte-r40-profile[data-profile-theme-enabled="1"] { background:linear-gradient(135deg,color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)),color-mix(in srgb,var(--r40-c2) 42%,var(--bg-2))) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-banner { position:relative !important; inset:auto !important; height:120px !important; min-height:0 !important; margin:0 !important; border-radius:17px !important; overflow:hidden; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-close { position:absolute !important; left:auto !important; top:10px !important; right:10px !important; width:34px !important; height:34px !important; min-height:34px !important; padding:0 !important; border:0 !important; border-radius:50% !important; background:#0008 !important; color:#fff !important; display:grid; place-items:center; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard :is(.orbyte-r40-shell,.orbyte-r40-sidebar,.orbyte-r40-content,.orbyte-r40-hero) { position:static !important; display:block !important; width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; border:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important; transform:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-shell { padding:0 10px 12px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-identity { display:block !important; margin:-46px 0 0 !important; padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar { position:relative !important; z-index:3; width:88px !important; height:88px !important; margin:0 0 8px !important; box-sizing:border-box; border:6px solid color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)) !important; border-radius:50% !important; background-color:var(--brand) !important; color:#fff !important; font-size:28px; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .ou-dot { right:-3px; bottom:-3px; outline-color:color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)); }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-name-row { display:flex !important; align-items:center; gap:8px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-name-row h2 { margin:0 !important; font-size:22px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(#profileCard .orbyte-r40-badges,.mobile-you-badges) .profile-badge { width:24px !important; height:24px !important; min-width:0 !important; padding:0 !important; display:inline-grid !important; place-items:center; border:0 !important; background:none !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-actions { display:flex !important; gap:8px; margin:12px 0 0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-actions .orbyte-r40-btn { min-height:38px !important; border:0 !important; border-radius:11px !important; font-size:14px !important; box-shadow:none !important; background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-actions > .orbyte-r40-btn { flex:1; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-actions .orbyte-r40-btn.primary { background:var(--brand) !important; color:#fff !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard :is(.orbyte-r40-section,.orbyte-r40-card,.orbyte-r40-post,.orbyte-r40-empty) { border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .ou-status-box { padding:12px; border-radius:14px; background:var(--og-hover); }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-status-pick button { min-height:38px !important; }
+
+/* Pop-ups: the same centred sheet with a badge on top */
+html[data-orbyte-client="mobile"]:not(#_#_) body > .overlay:not(#settingsOverlay,#serverSettingsOverlay,#profileOverlay):not(.hidden) { background:rgb(8 9 12 / .5) !important; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay:has(> .ou-sheet):not(.hidden), html[data-orbyte-client="mobile"]:not(#_#_) body .overlay:has(> form > .ou-sheet):not(.hidden), html[data-orbyte-client="mobile"]:not(#_#_) body .ou-prompt { display:grid !important; place-items:center !important; padding:16px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay .modal.ou-sheet, html[data-orbyte-client="mobile"]:not(#_#_) body .ou-prompt .modal { position:relative !important; inset:auto !important; width:min(420px,100%) !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:calc(100dvh - 40px) !important; margin:0 !important; border:0 !important; border-radius:22px !important; overflow:auto !important; background:var(--bg-2) !important; box-shadow:0 24px 70px rgb(0 0 0 / .45) !important; animation:ou-pop-in .28s var(--ou-ease); }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-prompt .modal { padding:20px !important; box-sizing:border-box; }
+@keyframes ou-pop-in { from { opacity:0; transform:translateY(12px) scale(.96) } }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet > .modal-head { position:relative !important; display:flex !important; flex-direction:column; align-items:center; gap:12px; text-align:center; height:auto !important; padding:26px 24px 0 !important; border:0 !important; background:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet > .modal-head .spacer { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet > .modal-head h2 { margin:0; font-size:20px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet > .modal-head .close { position:absolute !important; top:12px; right:12px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet .modal-body { padding:14px 20px 20px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet .modal-actions { display:grid !important; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; margin:16px 0 0 !important; padding:0 !important; border:0 !important; background:none !important; position:static !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .ou-sheet .modal-actions .btn { min-height:42px !important; border-radius:12px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-badge { width:52px; height:52px; border-radius:16px; display:grid; place-items:center; background:var(--brand); color:#fff; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-badge .ou-i { width:26px; height:26px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .overlay .modal .close { width:34px !important; height:34px !important; min-height:0 !important; padding:0 !important; display:grid; place-items:center; border:0 !important; border-radius:50% !important; background:var(--og-hover) !important; color:var(--muted) !important; }
+
+/* Settings: desktop's list, one column at a time */
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(#settingsOverlay,#serverSettingsOverlay) .modal.wide { background:var(--og-panel) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-backdrop :is(#settingsOverlay,#serverSettingsOverlay) { background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(#settingsOverlay,#serverSettingsOverlay) :is(.settings-grid,.server-settings-grid,.settings-nav,.settings-page,.settings-grid > div) { background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(#settingsOverlay,#serverSettingsOverlay) .modal-head { min-height:var(--ou-head) !important; height:auto !important; padding:env(safe-area-inset-top) 12px 0 18px !important; box-sizing:border-box; border:0 !important; border-bottom:1px solid var(--og-hairline) !important; background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(#settingsOverlay,#serverSettingsOverlay) .modal-head h2 { margin:0; font-size:17px !important; font-weight:700 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav { padding:12px 10px calc(20px + env(safe-area-inset-bottom)) !important; gap:2px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .ou-who { display:flex; align-items:center; gap:12px; padding:4px 8px 12px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-who .avatar { width:44px; height:44px; flex:0 0 44px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-who :is(strong,small) { display:block; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-who small { color:var(--muted); font-size:13px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav input.ou-search { width:100%; height:40px; min-height:40px; margin:0 0 4px; padding:0 12px; box-sizing:border-box; border:1px solid var(--og-hairline); border-radius:10px; background:var(--og-hover); color:var(--text); font-size:16px; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .mobile-settings-group-label { margin:0 !important; padding:16px 10px 5px !important; font-size:11px !important; font-weight:700 !important; letter-spacing:.06em !important; text-transform:uppercase; color:var(--muted) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav > button { display:flex !important; align-items:center; gap:12px !important; width:100%; min-height:44px !important; height:auto !important; margin:0 !important; padding:0 10px !important; border:0 !important; border-radius:10px !important; background:transparent !important; box-shadow:none !important; color:var(--text) !important; text-align:left; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav > button:active { background:var(--og-hover) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .mobile-settings-label { flex:1; font-size:15px !important; font-weight:500 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .mobile-settings-icon { width:28px !important; height:28px !important; min-width:28px !important; flex:0 0 28px !important; display:grid !important; place-items:center; border:0 !important; border-radius:8px !important; background:var(--tile,#5b5b63) !important; color:#fff !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .mobile-settings-icon svg { width:16px !important; height:16px !important; color:#fff !important; stroke:currentColor !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-nav .mobile-settings-chevron svg { width:16px !important; height:16px !important; color:var(--muted); }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-page { padding:16px 14px calc(28px + env(safe-area-inset-bottom)) !important; text-align:left; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-page > h3:first-child { display:none; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-page :is(.wallpaper-card,.upload-box,.case-card,.security-card) { margin:12px 0 !important; padding:14px !important; border:1px solid var(--og-hairline) !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .settings-page :is(.wallpaper-card,.upload-box) h3 { margin:0 0 12px !important; font-size:16px !important; text-align:left !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) #appearancePage > :is(.wallpaper-card:not(#ouBackgroundCard),#customThemeCard) { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid { display:grid !important; grid-template-columns:1fr 1fr !important; gap:8px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-card { padding:10px !important; border:1px solid var(--og-hairline) !important; border-radius:12px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-card.active { border-color:transparent !important; box-shadow:0 0 0 2px var(--brand) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-swatch { height:44px !important; border-radius:8px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .og-accents { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0 16px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .og-accents > span { font-size:13px; color:var(--muted); flex:1 0 100%; }
+html[data-orbyte-client="mobile"]:not(#_#_) .og-accents button { width:30px; height:30px; min-height:0; padding:0; border:0 !important; border-radius:50%; background:var(--dot); }
+html[data-orbyte-client="mobile"]:not(#_#_) .og-accents button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--bg-1),0 0 0 4px var(--dot); }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-swatches { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-picker > .btn { justify-self:start; width:auto !important; min-height:38px !important; }
+@media (prefers-reduced-motion:reduce) { html[data-orbyte-client="mobile"]:not(#_#_) body *, html[data-orbyte-client="mobile"]:not(#_#_) #ouScrim { animation-duration:.01ms !important; } }
+
+/* Status dots, same as desktop */
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot { display:inline-block; box-sizing:border-box; width:12px; height:12px; flex:0 0 auto; border-radius:50%; background:#80848e; position:relative; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot.online { background:#23a55a; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot.idle { background:#f0b232; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot.dnd { background:#f23f43; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot.dnd::after { content:''; position:absolute; left:20%; right:20%; top:42%; height:16%; border-radius:2px; background:#fff; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot.invisible, .ou-dot.offline { background:var(--og-sheet,#1f2024); box-shadow:inset 0 0 0 3px #80848e; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-status-pick button .ou-dot { flex:0 0 12px; width:12px; height:12px; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-dot:is(.invisible,.offline) { background:var(--bg-2); }
+
+/* Order and edges */
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #ouHome { order:-30 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > .ou-rail-line { order:-29 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #guildList { order:-1 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #ouRailFoot { order:99 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-open) #app .guild-rail { max-height:none !important; min-height:0 !important; bottom:0 !important; visibility:visible !important; opacity:1 !important; transform:none !important; pointer-events:auto !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.overlay .modal .close,.og-accents button,.ou-card .mobile-you-settings,#profileCard .orbyte-r40-close) { min-width:0 !important; flex:0 0 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .og-accents button { min-height:30px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileMessagesScroll, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-dm-list { padding-left:0 !important; padding-right:0 !important; margin:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileMessagesScroll { padding:8px 10px calc(14px + env(safe-area-inset-bottom)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :has(> .mobile-you-avatar):not(#_) { overflow:visible !important; }
+/* Settings sit straight on the backdrop, so the app behind steps aside */
+html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #settingsOverlay:not(.hidden)) #app, html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #serverSettingsOverlay:not(.hidden)) #app { visibility:hidden !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #settingsOverlay:not(.hidden)) #app *, html[data-orbyte-client="mobile"]:not(#_#_) body:has(> #serverSettingsOverlay:not(.hidden)) #app * { visibility:hidden !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-backdrop :is(#settingsOverlay,#serverSettingsOverlay) .modal.wide { background:var(--og-sidebar) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-content { margin-top:10px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard :is(.orbyte-r40-tabs,[data-profile-panel]) { border:0 !important; background:none !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-tabs { display:flex; gap:3px; padding:3px !important; margin:0 0 10px !important; border-radius:11px !important; background:var(--og-hover) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-tab { flex:1; min-height:34px !important; border:0 !important; border-radius:9px !important; background:none !important; color:var(--muted) !important; font-size:13px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-tab::after { content:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-tab.active { background:var(--og-hover) !important; color:var(--text) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head { height:calc(var(--ou-head) + env(safe-area-inset-top)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #app .guild-rail { min-width:var(--ou-rail) !important; max-width:var(--ou-rail) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .guild-rail > #homeBtn:not(#_) { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .guild-rail :is(#guildList .guild,#ouHome)::before { top:12px !important; bottom:auto !important; height:20px !important; max-height:none !important; margin:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay .ou-sheet .modal-body { height:auto !important; min-height:0 !important; max-height:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .orbyte-r40-status, html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-avatar-wrap .mobile-you-status { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar { display:grid !important; place-items:center; padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-notification-list { padding:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #mobileNotificationsPage .mobile-page-scroll { padding:8px 8px calc(14px + env(safe-area-inset-bottom)) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-card { display:flex !important; flex-direction:column; align-items:stretch; justify-content:flex-start !important; gap:3px; text-align:left; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-swatch { flex:0 0 44px; margin:0 0 6px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #themeGrid .theme-card small { font-size:12px; line-height:1.3; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-callout { border:0 !important; border-radius:14px !important; background:var(--og-hover) !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-dismiss { width:30px !important; min-width:0 !important; height:30px !important; min-height:0 !important; }
+/* Direct messages read like channels: one left column with avatars */
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message > .avatar:not(.message-hover-time) { display:grid !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message.grouped > .avatar { visibility:hidden; height:0 !important; min-height:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message, html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message.mine { display:flex !important; flex-direction:row !important; justify-content:flex-start !important; align-items:flex-start !important; text-align:left !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message:not(:has(.system-message-card)) :is(.message-body,.message-content,.message-meta) { align-items:flex-start !important; align-self:auto !important; justify-content:flex-start !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; color:var(--text) !important; text-align:left !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message .message-meta { align-items:baseline !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message > .message-body { flex:1 1 auto !important; min-width:0; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .mobile-header-avatar { width:32px !important; height:32px !important; flex:0 0 32px !important; font-size:13px !important; margin:0 4px 0 2px !important; background-color:var(--brand); color:#fff; }
+html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-dm) .chat-head .mobile-header-avatar { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.mobile-root-page,.channel-panel,.guild-rail,.chat-panel) { border-radius:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #channelList > .empty, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-empty-state, html[data-orbyte-client="mobile"]:not(#_#_) body .mobile-empty-state > * { border:0 !important; background:none !important; box-shadow:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body.ou-feed .guild-rail #ouHome { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 45%,transparent) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #orbyteFeedPage :is(button:not(.mobile-circle-button):not(.head-btn)) { border-radius:10px !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message, html[data-orbyte-client="mobile"]:not(#_#_) body .messages .message.mine { width:100% !important; max-width:none !important; margin-left:0 !important; margin-right:0 !important; align-self:stretch !important; box-sizing:border-box !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .chat-head .mobile-header-avatar { min-width:0 !important; min-height:0 !important; max-width:32px !important; max-height:32px !important; }
+/* Full-screen windows share the settings look */
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay:not(#_) > .modal:not(.ou-sheet) > .modal-head { min-height:var(--ou-head) !important; height:auto !important; padding:env(safe-area-inset-top) 12px 0 18px !important; gap:10px; box-sizing:border-box; border:0 !important; border-bottom:1px solid var(--og-hairline) !important; background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay:not(#_) > .modal:not(.ou-sheet) > .modal-head h2 { margin:0; font-size:17px !important; font-weight:700 !important; letter-spacing:0 !important; white-space:nowrap; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay > .modal:not(.ou-sheet) { background:var(--bg-1) !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay > .modal:not(.ou-sheet) > .modal-body { background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay > .modal .modal-head .field { height:38px !important; min-height:38px !important; border-radius:10px !important; min-width:0; flex:1 1 auto; }
+html[data-orbyte-client="mobile"]:not(#_#_) body :is(.r431-composer-close,[class*="composer-sheet"] [class*="close"],[class*="composer-menu"] [class*="close"]) { width:34px !important; height:34px !important; min-width:0 !important; min-height:0 !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body .overlay .empty { border:0 !important; background:transparent !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body:not(.mobile-chat-dm) #closeCurrentDmBtn { display:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) .ou-card .mobile-you-badges { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html[data-orbyte-client="mobile"]:not(#_#_) body #profileCard .orbyte-r40-avatar > .ou-dot { position:absolute !important; right:-3px; bottom:-3px; width:20px; height:20px; outline:4px solid color-mix(in srgb,var(--r40-c1) 42%,var(--bg-2)); }

@@ -3,6 +3,7 @@
 
 <html data-orbyte-client="mobile" lang="en">
 <head>
+<script>window.ORBYTE_API_BASE = location.hostname.toLowerCase().startsWith('beta.') ? 'https://beta.api.orbyte.fun' : 'https://api.orbyte.fun';</script>
 <script>
 (() => {
     if (window.__orbyteDevtoolsSafetyWarningShown)
@@ -28508,7 +28509,6 @@ html[data-orbyte-client="mobile"][data-theme="light"] .r404-appeal-head p,.r404-
 </div>
 
 
-\n\n
 
 
 <script>
@@ -28530,7 +28530,7 @@ void 0;
 
 ;
 
-const API_BASE = 'https://api.orbyte.fun'.replace(/\/+$/, '');
+const API_BASE = window.ORBYTE_API_BASE.replace(/\/+$/, '');
 
 const WEB_ASSET_BASE = 'https://orbytechat.pages.dev';
 
@@ -47376,7 +47376,7 @@ ${targetUserId}`;
         if (typeof api === 'function')
             return api(path, options);
         const token = localStorage.getItem('orbyte_auth_token');
-        const response = await fetch(`https://api.orbyte.fun${path}`, {
+        const response = await fetch(`${window.ORBYTE_API_BASE}${path}`, {
             method: options.method || 'GET',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: options.body ? JSON.stringify(options.body) : undefined
@@ -48764,7 +48764,7 @@ ${targetUserId}`;
     if (window.__orbyteSocialR28)
         return;
     window.__orbyteSocialR28 = true;
-    const API_BASE = 'https://api.orbyte.fun';
+    const API_BASE = window.ORBYTE_API_BASE;
     const TOKEN_KEY = 'orbyte_auth_token';
     const mobile = document.documentElement.dataset.orbyteClient === 'mobile' || /orbyte-mobile/i.test(document.title + location.pathname);
     const $ = (s, root = document) => root.querySelector(s);
@@ -53645,7 +53645,7 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
         return;
     window.__orbyteR97AuthDeviceLogin = true;
     const q = (selector, root = document) => root?.querySelector?.(selector) || null;
-    const API = 'https://api.orbyte.fun';
+    const API = window.ORBYTE_API_BASE;
     let statusTimer = 0;
     let statusBusy = false;
     let lastPromptedToken = '';
@@ -54694,7 +54694,7 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
                 return API_BASE;
         }
         catch { }
-        return 'https://api.orbyte.fun';
+        return window.ORBYTE_API_BASE;
     }
     async function publicApi(path, options = {}) {
         const controller = new AbortController();
@@ -57261,7 +57261,7 @@ window.loadAdminUsernameMigration = loadAdminUsernameMigration;
 <script id="orbyte-bot-buttons-v1">
 (() => {
     'use strict';
-    const API = 'https://api.orbyte.fun';
+    const API = window.ORBYTE_API_BASE;
     const cache = new Map();
     let scheduled = 0, retryTimer = 0, observer = null;
     const token = () => localStorage.getItem('orbyte_auth_token') || localStorage.getItem('orbyte_token') || '';
@@ -66682,7 +66682,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
     const params = new URLSearchParams(location.search), token = params.get('account-recovery');
     if (!token)
         return;
-    const API = String(window.ORBYTE_API_BASE || 'https://api.orbyte.fun').replace(/\/$/, '');
+    const API = String(window.ORBYTE_API_BASE).replace(/\/$/, '');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const icon = name => ({ mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>', key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-5 1 2 2"/></svg>', shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 20 6v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg>', logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>', link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.1-1.1"/></svg>' })[name] || '';
     async function request(path, options = {}) { const r = await fetch(API + path, { method: options.method || 'GET', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: options.body ? JSON.stringify(options.body) : undefined, cache: 'no-store' }); let d = {}; try {
@@ -67091,7 +67091,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
     if (window.__orbyteR434OAuth)
         return;
     window.__orbyteR434OAuth = true;
-    const API = 'https://api.orbyte.fun';
+    const API = window.ORBYTE_API_BASE;
     const FRONTEND = 'https://orbytechat.pages.dev';
     const DOCS = 'https://support.orbytechat.pages.dev/articles/oauth2-app-authorization';
     const q = (s, r = document) => r?.querySelector?.(s) || null, qa = (s, r = document) => [...(r?.querySelectorAll?.(s) || [])];
@@ -68096,5 +68096,7 @@ html[data-orbyte-client="mobile"] #mobileComposerPlusButton.r431-composer-plus s
   html[data-orbyte-client="mobile"] *, html[data-orbyte-client="mobile"] *::before, html[data-orbyte-client="mobile"] *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 </style>
+<link rel="stylesheet" href="/mobile-ui.css?v=2">
+<script src="/mobile-ui.js?v=2" defer></script>
 </body>
 </html>
